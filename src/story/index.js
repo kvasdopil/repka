@@ -4,6 +4,7 @@ import * as exercises from "../exercises/index.js";
 import { HOME } from "../game/cast.js";
 import { rewind } from "../game/rewind.js";
 import { forget, playing, restore, returning, saved } from "../game/save.js";
+import { put } from "../lang/index.js";
 import { $ } from "../ui/ui.js";
 import { babka } from "./babka.js";
 import { finale } from "./finale.js";
@@ -22,7 +23,7 @@ function title(g) {
   const old = saved();
   if (returning()) return Promise.resolve(old);
   $("loading").hidden = true;
-  if (old) $("start").textContent = "Начать сначала";
+  if (old) put($("start"), "Начать сначала");
   return new Promise((done) => {
     const go = (visit) => {
       g.sound.unlock();

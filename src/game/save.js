@@ -71,7 +71,7 @@ export function restore(g, s) {
   g.flags = s.flags;
   g.eggs = new Set(s.eggs);
   ui.setTest(s.test, true);
-  if (s.goal) ui.goal(s.goal);
+  if (s.goal) ui.goal(s.goal); // in Russian, whatever the language was
   ui.have = s.have;
   ui.inv();
   ded.pump = s.pump;

@@ -1,0 +1,27 @@
+# GS5 - Two languages
+
+Status: Active (2026-12-27)
+
+Related documents:
+
+- [Languages](../../domain/languages.md): The rules this proves. Read this when an assertion looks wrong.
+- [Driving the game](../driving-the-game.md): The headless driver and its `en` flag. Read this first.
+
+## Setup
+
+- `npm run lint` passes. 1280×720, then 390×844 and 844×390 with `touch`, all with `en`.
+- A `MutationObserver` on `body` that collects every visible text with a Cyrillic letter in it, the switch aside.
+
+## Action
+
+1. The title, then the yard with «Look around».
+2. Every exercise and the finale, then everything in the yard that can be looked at.
+3. The switch in the middle of a line; the next line; a reload; the switch back.
+4. Every English line in the dialogue panel; every shout, caption and weight on 390 pixels.
+
+## Assertions
+
+- The observer has collected nothing.
+- After the switch the line, the name, the goal, the plates and the sign are in the other language, and the reload keeps it.
+- No plate covers a button. No line leaves its panel, no shout or caption leaves the screen.
+- Pictures: the sign can be read, the logo is the right one on the title and on the end card.

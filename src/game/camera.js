@@ -24,6 +24,7 @@ export class CameraRig {
     this.roll = 0;
     this.wide = 1;
     this.people = () => [];
+    this.walls = () => false;
     this.lead = new V3();
   }
 
@@ -45,7 +46,7 @@ export class CameraRig {
       at = [head.x, head.y - chest * s, head.z],
       spot = (a) => [head.x + Math.sin(a) * far, head.z + Math.cos(a) * far];
     const angle =
-        [0.5, -0.5, 0.72, -0.72, 0.95, -0.95, 1.2, -1.2]
+        [0.5, -0.5, 0.72, -0.72, 0.95, -0.95, 1.2, -1.2, 1.6, -1.6, 2.1, -2.1]
           .map((k) => g + k * side)
           .find((a) => this.clear(actor, head, ...spot(a))) ?? g + side * 0.5,
       [x, z] = spot(angle);
@@ -58,8 +59,9 @@ export class CameraRig {
     Object.assign(this.shot, { key: 1.7, shadow: 6.5, focus: actor.group.position });
   }
 
-  /** Nobody else's shoulders between the lens and the face. */
+  /** Nobody else's shoulders between the lens and the face, and the lens not inside a house. */
   clear(actor, head, x, z) {
+    if (this.walls(x, z)) return false;
     const dx = x - head.x,
       dz = z - head.z,
       l2 = dx * dx + dz * dz;

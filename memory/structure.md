@@ -21,6 +21,7 @@ Related documents:
 | `src/exercises`            | five exercises, one file each, the mini-games they share, and the stage they stand on        |
 | `src/story`                | lines and the order of the tale: a file per person, finale, credits                          |
 | `src/eggs`                 | ten easter eggs                                                                              |
+| `src/lang`                 | the switch of languages and the English of every line                                        |
 | `src/audio`                | synthesised sound and music                                                                  |
 | `src/ui`, `src/styles`     | forged interface                                                                             |
 | `src/studio`               | `index.html#view-ded`: one character on a turntable, for checking looks                      |

@@ -1,11 +1,13 @@
 // Boots the yard, shows the title and hands over to the story.
 import { texturesReady } from "../engine/textures.js";
 import { materials } from "../kit/mats.js";
+import { put } from "../lang/index.js";
 import { story } from "../story/index.js";
 import { $ } from "../ui/ui.js";
 import { SPOT } from "../world/terrain.js";
 import { buildWorld } from "../world/index.js";
 import { Game } from "./game.js";
+import { Nav } from "./nav.js";
 import { restart, save } from "./save.js";
 import { warm } from "./warm.js";
 
@@ -22,12 +24,14 @@ const PEOPLE = [
   "kolobok",
 ];
 
+/** The house and the barn: nobody walks through them, and no lens looks out from inside. */
+const houses = (nav) =>
+  nav.box(SPOT.izba.x, SPOT.izba.z, 3.4, 2.7, 0.32).box(SPOT.barn.x, SPOT.barn.z, 3.7, 2.8, -0.24);
+
 /** What cannot be walked through, widened by half a grandfather. */
 function solids(nav) {
   const S = SPOT;
-  nav
-    .box(S.izba.x, S.izba.z, 3.4, 2.7, 0.32)
-    .box(S.barn.x, S.barn.z, 3.7, 2.8, -0.24)
+  houses(nav)
     .circle(S.turnip.x, S.turnip.z, 1.15)
     .circle(S.stump.x, S.stump.z, 0.9)
     .circle(S.well.x, S.well.z + 1.4, 1.2)
@@ -60,6 +64,8 @@ export async function startGame(app) {
   await texturesReady();
   await bump();
   solids(g.nav);
+  const walls = houses(new Nav());
+  g.cam.walls = (x, z) => walls.shapes.some((f) => f(x, z));
   for (const o of g.W.loose) g.fx.addLoose(o);
   for (const a of PEOPLE) {
     const me = g.cast[a];
@@ -81,7 +87,7 @@ export async function startGame(app) {
   warm(g, PEOPLE);
   app.start();
   $("mute").addEventListener("click", () => {
-    $("mute").textContent = g.sound.toggle() ? "Звук: вкл" : "Звук: выкл";
+    put($("mute"), g.sound.toggle() ? "Звук: вкл" : "Звук: выкл");
   });
   let looking;
   $("look").addEventListener("click", () => {
@@ -104,11 +110,11 @@ export async function startGame(app) {
   const again = $("restart");
   again.addEventListener("click", () => {
     if (sure) return restart(g);
-    again.textContent = "Точно? Всё сбросить";
+    put(again, "Точно? Всё сбросить");
     again.classList.add("sure");
     sure = setTimeout(() => {
       sure = 0;
-      again.textContent = "Начать заново";
+      put(again, "Начать заново");
       again.classList.remove("sure");
     }, 3000);
   });

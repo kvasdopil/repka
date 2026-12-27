@@ -54,6 +54,9 @@
     0 2px 3px #000,
     0 0 8px #000;
 }
+#test p b {
+  font: inherit;
+}
 #test p span {
   color: var(--bone);
   font-variant-numeric: tabular-nums;
@@ -244,7 +247,7 @@
   #tools.open .plate {
     opacity: 1;
   }
-  #tools:not(.open) :is(#mute, #restart) {
+  #tools:not(.open) :is(#mute, #restart, [data-switch]) {
     display: none;
   }
   #look {

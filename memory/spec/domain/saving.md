@@ -21,6 +21,7 @@ Related documents:
 - **A new visit with a record:** the title offers «Продолжить подход» and «Начать сначала».
 - **«Начать заново»** is on the screen while walking. It asks once more and forgets everything on the second press within three seconds.
 - **The end** of the tale forgets the record.
+- `localStorage["repka-lang"]`: the language, apart from the save; see [Languages](languages.md).
 - With storage switched off the game works and simply does not remember.
 - After a reload there is no button press, so the sound starts at the first touch.
 - A change to the shape of the record must still read the old one, or take a new key.

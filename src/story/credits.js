@@ -1,5 +1,6 @@
 // The end card: moral, score and a way back.
 import { forget } from "../game/save.js";
+import { lang, num, tr } from "../lang/index.js";
 import { $, el } from "../ui/ui.js";
 
 const RANK = [
@@ -16,26 +17,32 @@ export function credits(g) {
     rank = RANK.filter(([k]) => n >= k).at(-1)[1],
     min = Math.max(1, Math.round((performance.now() - (g.startedAt ?? 0)) / 60000));
   const logo = el("img");
-  logo.src = "img/logo.webp";
-  logo.alt = "Репка";
+  logo.src = lang() === "en" ? "img/logo-en.webp" : "img/logo.webp";
+  logo.alt = tr("Репка");
   logo.width = 1100;
   logo.height = 550;
-  const again = el("button", "plate big", "Ещё подход");
+  const again = el("button", "plate big", tr("Ещё подход"));
   again.type = "button";
   again.addEventListener("click", () => location.reload());
   box.replaceChildren(
     logo,
-    el("p", "score", `${rank}. Пасхалок: ${n} из ${total}`),
+    el("p", "score", tr("{0}. Пасхалок: {1} из {2}", tr(rank), n, total)),
     el(
       "p",
       "",
-      `Тут и сказке конец, а кто дошёл — тому протеина корец. Тестостерон: ${g.ui.test.toLocaleString("ru-RU")} нг/дл. Время под нагрузкой: ${min} мин.`,
+      tr(
+        "Тут и сказке конец, а кто дошёл — тому протеина корец. Тестостерон: {0} нг/дл. Время под нагрузкой: {1} мин.",
+        num(g.ui.test),
+        min,
+      ),
     ),
     again,
     el(
       "small",
       "",
-      "Русская народная сказка. По мотивам ролика «Брутальная версия Репки». Ни один корнеплод не пострадал. Пытались.",
+      tr(
+        "Русская народная сказка. По мотивам ролика «Брутальная версия Репки». Ни один корнеплод не пострадал. Пытались.",
+      ),
     ),
   );
   g.ui.hud(false);

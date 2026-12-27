@@ -5,7 +5,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const [hash, out, size = "1280x720", touch] = process.argv.slice(2),
+const [hash, out, size = "1280x720", ...flags] = process.argv.slice(2),
+  touch = flags.includes("touch"),
+  lang = flags.includes("en") ? "en" : "ru",
   steps = JSON.parse(fs.readFileSync(0, "utf8")),
   [W, H] = size.split("x").map(Number);
 fs.mkdirSync(out, { recursive: true });
@@ -14,6 +16,8 @@ const port = 9300 + (process.pid % 500),
 const page =
   "file://" +
   path.resolve(import.meta.dirname, "../dist/index.html") +
+  "?lang=" +
+  lang +
   (hash === "-" ? "" : "#" + hash);
 const ch = spawn(
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",

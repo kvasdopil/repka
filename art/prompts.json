@@ -12,6 +12,14 @@
       "prompt": "Override: this one IS lettering. A massive game logo of one Russian word in Cyrillic capital letters: \"РЕПКА\" (exactly five letters: Р, Е, П, К, А). Letters are colossal slabs of forged black iron and cracked stone bulging like flexed muscles, chipped edges, glowing ember cracks inside, thick veins of molten orange, iron chains wrapped around, a small golden turnip with green leaves wedged on top of the letter П. Only that one word, no other text."
     },
     {
+      "file": "logo-en.png",
+      "size": "1536x768",
+      "t": 1,
+      "q": "high",
+      "use": "ui",
+      "prompt": "Override: this one IS lettering. A massive game logo of one English word in capital letters on a single line: \"TURNIP\" (exactly six letters: T, U, R, N, I, P). Letters are colossal slabs of forged black iron and cracked stone bulging like flexed muscles, chipped edges, glowing ember cracks inside, thick veins of molten orange, iron chains wrapped around, a small golden turnip with green leaves wedged on top between the letters R and N. The word fills the width of the picture with a small margin, nothing is cropped. Only that one word, no other text."
+    },
+    {
       "file": "panel.png",
       "size": "1536x512",
       "t": 1,

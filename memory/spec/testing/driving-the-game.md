@@ -24,7 +24,7 @@ Related documents:
 
 `node tools/shot.mjs - <outdir> 1280x720 < steps.json`, where a step is `{ "js", "until", "wait", "shot" }`: run, wait for a condition (26 s at most), pause, take a picture. One run lasts 55 s at most, so long flows are split and started from seeds.
 
-With a fourth argument, `touch`, the page sees a phone, and a step may carry `fingers`: an expression that returns the points where fingers are now, `[[x, y, id], ...]`. An empty list lifts them all.
+After the size come flags. The page is Russian unless `en` is among them. With `touch` it sees a phone, and a step may carry `fingers`: an expression that returns the points where fingers are now, `[[x, y, id], ...]`. An empty list lifts them all.
 
 ## Traps
 

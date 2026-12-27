@@ -8,6 +8,7 @@ import { v } from "../kit/random.js";
 import { bench, blinPlate } from "../world/props.js";
 import { balance, mash, picking, timing } from "./minigames.js";
 import { slowmo, Stage } from "./stage.js";
+import { num, tr } from "../lang/index.js";
 
 // name, radius, thickness, kilograms a pair
 const STACK = [
@@ -68,7 +69,7 @@ export async function barbell(g) {
   st.shot([0.6, 1.5, 7.4], [0.2, 1.35, 0.2], 36);
   let kg = 20,
     busy = 0;
-  ui.weight(`${kg} кг`);
+  ui.weight(tr("{0} кг", kg));
   const plates = STACK.map(([name, R, t, w], i) => {
     const make =
       i === 4
@@ -105,7 +106,7 @@ export async function barbell(g) {
     g,
     plates.map((p, i) => ({
       id: "blin" + i,
-      label: () => `${p.name}, ${p.w} кг`,
+      label: () => tr("{0}, {1} кг", tr(p.name), p.w),
       at: () => p.m.position.clone().setY(p.m.position.y - p.R * 0.6),
       h: p.R * 1.2,
       r: p.R,
@@ -128,7 +129,7 @@ export async function barbell(g) {
         radius = Math.max(radius, p.R);
         floor();
         kg += p.w;
-        ui.weight(`${kg.toLocaleString("ru-RU")} кг`);
+        ui.weight(tr("{0} кг", num(kg)));
         g.sound.clank(1, 1.1 - i * 0.12);
         g.sound.thud(1);
         g.cam.shake(0.35 + i * 0.07);

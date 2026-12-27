@@ -22,6 +22,6 @@ Annotated references:
 
 ## House rules
 
-- Lines, labels and jokes are in Russian; code, comments and `memory/` are in English.
+- Lines, labels and jokes are written in Russian and get their English in `src/lang/en` in the same change; code, comments and `memory/` are in English.
 - A comment says why the code is as it is. No TODO or FIXME: finish it, or add it to [known gaps](memory/plans/known-gaps.md).
 - One file, one concern. An exercise, a person or an egg gets its own file.

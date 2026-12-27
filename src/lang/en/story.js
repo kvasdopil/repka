@@ -1,0 +1,254 @@
+// What people say while the chain grows. A joke is replaced by a joke that works in English, not by its words.
+export default {
+  // the first pull
+  "Посадил дед репку.": "Once upon a time, Grandpa planted a turnip.",
+  "Выросла репка большая-пребольшая. Плечи — во. Широчайшие — во. Ботва натуральная.":
+    "And the turnip grew big, enormously big. Shoulders out to here. Lats out to there. And natty, right down to the leaves.",
+  "Ну что, корнеплод. Сегодня день спины.": "Well now, root vegetable. It's back day.",
+  "Подойди к репке и потяни её": "Go to the turnip and pull it",
+  "Стал дед репку из земли тянуть. Тянет-потянет…":
+    "So Grandpa took hold of the turnip. He pulled and he pulled…",
+  "…вытянуть не может.": "…but he couldn't pull it out.",
+  "Двести восемьдесят становой. А овощ не идёт.":
+    "I pull two-eighty for reps. And a vegetable won't budge.",
+  "Понятно. Не хватает объёма. И людей.": "I see. Not enough volume. Or people.",
+  "Кто у нас отвечает за базу?": "Who's got a solid base in this family?",
+  Фундамент: "The house",
+  "Я и сам база": "I've got a base",
+  "Тогда к ней. Она как раз блины льёт. Чугунные.":
+    "Off to her, then. She's making pancakes right now. Cast-iron ones.",
+  "Фундамент, верно. А кто его закладывал? Бабка. Одной ходкой. К ней.":
+    "True, it stands on one. And who carried the stones? Grandma. All in one trip. Off to her.",
+  "Был база. Триста нанограмм — это не база, это справка в санаторий. К Бабке.":
+    "You had one. Three hundred nanograms isn't a base, it's a diagnosis. Off to Grandma.",
+  "Найди Бабку у избы": "Find Grandma by the house",
+
+  // Grandma
+  "Сначала репку пощупай. Потом приходи с выводами.":
+    "Go and feel that turnip first. Then come back with your findings.",
+  "Бабка! Репка не идёт. Становись за мной.": "Grandma! The turnip won't budge. Get behind me.",
+  "За тобой? Дед, за тобой только сквозняк стоит.":
+    "Behind you? The only thing standing behind you is a draught.",
+  "Ты когда последний раз базу делал?": "When did you last train compounds?",
+  "В понедельник": "On Monday",
+  "При Рюриковичах": "Under the Vikings",
+  "Что такое база?": "What's a compound?",
+  "В понедельник все делают. Ты в пятницу приходи, когда страшно.":
+    "On Monday everybody benches. Come back on leg day, when the place is empty.",
+  "Оно и видно. С тех пор только жим лёжа. На печи.":
+    "It shows. It's been nothing but bench ever since. The kind you nap on.",
+  "База — это когда блины не едят, а вешают.":
+    "It's when the pancakes go on the bar and not on your plate.",
+  "Вот гриф. Вот блины. Сорок кило, восемьдесят и дальше по рецепту. Поднимешь — встану за тобой.":
+    "Here's the bar. Here are the pancakes. Forty kilos, eighty, then follow the recipe. Lift it and I'll stand behind you.",
+  "…Одной рукой. На шпагате. Ну, для разминки сойдёт.":
+    "…One-handed. In the splits. Well, it'll do for a warm-up.",
+  "Для какой ещё разминки?!": "A warm-up for what?!",
+  "Для той, что перед репкой. Держись, старый. Был за тобой сквозняк, теперь — несущая стена.":
+    "For the turnip. Hold on, old man. You had a draught behind you. Now you've got a load-bearing wall.",
+  "Бабка за дедку, дедка за репку. Тянут-потянут…":
+    "Grandma pulls Grandpa, Grandpa pulls the turnip. They pull and they pull…",
+  "…вытянуть не могут. Но что-то хрустнуло. Дед говорит, что репка.":
+    "…but they can't pull it out. Something did crack, though. Grandpa says it was the turnip.",
+  "Позови Внучку: она у амбара": "Call Granddaughter: she's by the barn",
+
+  // Granddaughter
+  "Я после Бабки. У нас очередь по весу.": "I go after Grandma. We queue by weight.",
+  "Внучка, пойдём репку тянуть.": "Come on, kiddo. Let's pull the turnip.",
+  "Дед, у меня вообще-то сессия. Силовая.": "Grandpa, it's exam week. I'm training to failure.",
+  "И без магнезии я ни за что не хватаюсь. Руки скользят от ответственности.":
+    "And I don't grip anything without chalk. Responsibility makes my palms sweat.",
+  "Где ж я тебе магнезию возьму?": "And where am I supposed to get chalk?",
+  "Забыла мешочек у камня. Там, где гантель торчит. Не пытайся вытащить, все пытались.":
+    "I left the pouch by the stone. The one with a dumbbell stuck in it. Don't try to pull it out, everybody has.",
+  "Принеси магнезию: мешочек у камня справа":
+    "Bring the chalk: the pouch is by the stone on the right",
+  "Магнезия у камня с гантелью. Направо до упора. Я пока постою в планке.":
+    "The chalk's by the stone with the dumbbell. All the way to the right. I'll hold a plank till you're back.",
+  "О, моя. Мелкий помол, горный сбор, послевкусие турника.":
+    "Oh, that's mine. Fine grind, mountain-grown, with a finish of pull-up bar.",
+  "Но за спасибо я в цепь не встаю. Ты приседаешь, я считаю.":
+    "But I don't join a chain for a thank-you. You squat, I count.",
+  "Что на плечи?": "What's going on your back?",
+  Коромысло: "A water yoke",
+  Бревно: "The log",
+  Избу: "The house",
+  "Им начнём. Закончим не им.": "We'll start with that. We won't finish with it.",
+  "Бревно будет. На второе.": "You'll get your log. As a main course.",
+  "Ипотеку, значит. Уважаю. Но сперва разогреемся.":
+    "A mortgage, then. Respect. But first we warm up.",
+  "Глубина есть. Печь не расплескал. Засчитано.":
+    "Good depth. Didn't spill the oven. Three white lights.",
+  "Там Бабкины банки внутри были.": "Grandma's pickle jars were in there.",
+  "Уже не банки. Уже смузи. Вечером скажем, что так и задумано.":
+    "They're not jars any more. They're smoothies. Tonight we'll say that was the plan.",
+  "Внучка за бабку, бабка за дедку, дедка за репку. Тянут-потянут…":
+    "Granddaughter pulls Grandma, Grandma pulls Grandpa, Grandpa pulls the turnip. They pull and they pull…",
+  "…вытянуть не могут. Зато какая спина у всех.":
+    "…but they can't pull it out. Gorgeous backs all round, though.",
+  "Позови Жучку: она у будки справа": "Call Bug the dog: she's by the doghouse on the right",
+
+  // Bug, whose Russian name is a small beetle and whose neck is not
+  "Гав. (Перевод: рано. По тексту я после внучки.)":
+    "Woof. (Translation: too early. In the script I come after the granddaughter.)",
+  "Жучка, ко мне! Репку тянуть.": "Bug! Here, girl! There's a turnip to pull.",
+  "Гав. (Перевод: а белок?)": "Woof. (Translation: what about protein?)",
+  "Какой белок? Ты собака.": "What protein? You're a dog.",
+  "Гав-гав. Гав. (Перевод: два грамма на кило веса. Во мне сто десять кило. Считай.)":
+    "Woof-woof. Woof. (Translation: two grams per kilo. I weigh a hundred and ten kilos. Do the maths.)",
+  "Двести двадцать грамм… В день?! Кость пойдёт?":
+    "Two hundred and twenty grams… A day?! Will a bone do?",
+  "Гав! (Перевод: на грядке торчит. Мамонтова. Я её с ледникового периода берегу.)":
+    "Woof! (Translation: there's one in the patch. Mammoth. I've been saving it since the Ice Age.)",
+  "Выдерни кость из грядки справа": "Pull the bone out of the patch on the right",
+  "Гав. (Перевод: кость. На грядке. Белая такая. Не репка.)":
+    "Woof. (Translation: the bone. In the patch. It's white. It's not the turnip.)",
+  "Хрум. (Перевод: хрум.)": "Crunch. (Translation: crunch.)",
+  "Гав! (Перевод: упор лёжа принять!)": "Woof! (Translation: drop and give me twenty!)",
+  "Это она мне?": "Is she talking to me?",
+  "Принять упор": "Drop",
+  "Я вообще-то хозяин": "I'm the master here",
+  "Р-р-р. (Перевод: хозяин — упор лёжа принять.)":
+    "Grrr. (Translation: then drop and give me twenty, master.)",
+  "Гав. (Перевод: молодец. Хороший дед.)": "Woof. (Translation: well done. Who's a good grandpa?)",
+  "Сутки теперь на полчаса короче.": "The day's half an hour shorter now.",
+  "Гав. (Перевод: значит, ужин на полчаса ближе.)":
+    "Woof. (Translation: so dinner's half an hour closer.)",
+  "Жучка за внучку, внучка за бабку, бабка за дедку, дедка за репку. Тянут-потянут…":
+    "Bug pulls Granddaughter, she pulls Grandma, Grandma pulls Grandpa, Grandpa pulls the turnip. They pull and they pull…",
+  "…вытянуть не могут. Соседи вызвали землемера.":
+    "…but they can't pull it out. The neighbours have called a land surveyor.",
+  "Позови Кошку: она под кривым деревом": "Call Cat: she's under the crooked tree",
+
+  // Cat
+  "Не сейчас. Я занята. Я стою.": "Not now. I'm busy. I'm standing.",
+  "Кис-кис-кис.": "Here, kitty, kitty.",
+  "Кто сказал «кис»?": "Who said “kitty”?",
+  "…Ветер.": "…The wind.",
+  "Помогать не люблю. Но жирное люблю. Сметана, тридцать процентов. У избы, в крынке.":
+    "I don't like helping. I do like fat. Sour cream, thirty percent. By the house, in the pot.",
+  "Это ж Бабкина.": "But that's Grandma's.",
+  "Была.": "It was.",
+  "Добудь сметану: крынка у крыльца избы": "Get the sour cream: the pot is by the porch",
+  "Сметана. У избы. Не заставляй меня повторять, я и первый раз-то не хотела.":
+    "Sour cream. By the house. Don't make me repeat it, I didn't want to say it the first time.",
+  "Мр. Двадцать восемь процентов. Но ты старался.": "Prr. Twenty-eight percent. But you tried.",
+  "Перекладину видишь? Подтянись. А я посмотрю. Сверху.":
+    "See that bar? Do some pull-ups. I'll watch. From above.",
+  "Сколько раз?": "How many reps?",
+  "Пока не рухнет": "To failure",
+  "Три, и бородой": "Three, by the beard",
+  "Бородой. Наконец-то в этой семье кто-то с фантазией.":
+    "By the beard. At last, somebody in this family with imagination.",
+  "Рухнет кто? Ты или дерево? Не отвечай. Увидим.":
+    "Whose failure? Yours or the tree's? Don't answer. We'll see.",
+  "Я этого не забуду.": "I won't forget this.",
+  "Ты ж на четыре лапы.": "You landed on all four paws.",
+  "На четыре лапы и одну репутацию. Ладно. Где ваша репка?":
+    "On four paws and one reputation. Fine. Where's this turnip of yours?",
+  "Кошка за Жучку, Жучка за внучку, внучка за бабку, бабка за дедку, дедка за репку. Тянут-потянут…":
+    "Cat pulls Bug, Bug pulls Granddaughter, she pulls Grandma, Grandma pulls Grandpa, Grandpa pulls the turnip. They pull…",
+  "…вытянуть не могут. Не хватает ровно сорока одного килограмма.":
+    "…but they can't pull it out. They're exactly forty-one kilos short.",
+  "Найди Мышку в высокой траве у пня слева":
+    "Find Mouse in the tall grass by the stump on the left",
+
+  // Mouse
+  "Дед. Рано. Последний повтор всегда мой.": "Grandpa. Too early. The last rep is always mine.",
+  "Мышка! Мышка-норушка! Ты где, маленькая?": "Mouse! Little mousie! Where are you, tiny?",
+  "Здесь.": "Here.",
+  "…Это у тебя голос такой?": "…Is that your voice?",
+  "Это у меня шея такая.": "That's my neck.",
+  "Помогу. Если уложишь меня на пеньке. Рука на руку. Без сыра и без жалости.":
+    "I'll help. If you pin me on the stump. Arm against arm. No cheese and no mercy.",
+  "Кто ж тебя так кормит?..": "Who on earth is feeding you?..",
+  "Амбар. Меня кормит амбар. Только про сыр при мне не говори. Слабею.":
+    "The barn. The barn is feeding me. Just don't say cheese around me. I go weak.",
+  "Про какой ещё сыр?": "What cheese?",
+  "Ни про какой. У амбара. Справа от двери. Забудь.":
+    "No cheese. By the barn. Right of the door. Forget it.",
+  "Забери сыр у амбара и вызови Мышку на реванш":
+    "Take the cheese from the barn and challenge Mouse to a rematch",
+  "Реванш? Рука зажила? Приходи подготовленным.":
+    "A rematch? Has the arm healed? Come back prepared.",
+  "Реванш.": "Rematch.",
+  "Чем это пахнет?": "What's that smell?",
+  "Техникой.": "Technique.",
+  "Нечестно. Но вкусно.": "Unfair. But tasty.",
+  "Идём. Сделаем последний повтор.": "Come on. Let's do that last rep.",
+  "Мышка за кошку, кошка за Жучку, Жучка за внучку, внучка за бабку, бабка за дедку, дедка за репку…":
+    "Mouse pulls Cat, Cat pulls Bug, Bug pulls Granddaughter, she pulls Grandma, Grandma pulls Grandpa, Grandpa pulls the turnip…",
+  "Репка пошла! …И встала. Как будто снизу кто-то держит.":
+    "The turnip moved! …And stopped. As if somebody's holding it from below.",
+  "Все в сборе. Подойди к репке — и до победного":
+    "Everyone's here. Go to the turnip and pull till it's out",
+
+  // small talk in the chain
+  "Я держу. Ты не отвлекайся.": "I've got you. Stay tight.",
+  "Опара за час выросла вдвое. Вот у кого прогрессия, учись.":
+    "The dough doubled in an hour. Now that's progressive overload. Take notes.",
+  "Дед, шапку надень. Протеин выдует.":
+    "Put a hat on, old man. You'll catch a cold and lose your gains.",
+  "Я тут постою. В напряжении. Статика — тоже нагрузка.":
+    "I'll just stand here. Under tension. Isometrics count too.",
+  "Магнезию не трогай. Она именная.": "Hands off the chalk. It's monogrammed.",
+  "Из академа не звонили? Скажи, что я на массе.":
+    "Did the university call? Tell them I'm bulking.",
+  "Гав. (Перевод: погладь широчайшую.)": "Woof. (Translation: scratch my lats.)",
+  "Гав-гав. (Перевод: кость была так себе. Но спасибо.)":
+    "Woof-woof. (Translation: the bone was so-so. But thanks.)",
+  "Я не с вами. Я рядом.": "I'm not with you. I'm next to you.",
+  "Девять жизней. И все — день ног.": "Nine lives. And every one of them is leg day.",
+  "Сыр был хороший. Вспоминаю его каждый подход.": "That was good cheese. I think of it every set.",
+  "Тяните. Я подстрахую.": "You pull. I'll spot you.",
+  "И раз!": "And one!",
+  "И два!": "And two!",
+
+  // the last pull
+  "Ну что, семья. Вдох. Выдох. Лопатки вместе.":
+    "Right, family. Big breath. Brace. Shoulder blades back and down.",
+  "На три.": "On three.",
+  "Тянем!": "Pull!",
+  "И — раз!": "And — one!",
+  "Жми в раскалённой дуге: вся цепь дышит вместе":
+    "Tap in the red-hot arc: the whole chain breathes as one",
+  "Пошла!": "It's moving!",
+  "Стоп.": "Stop.",
+  "Не идёт. Там снизу… кто-то тоже качается.": "It's stuck. Somebody down there… is lifting too.",
+  "Так. Кто дёргает мою люстру?": "Right. Who's yanking my chandelier?",
+  "Я, между прочим, чай пью.": "I happen to be having tea.",
+  "Это наша репка!": "That's our turnip!",
+  "А ты её… двумя пальцами?": "You're holding it… with two fingers?",
+  "С чем чай?": "What's in the tea?",
+  "Сверху ваша. А снизу моя. Читайте кадастр.":
+    "The top is yours. The bottom is mine. Check the land registry.",
+  "Остальные держат чашку. Мизинец оттопырен. Мы под землёй, но не дикари.":
+    "The rest are holding the cup. Pinky out. We live underground, but we're not savages.",
+  "С чабрецом. И с люстрой, если ещё раз дёрнете.":
+    "Thyme. And chandelier, if you yank it once more.",
+  "Мужик, отпусти. Нас там шестеро.": "Let go, man. There are six of us up there.",
+  "Я заметил. Штукатурка сыплется. Вшестером, а спины круглые.":
+    "I noticed. My plaster's coming down. Six of you, and not one neutral spine.",
+  "Уговор такой. Вытянете чисто, без рывков, — ваша. Прольёте чай — обижусь.":
+    "Here's the deal. One clean pull, no hitching, and it's yours. Spill my tea and I'll take it personally.",
+  "Перетягивай!": "Tug of war!",
+  "Крот против семьи": "Mole vs. family",
+  "Долби! Он держит двумя когтями. Уже тремя":
+    "Mash! He's holding it with two claws. Make that three",
+  "Мой чай!": "My tea!",
+  "Иииии!": "Aaaand!",
+  "Пошлааа!": "Up she goes!",
+  "Репка!!!": "Turnip!!!",
+  "Кто. Прервал. Сушку.": "Who. Interrupted. My cut.",
+  "…Мы это. На ужин хотели.": "…We, um. We had you down for dinner.",
+  "Меня? В суп? Я тридцать лет под землёй. На одном перегное. Без единого читмила.":
+    "Me? In a soup? Thirty years underground. On nothing but compost. Not one cheat meal.",
+  "Предложение, дед. Вам поесть или выступить?":
+    "Here's an offer, old man. Do you want to eat or to compete?",
+  "Выступать!": "Compete!",
+  "А можно и то, и другое?": "Could we do both?",
+  "Можно. Сначала областные, потом салат из ботвы. Ботва отрастёт, а титул — нет.":
+    "You could. First the regionals, then a salad of my greens. Greens grow back. Titles don't.",
+  "Наш человек. Построились. Животы втянули. У кого есть.":
+    "My kind of man. Line up. Everybody hit a vacuum. Whoever still has a stomach.",
+};

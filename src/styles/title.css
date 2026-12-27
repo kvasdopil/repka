@@ -63,9 +63,18 @@
   text-align: center;
   text-shadow: 0 1px 4px #000;
   max-width: 60ch;
+  text-wrap: balance;
 }
 #loading {
   width: min(420px, 74vw);
+}
+/* The other language, out of the way of the button that matters. */
+#title > .tongue {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  top: max(16px, env(safe-area-inset-top));
+  font-size: 20px;
+  min-height: 46px;
 }
 .plate.big {
   font-size: 34px;

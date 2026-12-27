@@ -35,8 +35,8 @@ fs.writeFileSync(
 );
 
 await build({
-  entryPoints: [path.join(root, "src/main.js")],
-  outfile: path.join(dist, "game.js"),
+  entryPoints: { lang: path.join(root, "src/lang/page.js"), game: path.join(root, "src/main.js") },
+  outdir: dist,
   bundle: true,
   minify: true,
   format: "iife",

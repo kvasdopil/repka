@@ -73,10 +73,20 @@ export function iron(g) {
     r: 0.5,
     go: [S.izba.x + 5.0, -3.2, -2.8],
     act: async () => {
-      await ui.say(
-        "ded",
-        "«Тридцать три года на печи — и сразу рабочий вес». Илья писал, из Мурома. Вот что значит не пропускать восстановление.",
-      );
+      // the writing itself: from the side, because Grandma stands right in front of it
+      const { x, y, z } = P.sign.position,
+        upright = g.cam.portrait();
+      g.ded.group.visible = false;
+      g.cam.frame([x + 1.2, y + 0.95, z + 1.05], [x, y + 0.72, z], upright ? 74 : 42, {
+        cut: true,
+        aperture: 0.2,
+      });
+      await ui
+        .say(
+          "ded",
+          "«Тридцать три года на печи — и сразу рабочий вес». Илья писал, из Мурома. Вот что значит не пропускать восстановление.",
+        )
+        .finally(() => (g.ded.group.visible = true));
       g.egg("ilya", "Илья Муромец, восстановление 33 года");
     },
   });

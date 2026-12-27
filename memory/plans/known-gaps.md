@@ -12,6 +12,7 @@ Related documents:
 
 - **Real phones and weak machines.** Touch is played through in headless Chrome that pretends to be a phone; a real device, its heat, its frame rate and iOS Safari were not tried.
 - **Browsers other than Chrome.**
+- **English by a native lifter.** The jokes and the slang were written and reread by a machine only.
 - **Sound by ear.** Levels were measured (no clipping); nobody has judged how it sounds.
 - **Difficulty by a new player.** It was tuned on a modelled player and on the author's remarks.
 

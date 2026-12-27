@@ -1,4 +1,7 @@
-// Forged-iron interface: dialogue, inventory, strain gauge, mini-game widgets. All text goes through textContent.
+// Forged-iron interface: dialogue, inventory, strain gauge, mini-game widgets. All text goes through textContent, and is translated here:
+// scenes hand over Russian, unless they put a line together themselves.
+import { num, onLang, put, tr } from "../lang/index.js";
+
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -61,7 +64,6 @@ export class UI {
       d.id = "m-" + n;
       d.type = "button";
       d.dataset.i = MEDAL.indexOf(n);
-      d.title = NAMES[n];
       d.style.setProperty("--x", MEDAL.indexOf(n) % 3);
       d.style.setProperty("--y", Math.floor(MEDAL.indexOf(n) / 3));
       $("team").append(d);
@@ -82,11 +84,20 @@ export class UI {
       }
     });
     this.setTest(300, true);
+    const names = () => {
+      for (const n of MEDAL) $("m-" + n).title = tr(NAMES[n]);
+    };
+    names();
+    onLang(() => {
+      names();
+      this.inv();
+      this.setTest(this.test, true);
+    });
   }
   goal(t) {
+    if (this.goalText === t) return;
     this.goalText = t;
-    if ($("goal").textContent === t) return;
-    $("goal").textContent = t;
+    put($("goal"), t);
     $("goalbox").classList.remove("new");
     void $("goalbox").offsetWidth;
     $("goalbox").classList.add("new");
@@ -97,7 +108,7 @@ export class UI {
   setTest(v, quiet) {
     this.test = v;
     $("testfill").style.width = Math.min(100, (v / 9000) * 100) + "%";
-    $("testnum").textContent = v.toLocaleString("ru-RU") + " нг/дл";
+    $("testnum").textContent = tr("{0} нг/дл", num(v));
     if (!quiet) {
       $("test").classList.remove("bump");
       void $("test").offsetWidth;
@@ -113,7 +124,7 @@ export class UI {
   give(id) {
     if (!this.have.includes(id)) this.have.push(id);
     this.inv();
-    this.toast("Взято: " + ITEMS[id][0]);
+    this.toast(tr("Взято: {0}", tr(ITEMS[id][0])));
   }
   take(id) {
     this.have = this.have.filter((x) => x !== id);
@@ -123,15 +134,16 @@ export class UI {
     const b = $("inv");
     b.replaceChildren();
     for (const id of this.have) {
-      const s = el("button", "slot");
+      const s = el("button", "slot"),
+        name = tr(ITEMS[id][0]);
       s.type = "button";
-      s.title = ITEMS[id][0];
-      s.setAttribute("aria-label", ITEMS[id][0]);
+      s.title = name;
+      s.setAttribute("aria-label", name);
       s.dataset.item = id;
       const i = el("i");
       i.style.setProperty("--x", ITEMS[id][1] % 3);
       i.style.setProperty("--y", Math.floor(ITEMS[id][1] / 3));
-      s.append(i, el("span", "", ITEMS[id][0]));
+      s.append(i, el("span", "", name));
       s.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
         this.onItem?.(id);
@@ -140,13 +152,13 @@ export class UI {
     }
   }
   toast(t, egg) {
-    const d = el("div", egg ? "toast egg" : "toast", t);
+    const d = el("div", egg ? "toast egg" : "toast", tr(t));
     $("toasts").append(d);
     setTimeout(() => d.classList.add("out"), egg ? 4200 : 2300);
     setTimeout(() => d.remove(), egg ? 4900 : 3000);
   }
   shout(t, cls = "") {
-    const d = el("div", "shout " + cls, t);
+    const d = el("div", "shout " + cls, tr(t));
     $("shouts").replaceChildren(d);
     setTimeout(() => d.remove(), 1900);
   }
@@ -161,13 +173,16 @@ export class UI {
     box.classList.toggle("all", !!all);
     // what hangs there already, the frame of the screen included
     const put = all
-      ? ["goalbox", "test", "look", "more", "team"].map((id) => $(id).getBoundingClientRect())
+      ? [$("goalbox"), $("test"), $("team"), ...$("tools").children].map((e) =>
+          e.getBoundingClientRect(),
+        )
       : [];
     [...box.children].forEach((d, i) => {
       const q = list[i];
       d.hidden = !q;
       if (!q) return;
-      const text = q.off < 0 ? "‹ " + q.text : q.off > 0 ? q.text + " ›" : q.text;
+      const name = tr(q.text),
+        text = q.off < 0 ? "‹ " + name : q.off > 0 ? name + " ›" : name;
       if (d.textContent !== text) d.textContent = text;
       const w = d.offsetWidth,
         h = d.offsetHeight,
@@ -200,10 +215,11 @@ export class UI {
     }
   }
   /** Shows a line and resolves on click; with choices resolves to the index picked. */
-  async say(who, text, choices) {
+  async say(who, line, choices) {
+    const text = tr(line);
     $("dialog").hidden = false;
     $("dialog").classList.toggle("tell", who === "narrator");
-    $("who").textContent = NAMES[who] ?? "";
+    put($("who"), NAMES[who] ?? "");
     const p = $("portrait"),
       guest = GUESTS.indexOf(who),
       i = guest < 0 ? MEDAL.indexOf(who) : guest;
@@ -221,17 +237,18 @@ export class UI {
     L.textContent = "";
     for (let k = 0; k < text.length && this.typing && !this.hurry; k++) {
       L.textContent = text.slice(0, k + 1);
-      if (k % 3 === 0 && /[а-яё]/i.test(text[k])) this.s.syllable(who);
+      if (k % 3 === 0 && /\p{L}/u.test(text[k])) this.s.syllable(who);
       await new Promise((r) => setTimeout(r, this.auto ? 0 : /[.!?…]/.test(text[k]) ? 130 : 21));
     }
-    L.textContent = text;
+    put(L, line);
     this.typing = false;
     this.onSpeak?.(who, false);
     if (choices)
       return new Promise((r) => {
         const born = performance.now();
         choices.forEach((c, k) => {
-          const b = el("button", "plate", c);
+          const b = el("button", "plate");
+          put(b, c);
           b.type = "button";
           b.addEventListener("click", () => {
             if (!this.auto && performance.now() < born + 300) return; // it grew under the finger
@@ -264,8 +281,8 @@ export class UI {
     $("mini").hidden = !kind;
     $("mini").dataset.kind = kind ?? "";
     if (kind) {
-      $("mtitle").textContent = title;
-      $("mtip").textContent = tip;
+      $("mtitle").textContent = tr(title);
+      $("mtip").textContent = tr(tip);
     }
     this.fill(0);
   }
@@ -295,7 +312,8 @@ export class UI {
     void r.offsetWidth;
     r.classList.add(ok ? "ok" : "bad");
   }
-  weight(t) {
+  weight(line) {
+    const t = line && tr(line);
     $("weight").hidden = !t;
     if (t) {
       $("weight").textContent = t;

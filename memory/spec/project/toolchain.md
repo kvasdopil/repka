@@ -13,19 +13,19 @@ Related documents:
 
 ## Commands
 
-| Command                          | Does                                                                             |
-| -------------------------------- | -------------------------------------------------------------------------------- |
-| `npm ci`                         | installs the pinned tools                                                        |
-| `npm run build`                  | builds `dist/`                                                                   |
-| `npm run build -- art`           | the same, and repacks the pictures from `art/src`                                |
-| `npm run lint`, `npm run format` | oxlint and oxfmt; `format:check` is what CI runs                                 |
-| `node tools/art.mjs [file...]`   | makes missing or named pictures from `art/prompts.json` with the `gpt-image` CLI |
-| `tools/sculpt-all.sh [name...]`  | sculpts bodies in Blender, then packs them into `models/`                        |
-| `node tools/shot.mjs`            | drives the built game in headless Chrome (macOS path)                            |
+| Command                          | Does                                                                                                  |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `npm ci`                         | installs the pinned tools                                                                             |
+| `npm run build`                  | builds `dist/`                                                                                        |
+| `npm run build -- art`           | the same, and repacks the pictures from `art/src`                                                     |
+| `npm run lint`, `npm run format` | oxlint with the check for English lines (`tools/lang.mjs`), and oxfmt; `format:check` is what CI runs |
+| `node tools/art.mjs [file...]`   | makes missing or named pictures from `art/prompts.json` with the `gpt-image` CLI                      |
+| `tools/sculpt-all.sh [name...]`  | sculpts bodies in Blender, then packs them into `models/`                                             |
+| `node tools/shot.mjs`            | drives the built game in headless Chrome (macOS path)                                                 |
 
 ## What `dist/` holds
 
-`index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `game.js`, `models.js` (packed bodies), `art.js` (pictures that WebGL reads, as data URIs) and `img/` (pictures the page shows).
+`index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `lang.js` (English lines and the switch), `game.js`, `models.js` (packed bodies), `art.js` (pictures that WebGL reads, as data URIs) and `img/` (pictures the page shows).
 
 - Pictures are repacked only when `art.js` is missing or `art` is named. After editing `art/src`, name it.
 - A new style sheet has to be added to the list in `tools/build.mjs`.

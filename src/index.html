@@ -5,30 +5,41 @@
     <title>Репка: масса</title>
     <meta
       name="claude:search"
-      content="Игра «Репка: масса»: point-and-click квест, где дед, бабка, внучка, Жучка, кошка и мышка — гипертрофированные качки и тянут репку."
+      content="Игра «Репка: масса»: point-and-click квест, где дед, бабка, внучка, Жучка, кошка и мышка — гипертрофированные качки и тянут репку. Turnip: Bulking Season, a point-and-click folk tale where the whole family is hypertrophied. In Russian and English."
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="stylesheet" href="style.css" />
+    <script src="lang.js"></script>
   </head>
   <body>
-    <canvas id="c" aria-label="Участок деда"></canvas>
+    <canvas id="c" data-t-aria-label aria-label="Участок деда"></canvas>
 
     <section id="title">
       <div class="poster"></div>
       <div class="embers" aria-hidden="true"></div>
-      <h1><img src="img/logo.webp" alt="Репка" width="1100" height="550" /></h1>
-      <p class="sub">Масса. Грядка. Семья.</p>
-      <div id="loading" class="gauge" role="progressbar" aria-label="Загрузка">
+      <h1>
+        <img
+          data-ru="img/logo.webp"
+          data-en="img/logo-en.webp"
+          data-t-alt
+          alt="Репка"
+          width="1100"
+          height="550"
+        />
+      </h1>
+      <button class="plate tongue" type="button" data-switch></button>
+      <p class="sub" data-t>Масса. Грядка. Семья.</p>
+      <div id="loading" class="gauge" role="progressbar" data-t-aria-label aria-label="Загрузка">
         <i id="loadfill"></i>
       </div>
-      <button id="resume" class="plate big" type="button" hidden>Продолжить подход</button>
-      <button id="start" class="plate big" type="button" hidden>Взять вес</button>
+      <button id="resume" class="plate big" type="button" data-t hidden>Продолжить подход</button>
+      <button id="start" class="plate big" type="button" data-t hidden>Взять вес</button>
       <p class="hint">
-        <span class="mouse"
+        <span class="mouse" data-t
           >Клик — бежать и трогать. Двойной клик — нестись тараном. Пробел — показать, что тут
           есть.</span
         >
-        <span class="thumb"
+        <span class="thumb" data-t
           >Тап — бежать и трогать. Держи палец — побежит за ним. Двойной тап — нестись
           тараном.</span
         >
@@ -36,18 +47,19 @@
     </section>
 
     <div id="hud" class="off">
-      <div id="goalbox"><b>Цель</b><span id="goal"></span></div>
+      <div id="goalbox"><b data-t>Цель</b><span id="goal"></span></div>
       <div id="test">
         <div class="gauge"><i id="testfill"></i></div>
-        <p>Тестостерон <span id="testnum"></span></p>
+        <p><b data-t>Тестостерон</b> <span id="testnum"></span></p>
       </div>
       <div id="team"></div>
       <div id="inv"></div>
       <div id="tools">
-        <button id="look" class="plate" type="button">Осмотреться</button>
-        <button id="more" class="plate" type="button">Меню</button>
-        <button id="mute" class="plate" type="button">Звук: вкл</button>
-        <button id="restart" class="plate" type="button">Начать заново</button>
+        <button id="look" class="plate" type="button" data-t>Осмотреться</button>
+        <button id="more" class="plate" type="button" data-t>Меню</button>
+        <button id="mute" class="plate" type="button" data-t>Звук: вкл</button>
+        <button class="plate" type="button" data-switch></button>
+        <button id="restart" class="plate" type="button" data-t>Начать заново</button>
       </div>
     </div>
 
@@ -74,6 +86,9 @@
     <div id="toasts" role="status"></div>
     <section id="end" hidden></section>
 
+    <script>
+      REPKA_LANG.page();
+    </script>
     <script src="art.js"></script>
     <script src="models.js"></script>
     <script src="game.js"></script>

@@ -5,6 +5,7 @@ import { rnd, v } from "../kit/random.js";
 import { cyl, mesh } from "../kit/shapes.js";
 import { barbell, bucket, kettlebell } from "./iron.js";
 import { groundH, SPOT } from "./terrain.js";
+import { onLang, tr } from "../lang/index.js";
 
 const put = (scene, o, x, z, y = 0, yaw = 0) => {
   o.position.set(x, groundH(x, z) + y, z);
@@ -197,23 +198,28 @@ function sign(lines) {
   const c = document.createElement("canvas");
   c.width = 512;
   c.height = 256;
-  const x = c.getContext("2d");
-  x.fillStyle = "#3a2616";
-  x.fillRect(0, 0, 512, 256);
-  x.strokeStyle = "#1c1009";
-  x.lineWidth = 3;
-  for (let i = 0; i < 26; i++) {
-    x.beginPath();
-    x.moveTo(0, i * 11);
-    x.bezierCurveTo(170, i * 11 + 9, 340, i * 11 - 9, 512, i * 11 + 3);
-    x.stroke();
-  }
-  x.fillStyle = "#e6cfa2";
-  x.textAlign = "center";
-  x.font = "900 58px 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif";
-  lines.forEach((t, i) => x.fillText(t, 256, 74 + i * 62));
-  const t = new THREE.CanvasTexture(c);
+  const x = c.getContext("2d"),
+    t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  const paint = () => {
+    x.fillStyle = "#3a2616";
+    x.fillRect(0, 0, 512, 256);
+    x.strokeStyle = "#1c1009";
+    x.lineWidth = 3;
+    for (let i = 0; i < 26; i++) {
+      x.beginPath();
+      x.moveTo(0, i * 11);
+      x.bezierCurveTo(170, i * 11 + 9, 340, i * 11 - 9, 512, i * 11 + 3);
+      x.stroke();
+    }
+    x.fillStyle = "#e6cfa2";
+    x.textAlign = "center";
+    x.font = "900 58px 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif";
+    lines.forEach((s, i) => x.fillText(tr(s), 256, 74 + i * 62));
+    t.needsUpdate = true;
+  };
+  paint();
+  onLang(paint);
   return group(
     cyl(v(0, -0.2, 0), v(0, 1.0, 0), 0.04, MAT.old),
     mesh(

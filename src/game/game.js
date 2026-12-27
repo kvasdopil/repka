@@ -2,6 +2,7 @@
 import { Sound } from "../audio/sound.js";
 import { Decals } from "../kit/decals.js";
 import { Particles } from "../kit/particles.js";
+import { tr } from "../lang/index.js";
 import { G } from "../materials/globals.js";
 import { UI } from "../ui/ui.js";
 import { groundH } from "../world/terrain.js";
@@ -162,7 +163,10 @@ export class Game {
     if (this.eggs.has(id)) return false;
     this.eggs.add(id);
     this.sound.ding(1.5);
-    this.ui.toast(`Пасхалка ${this.eggs.size} из ${this.eggTotal ?? 10}: ${text}`, true);
+    this.ui.toast(
+      tr("Пасхалка {0} из {1}: {2}", this.eggs.size, this.eggTotal ?? 10, tr(text)),
+      true,
+    );
     return true;
   }
 

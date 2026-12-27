@@ -10,7 +10,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "models": "node tools/pack-models.mjs",
-    "lint": "oxlint",
+    "lint": "oxlint && node tools/lang.mjs",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check"
   },

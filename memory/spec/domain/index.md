@@ -7,6 +7,7 @@ The rules of the game itself, one topic per file.
 - [Look and feel](look-and-feel.md): Bodies, eyes, scale of things, interface. Read this before changing anything visible.
 - [The tale](tale.md): Quest order, errands, testosterone. Read this before touching `src/story`.
 - [Voice](voice.md): How people talk and what a joke has to do. Read this before writing a line.
+- [Languages](languages.md): The switch, the first visit and how gym slang goes into English. Read this before writing or translating a line.
 - [Exercises](exercises.md): Steps of the five exercises and how each mini-game must feel. Read this before changing difficulty.
 - [Movement](movement.md): Walking, running and the camera that follows. Read this before touching the runner.
 - [Touch](touch.md): Gestures, thumbs and the two phone layouts. Read this before changing input or a style sheet.
