@@ -16,7 +16,7 @@ export function goose(g) {
     go: [6.2, -5.2, 2.5],
     act: async () => {
       g.meet(g.ded, a);
-      g.sound.honk();
+      g.sound.whoosh(0.6);
       a.jaw = 1;
       w.idle = P.doubleBiceps(a.rig);
       a.pecT = 1.2;

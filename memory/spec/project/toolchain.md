@@ -25,7 +25,7 @@ Related documents:
 
 ## What `dist/` holds
 
-`index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `lang.js` (English lines and the switch), `game.js`, `models.js` (packed bodies), `art.js` (pictures that WebGL reads, as data URIs) and `img/` (pictures the page shows).
+`index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `lang.js` (English lines and the switch), `game.js`, `models.js` (packed bodies), `audio.js` (base64 MP3 clips from `audio/`), `art.js` (pictures that WebGL reads, as data URIs) and `img/` (pictures the page shows).
 
 - Pictures are repacked only when `art.js` is missing or `art` is named. After editing `art/src`, name it.
 - A new style sheet has to be added to the list in `tools/build.mjs`.

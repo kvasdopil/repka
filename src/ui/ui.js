@@ -160,6 +160,7 @@ export class UI {
   shout(t, cls = "") {
     const d = el("div", "shout " + cls, tr(t));
     $("shouts").replaceChildren(d);
+    if (!/^\d+$/.test(t)) this.s.accent(cls === "bad");
     setTimeout(() => d.remove(), 1900);
   }
   /** Name plates hanging over things in the yard. With `all` they can be tapped and make room for each other. */
@@ -237,7 +238,6 @@ export class UI {
     L.textContent = "";
     for (let k = 0; k < text.length && this.typing && !this.hurry; k++) {
       L.textContent = text.slice(0, k + 1);
-      if (k % 3 === 0 && /\p{L}/u.test(text[k])) this.s.syllable(who);
       await new Promise((r) => setTimeout(r, this.auto ? 0 : /[.!?…]/.test(text[k]) ? 130 : 21));
     }
     put(L, line);

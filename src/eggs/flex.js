@@ -14,7 +14,6 @@ export function flex(g) {
     act: async () => {
       d.pecT = 1.6;
       g.sound.thud(0.7);
-      g.sound.growl(70, 0.3, 0.3, 0.6);
       if (++n === 3) g.egg("pecs", "грудь деда танцует калинку");
     },
     keep: true,

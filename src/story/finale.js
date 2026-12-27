@@ -26,7 +26,7 @@ export async function finale(g) {
   const burn = (n) => {
     g.fx.rage([0, 0.3, 0.6, 0.95, 1.25][n]);
     for (const a of people) a.fire = [0, 0.5, 0.9, 1.2, 1.5][n];
-    g.sound.set("phonk", n / 4);
+    g.sound.set("workout", n / 4);
     g.sound.fire();
   };
   burn(1);
@@ -40,7 +40,6 @@ export async function finale(g) {
     },
     onHit: (n) => {
       c.lift += 0.055;
-      g.sound.growl(50, 0.7, 0.7, 0.9);
       g.fx.impact(spot, 0.45 + n * 0.09, 1 + n * 0.25);
       if (n === 3) {
         burn(2);
@@ -105,7 +104,7 @@ export async function finale(g) {
   lair.calm = false;
   const kr = g.cast.krot;
   near();
-  g.sound.set("phonk", 0.9);
+  g.sound.set("workout", 0.9);
   g.fx.rage(0.9);
   kr.fire = 1.2;
   ui.shout("Перетягивай!");
@@ -145,7 +144,7 @@ export async function finale(g) {
   burn(4);
   g.fx.at = spot;
   void g.fade(1, 0.15);
-  g.sound.growl(46, 1.6, 0.9, 1);
+  g.sound.creak();
   ui.shout("Иииии!");
   await g.wait(1.1);
   g.tick.delete(c.tick);
@@ -198,7 +197,6 @@ export async function finale(g) {
   });
   rp.pecT = 1.2;
   ui.shout("Репка!!!");
-  g.sound.growl(38, 1.5, 0.9, 1);
   await g.wait(1.4);
   await ui.say("repka", "Кто. Прервал. Сушку.");
   await ui.say("ded", "…Мы это. На ужин хотели.");
@@ -251,14 +249,15 @@ export async function finale(g) {
       a.fire = 1.1;
     }
     g.fx.rage(0.55);
-    g.sound.set("phonk", 1);
+    g.sound.set("workout", 1);
     const x = tall ? 0.1 : 0.9;
     g.cam.frame([x, 0.8, tall ? 21 : 13.6], [x, 2.0, 1.5], 40, { cut: true, aperture: 0.15 });
     g.focus = new THREE.Vector3(0.9, 0, 1);
   });
+  const start = g.t;
   let beat = 0;
   g.tick.add((dt, t) => {
-    const b = Math.floor((t * 132) / 120);
+    const b = Math.floor(((t - start) * 76) / 60);
     if (b !== beat) {
       beat = b;
       g.cam.shake(0.22);

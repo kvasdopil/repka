@@ -1,6 +1,8 @@
 # ADR 0009 - All sound is synthesised
 
-Status: Active (2026-12-27)
+Status: Deprecated (2026-12-27)
+
+[ADR 0012](0012-recorded-audio.md) supersedes this decision and covers the recorded instrumental score and effects.
 
 ## Decision
 

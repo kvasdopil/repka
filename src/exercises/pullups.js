@@ -58,7 +58,7 @@ export async function pullups(g) {
       d.strain = 0.3;
       hold();
     },
-    onRep: (n) => ui.shout(String(n)),
+    showCount: true,
   });
 
   // the cat gets on
@@ -96,10 +96,7 @@ export async function pullups(g) {
       d.jaw = 0.2 + on * 0.5;
       hold();
     },
-    onRep: () => {
-      g.sound.growl(58, 0.5, 0.5, 0.8);
-      g.sound.creak();
-    },
+    onRep: () => g.sound.creak(),
   });
 
   // one arm
@@ -142,9 +139,7 @@ export async function pullups(g) {
       d.jaw = 0.2 + kick * 0.7;
       beard();
     },
-    onHit: () => {
-      g.sound.growl(70, 0.5, 0.6, 0.9);
-    },
+    onHit: () => g.sound.whoosh(0.9),
   });
   d.beard = null;
 

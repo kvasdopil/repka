@@ -46,7 +46,7 @@ export class Stage {
     return this;
   }
 
-  /** Hell from 0 to 5: fire in the eyes, lava in the veins, red sky, louder phonk. */
+  /** Hell from 0 to 5: fire in the eyes, lava in the veins, red sky, louder music. */
   hell(n) {
     const { g, d } = this;
     if (n > this.level) {
@@ -57,7 +57,7 @@ export class Stage {
     this.level = n;
     d.fire = [0, 0.45, 0.75, 1.0, 1.25, 1.5][n];
     g.fx.rage([0, 0.18, 0.38, 0.62, 0.88, 1.2][n]);
-    if (n) g.sound.set("phonk", n / 5);
+    if (n) g.sound.set("workout", n / 5);
     else g.sound.set("calm");
   }
 

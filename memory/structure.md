@@ -22,14 +22,15 @@ Related documents:
 | `src/story`                | lines and the order of the tale: a file per person, finale, credits                          |
 | `src/eggs`                 | ten easter eggs                                                                              |
 | `src/lang`                 | the switch of languages and the English of every line                                        |
-| `src/audio`                | synthesised sound and music                                                                  |
+| `src/audio`                | Web Audio playback, mix and synthesis                                                        |
 | `src/ui`, `src/styles`     | forged interface                                                                             |
 | `src/studio`               | `index.html#view-ded`: one character on a turntable, for checking looks                      |
 | `art`                      | picture sources (`src`), character sheets for people (`refs`) and the prompts that made them |
+| `audio`                    | instrumental MP3 loops and sound effects                                                     |
 | `models`                   | bodies packed for the game                                                                   |
 | `tools`                    | build, packers, headless driver, sculpting in Blender                                        |
 
-`dist/` (the built game) and `build/` (raw sculpts) are never committed.
+`dist/` (the built game) and `build/` (raw sculpts and audio working files) are never committed.
 
 ## Boundaries
 

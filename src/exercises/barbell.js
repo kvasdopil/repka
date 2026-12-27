@@ -200,9 +200,6 @@ export async function barbell(g) {
         tilt: Math.sin(g.t * 5) * 0.05 * (1 - h),
       });
     },
-    onHit: () => {
-      g.sound.growl(66, 0.6, 0.55, 0.8);
-    },
     onMiss: () => {
       h = Math.max(0, h - 0.1);
     },
@@ -264,7 +261,7 @@ export async function barbell(g) {
   for (const b of stools) g.fx.addLoose(b, 0.3);
   st.shot([0, 0.95, 7.4], [0, 1.5, 0], 37);
   ui.shout("На шпагат!");
-  g.sound.growl(48, 1.2, 0.6, 0.9);
+  g.sound.creak();
   await g.tween(1.7, (q) => {
     st.pose = P.split(r, q, { by: by / S, tilt: 0 });
     d.jaw = 0.4 + 0.6 * q;
@@ -316,7 +313,6 @@ export async function barbell(g) {
   g.hop?.();
   d.strain = 0.4;
   st.pose = P.roar(r);
-  g.sound.growl(52, 1.6, 0.8, 1);
   ui.shout("Рааааа!");
   await g.wait(1.7);
   await g.grow(1400);

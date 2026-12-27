@@ -20,7 +20,7 @@ export class Runner extends Walker {
 
   reset() {
     Object.assign(this, { vx: 0, vz: 0, wind: 0, skid: 0, stuck: 0, furrow: 0, forced: false });
-    Object.assign(this, { lean: 0, leanV: 0, tip: 0, tipV: 0, steps: 0, fast: 0 });
+    Object.assign(this, { lean: 0, leanV: 0, tip: 0, tipV: 0, fast: 0 });
   }
   place(x, z, heading) {
     this.reset();
@@ -36,7 +36,6 @@ export class Runner extends Walker {
     this.settle = null;
     if (this.path.length && Math.hypot(this.vx, this.vz) < 0.8 && this.left(p) > 2) {
       this.wind = o?.run ? 0.12 : 0;
-      if (o?.run) this.g.sound.growl(58, 0.24, 0.3, 0.5);
     }
     return arrived;
   }
@@ -61,7 +60,6 @@ export class Runner extends Walker {
     a.group.localToWorld(f);
     f.y = groundH(f.x, f.z);
     g.fx.footfall(f, a.scale * (0.55 + this.fast * 0.6), a.heading, a.scale);
-    if (this.fast > 0.7 && ++this.steps % 4 === 0) g.sound.growl(54, 0.15, 0.2, 0.35);
   }
 
   arrive() {

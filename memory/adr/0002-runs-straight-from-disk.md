@@ -4,7 +4,7 @@ Status: Active (2026-12-27)
 
 ## Decision
 
-`dist/index.html` works when opened as a file. Code, bodies and WebGL pictures ship as plain scripts that set globals (`REPKA_MODELS`, `REPKA_ART`); nothing is fetched and there are no module scripts.
+`dist/index.html` works when opened as a file. Code, bodies, sound and WebGL pictures ship as plain scripts that set globals (`REPKA_MODELS`, `REPKA_AUDIO`, `REPKA_ART`). No fetch or module scripts are needed.
 
 ## Why
 
@@ -13,6 +13,6 @@ Status: Active (2026-12-27)
 
 ## Trade-offs
 
-- Base64 makes bodies and pictures a third larger before compression.
-- Everything loads at once: about 15 MB (10 MB over the network), then roughly two seconds of warm-up behind the title.
+- Base64 makes bodies, sounds and pictures a third larger before compression.
+- The built folder is about 18 MB. The game warms up behind the title and decodes the sound on the first gesture.
 - The typeface comes from Google Fonts; without a network the fallback is shown.

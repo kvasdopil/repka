@@ -13,7 +13,7 @@ export async function mash(
   g,
   title,
   tip,
-  { need = 14, decay = 0.1, cap = 1, tick = () => {}, sound } = {},
+  { need = 14, decay = 0.1, cap = 1, tick = () => {} } = {},
 ) {
   const ui = g.ui;
   ui.widget("mash", title, tip);
@@ -25,7 +25,7 @@ export async function mash(
     push = 1;
     ui.hit(true);
     g.cam.shake(0.16);
-    (sound ?? (() => g.sound.growl(58 + k * 30, 0.22, 0.35, k)))(k);
+    g.sound.tap(k);
   });
   await g.clock.loop((dt, t) => {
     if (ui.auto && (auto += dt) > 0.1) {
@@ -49,7 +49,7 @@ export async function timing(
   g,
   title,
   tip,
-  { hits = 3, speed = 2.6, width = 0.75, tick = () => {}, onHit = () => {}, onMiss } = {},
+  { hits = 3, speed = 2.6, width = 0.75, tick = () => {}, onHit, onMiss } = {},
 ) {
   const ui = g.ui;
   ui.widget("ring", title, tip);
@@ -69,14 +69,13 @@ export async function timing(
       n++;
       kick = 1;
       ui.hit(true);
-      g.sound.clank(0.7, 1 + n * 0.1);
       g.cam.shake(0.35);
       from = (a + 1.7 + Math.random() * 2.6) % (Math.PI * 2);
       width = Math.max(0.5, width * 0.93);
-      onHit(n);
+      if (onHit) onHit(n);
+      else g.sound.clank(0.7, 1 + n * 0.1);
     } else {
       ui.hit(false);
-      g.sound.growl(44, 0.4, 0.4, 0.1);
       ui.shout(pick(FAILS), "bad");
       onMiss?.();
     }
@@ -147,7 +146,7 @@ export async function reps(
   g,
   title,
   tip,
-  { count = 3, up = 0.9, down = 1.5, tick = () => {}, onRep = () => {} } = {},
+  { count = 3, up = 0.9, down = 1.5, tick = () => {}, onRep, showCount = false } = {},
 ) {
   const ui = g.ui;
   ui.widget("hold", title, tip);
@@ -164,9 +163,11 @@ export async function reps(
       armed = false;
       n++;
       ui.hit(true);
-      g.sound.clank(0.5, 0.8);
       g.cam.shake(0.4);
-      onRep(n);
+      if (onRep) onRep(n);
+      else g.sound.whoosh(0.55);
+      if (showCount) ui.shout(String(n));
+      else if (count > 2 && n === count - 1) ui.shout("Ещё!!!");
     }
     if (!armed && k < 0.12) armed = true;
     tick(k, on ? 1 : 0, n);

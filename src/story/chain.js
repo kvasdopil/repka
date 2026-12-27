@@ -83,7 +83,6 @@ export class Chain {
     const { g } = this,
       at = g.W.turnip.position;
     g.sound.creak();
-    g.sound.growl(56, 0.7, 0.5, 0.7);
     await g.tween(0.35, (u) => {
       this.k = u;
     });

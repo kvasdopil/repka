@@ -27,7 +27,7 @@ export function disco(g) {
 
 export async function dance(g) {
   g.egg("disco", "сельская дискотека");
-  g.sound.set("phonk", 1);
+  g.sound.set("disco");
   const L = g.app.cinema.look,
     people = g.cast.list.filter((a) => !a.rig.quad),
     tint = L.tint.clone();
@@ -38,7 +38,7 @@ export async function dance(g) {
   g.cam.frame([0, 2.6, 15], [0, 2.2, -2], 46, { cut: true, aperture: 0.1 });
   g.shadow = 20;
   await g.clock.loop((dt, t) => {
-    const b = Math.floor(t * 2.2);
+    const b = Math.floor((t * 128) / 60);
     L.tint.setHSL((b * 0.21) % 1, 0.9, 0.62);
     people.forEach((a, k) => {
       const r = a.rig,

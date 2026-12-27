@@ -19,5 +19,6 @@ Decisions:
 - [0006 Nobody loses, and slipping makes it easier](0006-nobody-loses.md): Help starts with the first slip; doing nothing never wins. Read this before changing difficulty.
 - [0007 A heavy run that obeys](0007-a-heavy-run-that-obeys.md): Weight is shown, not felt in the controls. Read this before adding momentum.
 - [0008 GitHub Pages is fed by Actions, not by a branch](0008-pages-from-actions.md): Built files are never committed; the repository is public. Read this before changing the deploy.
-- [0009 All sound is synthesised](0009-synthesised-sound.md): No sound files. Read this before adding a recording.
+- [0009 All sound is synthesised](0009-synthesised-sound.md): Deprecated. See 0012 for how recordings now join the mix.
 - [0010 Russian lines are the keys of the English ones](0010-russian-lines-are-the-keys.md): Lines stay in the scenes; a dictionary and a check do the rest. Read this before adding a line or a language.
+- [0012 Recorded audio in Web Audio](0012-recorded-audio.md) covers the instrumental score and effects. Read this before adding a clip.

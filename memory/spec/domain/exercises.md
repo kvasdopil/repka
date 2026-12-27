@@ -23,7 +23,7 @@ Related documents:
 
 - **mash:** hammer the button. The weight slips back, but slower than two taps a second, and stops slipping after ten seconds.
 - **timing:** tap when the hand crosses the glowing arc. The arc narrows with every hit.
-- **reps:** hold to push up, release to breathe.
+- **reps:** hold to push up, release to breathe. Bodyweight push-ups and pull-ups show the rep count on screen. A three-rep weighted set gets «Ещё!!!» (“One more!!!”) after the second rep.
 - **picking:** click things in the yard until the set is complete.
 - **balance:** hold left or right to keep the fist in the zone.
 

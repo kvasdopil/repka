@@ -186,7 +186,6 @@ export async function armwrestle(g, cheese) {
   st.shot([0.2, 1.0, 6.4], [-0.3, 1.8, 0], 38);
   st.pose = P.roar(r);
   d.look3 = null;
-  g.sound.growl(48, 1.6, 0.8, 1);
   await g.wait(1.0);
   await g.grow(2200);
   await g.cut(() => {

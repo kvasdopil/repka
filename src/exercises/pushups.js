@@ -46,7 +46,7 @@ export async function pushups(g) {
       d.strain = 0.2;
       hold();
     },
-    onRep: (n) => ui.shout(String(n)),
+    showCount: true,
   });
 
   // 2. passengers
@@ -102,7 +102,7 @@ export async function pushups(g) {
       dog.jaw = 0.4 + 0.4 * Math.abs(Math.sin(g.t * 5));
       hold();
     },
-    onRep: () => g.sound.growl(58, 0.45, 0.5, 0.8),
+    onRep: () => g.sound.playClip("wood", 0.53, 0.86),
   });
 
   // 3. clap
@@ -122,7 +122,7 @@ export async function pushups(g) {
     },
     onHit: () => {
       g.fx.impact(st.world(0, 0, 0.4), 0.9, 1.8);
-      g.sound.growl(64, 0.4, 0.5, 0.9);
+      g.sound.clap();
     },
   });
 
@@ -168,7 +168,6 @@ export async function pushups(g) {
   st.shot([-1.0, 1.0, 6.4], [0, 1.6, 0], 36);
   st.hell(3);
   st.pose = P.mostMuscular(r);
-  g.sound.growl(50, 1.5, 0.8, 1);
   await g.wait(1.0);
   await g.grow(1700);
   await g.cut(() => {

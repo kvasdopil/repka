@@ -113,7 +113,7 @@ export async function squat(g) {
       d.jaw = 0.2 + on * 0.5;
       hold(0.85);
     },
-    onRep: () => g.sound.growl(60, 0.5, 0.5, 0.8),
+    onRep: () => g.sound.creak(),
   });
 
   // 3. the house
@@ -216,7 +216,6 @@ export async function squat(g) {
     hold(1.0);
   });
   g.sound.whoosh(1);
-  g.sound.growl(50, 1.1, 0.8, 1);
   const p0 = izba.position.clone();
   st.each = null;
   st.pose = P.press(r, 1, { w: 0.75 });
@@ -267,7 +266,6 @@ export async function squat(g) {
     st.shot([0.5, 1.0, 7.8], [0, 1.95, 0], 37);
     g.fx.impact(izba.position.clone().setY(st.y), 0.8, 3);
   });
-  g.sound.growl(52, 1.4, 0.7, 1);
   ui.shout("Мааасса!");
   await g.wait(0.8);
   await g.grow(1600);

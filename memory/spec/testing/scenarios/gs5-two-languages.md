@@ -18,10 +18,12 @@ Related documents:
 2. Every exercise and the finale, then everything in the yard that can be looked at.
 3. The switch in the middle of a line; the next line; a reload; the switch back.
 4. Every English line in the dialogue panel; every shout, caption and weight on 390 pixels.
+5. At normal speed, watch “And one!” on the first pull and “One more!!!” before the last squat with the log. Switch to Russian, then back, and try muting and unmuting during a set.
 
 ## Assertions
 
 - The observer has collected nothing.
+- Both languages have the same music and effects with no voices. Large captions land with a short impact. Switching languages leaves the track playing. Mute silences everything and unmuting resumes the current mix.
 - After the switch the line, the name, the goal, the plates and the sign are in the other language, and the reload keeps it.
 - No plate covers a button. No line leaves its panel, no shout or caption leaves the screen.
 - Pictures: the sign can be read, the logo is the right one on the title and on the end card.

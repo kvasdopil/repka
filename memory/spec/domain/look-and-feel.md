@@ -18,7 +18,7 @@ Related documents:
 ## Eyes and hell
 
 - In everyday life the eyes are normal. They burn only while someone trains or strains.
-- An exercise raises hell in levels from 0 to 5 (`Stage.hell`): fire in the eyes, lava in the veins, red sky, louder phonk. The last step of an exercise is the highest level, and hell goes back to 0 at the end.
+- An exercise raises hell in levels from 0 to 5 (`Stage.hell`): fire in the eyes, lava in the veins, red sky, louder music. The last step of an exercise is the highest level, and hell goes back to 0 at the end.
 
 ## Picture
 
@@ -30,6 +30,13 @@ Related documents:
 - Every control is forged iron, scorched oak or oxblood leather with rivets. No default browser look, no flat buttons.
 - The pointer is a fist or a hand that says what a click will do.
 - Everything fits a phone at 390 px wide.
+
+## Sound
+
+- The yard, the pull and the workout share a 76 BPM blues guitar and hip-hop pulse. The secret disco has its own faster beat. Raising the heat within a workout keeps the music in time.
+- Both languages use the same instrumental music and effects. Dialogue and shouts are text only. There are no voices, grunts or simulated speech.
+- A short impact marks a large caption. A miss sounds like a skid. Rep counts use the movement sound alone. Fast taps leave space for the beat.
+- [ADR 0012](../../adr/0012-recorded-audio.md) explains how to add a recording and keep the game playable from disk.
 
 ## Comfort
 

@@ -13,18 +13,23 @@ if (process.argv.includes("art") || !fs.existsSync(path.join(dist, "art.js")))
   await packArt(root, dist);
 
 // a script and not a fetch, so that file:// works
-const models = path.join(root, "models");
-fs.writeFileSync(
-  path.join(dist, "models.js"),
-  `globalThis.REPKA_MODELS=${JSON.stringify(
-    Object.fromEntries(
-      fs
-        .readdirSync(models)
-        .filter((f) => f.endsWith(".bin.gz"))
-        .map((f) => [f.slice(0, -7), fs.readFileSync(path.join(models, f)).toString("base64")]),
-    ),
-  )};\n`,
-);
+for (const [folder, ext] of [
+  ["models", ".bin.gz"],
+  ["audio", ".mp3"],
+]) {
+  const dir = path.join(root, folder);
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith(ext));
+  const data = Object.fromEntries(
+    files.map((file) => [
+      file.slice(0, -ext.length),
+      fs.readFileSync(path.join(dir, file)).toString("base64"),
+    ]),
+  );
+  fs.writeFileSync(
+    path.join(dist, folder + ".js"),
+    `globalThis.REPKA_${folder.toUpperCase()}=${JSON.stringify(data)};\n`,
+  );
+}
 
 fs.copyFileSync(path.join(root, "src/index.html"), path.join(dist, "index.html"));
 const css = path.join(root, "src/styles");
@@ -44,4 +49,11 @@ await build({
   charset: "utf8",
   logLevel: "warning",
 });
-console.log("game.js", size("game.js"), "models.js", size("models.js"));
+console.log(
+  "game.js",
+  size("game.js"),
+  "models.js",
+  size("models.js"),
+  "audio.js",
+  size("audio.js"),
+);
