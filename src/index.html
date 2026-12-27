@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Репка: масса</title>
+    <meta
+      name="claude:search"
+      content="Игра «Репка: масса»: point-and-click квест, где дед, бабка, внучка, Жучка, кошка и мышка — гипертрофированные качки и тянут репку."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="c" aria-label="Участок деда"></canvas>
+
+    <section id="title">
+      <div class="poster"></div>
+      <div class="embers" aria-hidden="true"></div>
+      <h1><img src="img/logo.webp" alt="Репка" width="1100" height="550" /></h1>
+      <p class="sub">Масса. Грядка. Семья.</p>
+      <div id="loading" class="gauge" role="progressbar" aria-label="Загрузка">
+        <i id="loadfill"></i>
+      </div>
+      <button id="resume" class="plate big" type="button" hidden>Продолжить подход</button>
+      <button id="start" class="plate big" type="button" hidden>Взять вес</button>
+      <p class="hint">
+        Клик — бежать и трогать. Двойной клик — нестись тараном. Пробел — показать, что тут есть.
+      </p>
+    </section>
+
+    <div id="hud" class="off">
+      <div id="goalbox"><b>Цель</b><span id="goal"></span></div>
+      <div id="test">
+        <div class="gauge"><i id="testfill"></i></div>
+        <p>Тестостерон <span id="testnum"></span></p>
+      </div>
+      <div id="team"></div>
+      <div id="inv"></div>
+      <div id="tools">
+        <button id="look" class="plate" type="button">Осмотреться</button>
+        <button id="mute" class="plate" type="button">Звук: вкл</button>
+        <button id="restart" class="plate" type="button">Начать заново</button>
+      </div>
+    </div>
+
+    <div id="labels" aria-hidden="true"></div>
+    <div id="weight" hidden></div>
+
+    <section id="mini" hidden>
+      <h2 id="mtitle"></h2>
+      <div class="gauge mash"><i id="mfill"></i></div>
+      <div class="beam"><i id="zone"></i><i id="needle"></i></div>
+      <div class="ring"><i id="rzone"></i><i id="rhand"></i><b id="rcount"></b></div>
+      <p id="mtip"></p>
+    </section>
+
+    <section id="dialog" hidden aria-live="polite">
+      <i id="portrait"></i>
+      <h2 id="who"></h2>
+      <p id="line"></p>
+      <div id="choices"></div>
+      <span class="more" aria-hidden="true"></span>
+    </section>
+
+    <div id="shouts" aria-hidden="true"></div>
+    <div id="toasts" role="status"></div>
+    <section id="end" hidden></section>
+
+    <script src="art.js"></script>
+    <script src="models.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>

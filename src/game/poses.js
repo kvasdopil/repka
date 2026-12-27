@@ -1,0 +1,409 @@
+// The body language of the yard. Coordinates are in character units: a person is about 1.8 tall before scaling.
+import { clamp, OFF, poseLerp } from "../engine/rig.js";
+
+const mix = (a, b, k) => a + (b - a) * k;
+const mix3 = (a, b, k) => a.map((x, i) => mix(x, b[i], k));
+
+/** Both fists around a bar through [x, y, z]; `w` is the half width of the grip, `tilt` lifts the left side. */
+export function onBar(r, p, [x, y, z], w, { dir = [0, 1, 0], tilt = 0, sides = "LR" } = {}) {
+  if (sides.includes("L")) r.grip(p, "L", [x + w, y + tilt * w, z], [-1, -tilt, 0], dir);
+  if (sides.includes("R")) r.grip(p, "R", [x - w, y - tilt * w, z], [1, tilt, 0], dir);
+  return p;
+}
+
+export const stand = (r) =>
+  r.quad ? r.base() : r.base({ hip: [0, r.rest.hips.y - 0.02, 0], shrug: 0.15 });
+
+/** Everyone's idle: too wide to put their arms down. */
+export const lats = (r, k = 1) => {
+  const p = stand(r);
+  if (r.quad) return p;
+  const a = r.rest.armL;
+  return r.over(p, {
+    hB: [a.x + 0.42 * k + 0.05, a.y - 0.44, 0.1],
+    eB: [1, 0.25, -0.35],
+    chest: [-0.1 * k, 0, 0],
+    shrug: 0.3 * k,
+  });
+};
+
+export const doubleBiceps = (r, k = 1) => {
+  const a = r.rest.armL,
+    l = r.limb.armL.l1;
+  return poseLerp(
+    lats(r),
+    r.over(stand(r), {
+      hB: [a.x + l * 0.62, a.y + l * 0.92, 0.1],
+      eB: [1, 0.1, -0.2],
+      chest: [-0.16, 0, 0],
+      head: [-0.05, 0.35, 0],
+      shrug: 0.4,
+      fL: [r.rest.footL.x + 0.08, r.rest.footL.y, 0.1],
+    }),
+    k,
+  );
+};
+
+export const mostMuscular = (r, k = 1) => {
+  const h = r.rest.hips.y,
+    a = r.rest.armL;
+  return poseLerp(
+    lats(r),
+    r.over(stand(r), {
+      hip: [0, h - 0.1, -0.06],
+      hipR: [0.22, 0, 0],
+      spine: [0.2, 0, 0],
+      chest: [0.12, 0, 0],
+      neck: [-0.2, 0, 0],
+      head: [-0.22, 0, 0],
+      hB: [0.14, a.y - 0.42, 0.46],
+      eB: [1, 0.2, 0.05],
+      shrug: 1,
+      jaw: 0.6,
+    }),
+    k,
+  );
+};
+
+export const armsCrossed = (r) => {
+  const a = r.rest.armL;
+  return r.over(lats(r), {
+    hL: [-0.22, a.y - 0.26, 0.42],
+    hR: [0.2, a.y - 0.34, 0.4],
+    eB: [1, -0.35, 0.15],
+    shrug: 0.1,
+  });
+};
+export const scratch = (r) => {
+  const h = r.rest.head;
+  return r.over(lats(r), {
+    hR: [-0.2, h.y + 0.16, 0.02],
+    eR: [-1, 0.35, 0.1],
+    head: [0.08, 0, 0.12],
+  });
+};
+export const point = (r, dir = 0) => {
+  const a = r.rest.armL;
+  return r.over(lats(r), {
+    hL: [a.x + 0.35 + dir * 0.2, a.y + 0.05, 0.55],
+    eL: [0.6, -0.7, 0],
+    chest: [0, 0.15, 0],
+  });
+};
+export const bow = (r, k = 1) =>
+  poseLerp(
+    lats(r),
+    r.over(lats(r), {
+      hip: [0, r.rest.hips.y - 0.06, -0.16],
+      hipR: [0.65, 0, 0],
+      spine: [0.3, 0, 0],
+      head: [-0.2, 0, 0],
+    }),
+    k,
+  );
+
+/** Bar on the ground (k = 0) to hips (k = 1). `y0` is where the bar rests. */
+export function deadlift(r, k, { y0 = 0.4, w = 0.48, heave = 0 } = {}) {
+  const h = r.rest.hips.y,
+    u = 1 - k,
+    by = mix(y0, h - 0.1, k),
+    bz = mix(0.24, 0.2, k);
+  const p = r.over(stand(r), {
+    hip: [0, mix(h - 0.28, h - 0.03, k) + heave * 0.03, mix(-0.26, -0.02, k)],
+    hipR: [0.85 * u - heave * 0.06, 0, 0],
+    spine: [0.28 * u, 0, 0],
+    chest: [0.12 * u - 0.05 * k, 0, 0],
+    neck: [-0.35 * u, 0, 0],
+    head: [-0.45 * u, 0, 0],
+    fB: [r.rest.footL.x * 0.9, r.rest.footL.y, 0.02],
+    kB: [0.55, 0, 1],
+    eB: [1, 0.1, -0.5],
+    shrug: 0.2 + heave * 0.4,
+  });
+  return onBar(r, p, [0, by, bz], w, { dir: [0, -1, 0.12] });
+}
+
+/** From the collarbones (k = 0) to locked out overhead (k = 1). */
+export function press(r, k, { w = 0.5, tilt = 0, dip = 0 } = {}) {
+  const h = r.rest.hips.y,
+    a = r.rest.armL,
+    top = a.y + (r.limb.armL.l1 + r.limb.armL.l2) * 0.95;
+  const p = r.over(stand(r), {
+    hip: [0, h - 0.04 - dip * 0.2, 0],
+    hipR: [-0.04 * k, 0, 0],
+    chest: [-0.14 + 0.06 * k, 0, 0],
+    head: [-0.18 + 0.1 * k, 0, 0],
+    fL: [r.rest.footL.x + 0.06, r.rest.footL.y, 0.05],
+    fR: [r.rest.footR.x - 0.06, r.rest.footR.y, 0.02],
+    kB: [0.6, 0, 1],
+    eB: mix3([0.5, -0.8, 0.25], [1, 0.1, 0.2], k),
+    shrug: 0.4 + k * 0.5,
+  });
+  return onBar(r, p, [0, mix(a.y + 0.1, top, k), mix(0.26, 0.05, k)], w, { tilt });
+}
+
+/** One arm up; the other shows off. */
+export function oneHand(r, k = 1, { tilt = 0, dip = 0 } = {}) {
+  const from = press(r, 1, { dip }),
+    a = r.rest.armL,
+    h = r.rest.hips.y,
+    top = a.y + (r.limb.armL.l1 + r.limb.armL.l2) * 0.97;
+  const p = r.over(stand(r), {
+    hip: [0.05, h - 0.05 - dip * 0.2, 0],
+    hipR: [0, 0, 0.05],
+    spine: [0, 0, 0.06],
+    chest: [-0.08, 0, 0.1],
+    head: [-0.16, -0.12, 0.05],
+    fL: [r.rest.footL.x + 0.1, r.rest.footL.y, 0.05],
+    fR: [r.rest.footR.x - 0.1, r.rest.footR.y, 0],
+    kB: [0.6, 0, 1],
+    hL: [0.62, h + 0.12, 0.1],
+    eL: [1, 0.1, -0.5],
+    eR: [-1, 0.1, 0.2],
+    shrug: 0.6,
+  });
+  r.grip(p, "R", [-0.24, top, 0.03], [1, tilt, 0], [0, 1, 0]);
+  return poseLerp(from, p, k);
+}
+
+/** How far out the ankle gets when the leg is straight sideways. */
+export const splitReach = (r) => r.rest.thighL.x + (r.limb.legL.l1 + r.limb.legL.l2) * 0.985;
+
+/** The splits between two benches whose tops are at `by`, arm still up. */
+export function split(r, k, { by = 0.25, tilt = 0 } = {}) {
+  const leg = (r.limb.legL.l1 + r.limb.legL.l2) * 0.985,
+    x = r.rest.thighL.x + leg,
+    a = r.rest.armL,
+    hip = mix(r.rest.hips.y - 0.05, by + 0.1, k),
+    drop = r.rest.hips.y - hip;
+  const fx = Math.min(
+    x,
+    r.rest.thighL.x + Math.sqrt(Math.max(0.01, leg * leg - (hip - by - 0.12) ** 2)),
+  );
+  const p = r.over(stand(r), {
+    hip: [0, hip, 0],
+    hipR: [0.02, 0, 0],
+    chest: [-0.12, 0, 0.06],
+    head: [-0.28, -0.1, 0.05],
+    fB: [mix(r.rest.footL.x + 0.1, fx, k), mix(r.rest.footL.y, by + 0.1, k), 0.02],
+    tB: [mix(0, -1.3, k), mix(0.2, 1.45, k), 0],
+    kB: [0.2, mix(0, 0.9, k), 1],
+    shrug: 0.7,
+  });
+  p.set([mix(0.62, 0.52, k), Math.max(0.12, a.y - drop - 0.62), 0.3], OFF.hL);
+  p.set([1, 0.2, -0.3], OFF.eL);
+  p.set([-1, 0.1, 0.2], OFF.eR);
+  return r.grip(
+    p,
+    "R",
+    [-0.24, a.y - drop + (r.limb.armL.l1 + r.limb.armL.l2) * 0.97, 0.03],
+    [1, tilt, 0],
+    [0, 1, 0],
+  );
+}
+
+/** Something on the shoulders. depth 0 standing, 1 below parallel. */
+export function squat(r, depth, { one = 0, toes = 0, w = 0.78 } = {}) {
+  const h = r.rest.hips.y,
+    a = r.rest.armL,
+    hy = mix(h - 0.03, h - 0.4, depth) + toes * 0.07,
+    y = a.y - (h - hy) + 0.05;
+  const lean = 0.42 * depth,
+    sh = [Math.sin(lean) * 0.6 - 0.24 * depth];
+  const p = r.over(stand(r), {
+    hip: [one * -0.12, hy, -0.24 * depth],
+    hipR: [lean, 0, 0],
+    spine: [0.1, 0, 0],
+    chest: [-0.02, 0, 0],
+    neck: [0.12, 0, 0],
+    head: [-0.3 - 0.15 * depth, 0, 0],
+    fB: [r.rest.footL.x + 0.06, r.rest.footL.y + toes * 0.13, 0.02],
+    tB: [toes * 0.7, 0.35, 0],
+    kB: [0.75, 0, 1],
+    shrug: 0.8,
+  });
+  onBar(r, p, [0, y + 0.06, sh[0] - 0.02], w, { dir: [0, 0.9, -0.4] });
+  p.set([0.8, -0.6, -0.3], OFF.eL);
+  p.set([-0.8, -0.6, -0.3], OFF.eR);
+  if (one > 0) {
+    // pistol: the free leg goes forward
+    const f = OFF.fL,
+      e = [0.16, mix(0.35, 0.42, depth), 0.62];
+    for (let i = 0; i < 3; i++) p[f + i] = mix(p[f + i], e[i], one);
+    p[OFF.tL] = mix(p[OFF.tL], -0.5, one);
+    p[OFF.fR] = mix(p[OFF.fR], -0.12, one);
+  }
+  return p;
+}
+
+/** k = 1 arms locked, 0 beard on the ground. `hands`: 2, 1, or 0.5 for a single finger. */
+export function pushup(r, k, { hands = 2, air = 0, wide = 1 } = {}) {
+  const a = r.rest.armL,
+    arm = r.limb.armL.l1 + r.limb.armL.l2,
+    torso = a.y - r.rest.hips.y,
+    leg = r.limb.legL.l1 + r.limb.legL.l2;
+  const sh = mix(0.34, arm * 0.97 + 0.1, k) + air,
+    pitch = 1.6 - Math.asin(clamp((sh - 0.3) / (torso + leg), -1, 1)),
+    hz = -0.25;
+  const hy = sh - Math.cos(pitch) * torso,
+    one = hands < 2 ? 1 : 0;
+  const p = r.over(stand(r), {
+    hip: [one * 0.05, hy, hz],
+    hipR: [pitch, 0, one * 0.1],
+    spine: [-0.04, 0, 0],
+    chest: [-0.05, one * 0.12, 0],
+    neck: [-0.45, 0, 0],
+    head: [-0.5, 0, 0],
+    fB: [0.13 + one * 0.16, 0.16 + air, hz - Math.sin(pitch) * leg * 0.985],
+    tB: [1.05, 0, 0],
+    kB: [0.2, -1, 0],
+    shrug: 0.3,
+  });
+  const z = hz + Math.sin(pitch) * torso,
+    x = a.x * (1 + 0.18 * wide);
+  r.grip(p, "R", [one ? -0.22 : -x, 0.05 + air, z], [0.9, 0, 0.45], [0, -1, 0]);
+  p.set([-1, 0.1, -0.5], OFF.eR);
+  if (one) {
+    p.set([0.3, sh + 0.16, hz - 0.12], OFF.hL);
+    p.set([0.9, 0.5, 0], OFF.eL);
+  } else {
+    r.grip(p, "L", [x, 0.05 + air, z], [-0.9, 0, 0.45], [0, -1, 0]);
+    p.set([1, 0.1, -0.5], OFF.eL);
+  }
+  return p;
+}
+
+/** Hanging from a bar at height `bar`; k = 1 brings the chin over it. */
+export function hang(r, k, { bar, w = 0.62, sides = "LR", tuck = 0.5, sway = 0 } = {}) {
+  const a = r.rest.armL,
+    arm = r.limb.armL.l1 + r.limb.armL.l2,
+    drop = mix(arm * 0.96, -0.04, k),
+    dy = bar - drop - a.y,
+    h = r.rest.hips.y,
+    one = sides.length < 2;
+  const p = r.over(stand(r), {
+    hip: [one ? 0.22 : 0, h + dy, -0.1 - 0.1 * k],
+    hipR: [0.1 + sway, 0, one ? -0.08 : 0],
+    chest: [-0.18 * k, 0, 0],
+    head: [-0.3 * k, 0, 0],
+    fB: [r.rest.footL.x * 0.6, r.rest.footL.y + dy + 0.1 * tuck, -0.18 * tuck - sway * 0.6],
+    tB: [0.7, 0, 0],
+    kB: [0.3, 0, 1],
+    eB: [1, -0.5, 0.1],
+    shrug: 1 - k * 0.6,
+  });
+  return onBar(r, p, [0, bar, 0], one ? 0.24 : w, { sides });
+}
+
+/** The hands are busy being crossed; the beard does the work. `top` is the height of the crown. */
+export const byBeard = (r, top) => {
+  const dy = top - 1.86,
+    q = armsCrossed(r),
+    h = r.rest.hips.y;
+  return r.over(q, {
+    hip: [0, h + dy, 0],
+    hL: [-0.22, r.rest.armL.y - 0.26 + dy, 0.42],
+    hR: [0.2, r.rest.armL.y - 0.34 + dy, 0.4],
+    neck: [-0.15, 0, 0],
+    head: [-0.35, 0, 0],
+    fB: [0.1, r.rest.footL.y + dy - 0.02, -0.04],
+    tB: [0.7, 0, 0],
+    shrug: 0,
+  });
+};
+
+/** One knee down, one elbow on a stump. `h` is where the fist goes, in character space. */
+export function wrestle(r, h, { kneeling = true, lean = 0 } = {}) {
+  const b = kneeling
+    ? kneel(r)
+    : r.over(stand(r), {
+        fL: [r.rest.footL.x + 0.05, r.rest.footL.y, 0.22],
+        fR: [r.rest.footR.x, r.rest.footR.y, -0.16],
+      });
+  const p = r.over(b, {
+    hipR: [0.22, 0, lean * 0.2],
+    spine: [0.12, 0, lean * 0.15],
+    chest: [0.05, 0.2, 0],
+    head: [-0.15, 0, 0],
+    hL: [0.56, kneeling ? 0.44 : 0.62, 0.42],
+    eL: [1, 0.1, -0.3],
+    eR: [-0.7, -0.8, 0],
+    shrug: 0.5,
+  });
+  return r.grip(p, "R", h, [0.15, 0.35, -0.9], [lean * 0.7, 1, 0.12]);
+}
+export const flat = (r) =>
+  r.over(stand(r), {
+    hip: [0, 0.24, 0],
+    hipR: [-1.5, 0, 0],
+    head: [0.3, 0.3, 0],
+    hB: [0.95, 0.14, -0.55],
+    eB: [1, 0, 0],
+    fB: [0.35, 0.16, 0.62],
+    tB: [-1.2, 0.3, 0],
+    kB: [0.5, 1, 0],
+  });
+
+/** Heels in, hips back, hands on whatever is in front. */
+export function heave(r, k, { at = [0.1, 0.92, 0.62], axis = [0, 1, 0.25] } = {}) {
+  const h = r.rest.hips.y;
+  const p = r.over(stand(r), {
+    hip: [0, h - 0.13 - 0.07 * k, -0.1 - 0.2 * k],
+    hipR: [0.1 - 0.42 * k, 0, 0],
+    spine: [0.1 - 0.05 * k, 0, 0],
+    chest: [0.04 - 0.1 * k, 0, 0],
+    neck: [0, 0, 0],
+    head: [-0.05 - 0.32 * k, 0, 0],
+    fL: [r.rest.footL.x + 0.04, r.rest.footL.y, 0.26 + 0.08 * k],
+    fR: [r.rest.footR.x - 0.04, r.rest.footR.y, 0.02 + 0.12 * k],
+    tB: [-0.12 * k, 0.25, 0],
+    kB: [0.7, 0.1, 1],
+    eB: [1, -0.55, -0.1],
+    shrug: 0.5,
+  });
+  r.grip(p, "L", at, axis, [-0.35, 0.1, 1]);
+  r.grip(p, "R", [-at[0], at[1] + 0.12, at[2]], axis, [0.35, 0.1, 1]);
+  return p;
+}
+export const heaveDog = (r, k) =>
+  r.over(r.base(), {
+    hip: [0, r.rest.hips.y - 0.16 - 0.05 * k, -0.52 - 0.12 * k],
+    hipR: [-0.12 * k, 0, 0],
+    chest: [0.1, 0, 0],
+    neck: [-0.25 * k, 0, 0],
+    head: [-0.3 * k, 0, 0],
+    jaw: 0.3,
+  });
+
+export const sit = (r, { y = 0.42 } = {}) =>
+  r.over(stand(r), {
+    hip: [0, y, 0],
+    hipR: [-0.08, 0, 0],
+    fB: [r.rest.footL.x + 0.16, r.rest.footL.y, 0.48],
+    tB: [0, 0.35, 0],
+    kB: [0.6, 1, 0.6],
+    hB: [0.46, y + 0.16, 0.36],
+    eB: [1, 0.2, -0.3],
+  });
+export const kneel = (r) =>
+  r.over(stand(r), {
+    hip: [0, 0.46, -0.1],
+    fL: [r.rest.footL.x + 0.08, r.rest.footL.y, 0.3],
+    fR: [r.rest.footR.x, 0.12, -0.42],
+    tR: [0.9, 0, 0],
+    kB: [0.5, 0.2, 1],
+  });
+/** Arms up, roaring at the sky. */
+export const roar = (r) => {
+  const a = r.rest.armL;
+  return r.over(stand(r), {
+    hB: [a.x + 0.46, a.y + 0.4, 0.14],
+    eB: [0.8, -0.6, -0.2],
+    chest: [-0.28, 0, 0],
+    neck: [-0.2, 0, 0],
+    head: [-0.42, 0, 0],
+    jaw: 1,
+    shrug: 0.8,
+    fB: [r.rest.footL.x + 0.12, r.rest.footL.y, 0.02],
+  });
+};

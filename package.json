@@ -1,0 +1,25 @@
+{
+  "name": "repka",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Point-and-click сказка про репку, в которой вся семья на массе",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "models": "node tools/pack-models.mjs",
+    "lint": "oxlint",
+    "format": "oxfmt --write",
+    "format:check": "oxfmt --check"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.1.1",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "sharp": "0.35.6",
+    "three": "0.185.1"
+  }
+}

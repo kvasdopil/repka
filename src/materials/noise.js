@@ -1,0 +1,119 @@
+// Tileable noise packed in one texture, plus the GLSL that reads it.
+import * as THREE from "three";
+
+/** The same grain on every visit. */
+function seeded(seed) {
+  let s = seed;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+
+/** One value per texel; the callback gets the position in cells and the cell itself. */
+function fill(size, cells, f) {
+  const out = new Float32Array(size * size);
+  for (let i = 0; i < out.length; i++) {
+    const fx = ((i % size) / size) * cells,
+      fy = (Math.floor(i / size) / size) * cells;
+    out[i] = f(fx, fy, Math.floor(fx), Math.floor(fy));
+  }
+  return out;
+}
+
+function tileNoise(size, cells, seed) {
+  const rnd = seeded(seed);
+  const g = Array.from({ length: cells * cells }, rnd);
+  return fill(size, cells, (fx, fy, ix, iy) => {
+    let ux = fx - ix,
+      uy = fy - iy;
+    ux = ux * ux * (3 - 2 * ux);
+    uy = uy * uy * (3 - 2 * uy);
+    const a = g[iy * cells + ix],
+      b = g[iy * cells + ((ix + 1) % cells)],
+      c = g[((iy + 1) % cells) * cells + ix],
+      d = g[((iy + 1) % cells) * cells + ((ix + 1) % cells)];
+    return (a * (1 - ux) + b * ux) * (1 - uy) + (c * (1 - ux) + d * ux) * uy;
+  });
+}
+
+function tileCells(size, cells, seed) {
+  const rnd = seeded(seed);
+  const pts = Array.from({ length: cells * cells }, () => [rnd(), rnd()]);
+  return fill(size, cells, (fx, fy, ix, iy) => {
+    let d1 = 9,
+      d2 = 9;
+    for (let j = -1; j <= 1; j++)
+      for (let i = -1; i <= 1; i++) {
+        const p = pts[((iy + j + cells) % cells) * cells + ((ix + i + cells) % cells)];
+        const d = Math.hypot(ix + i + p[0] - fx, iy + j + p[1] - fy);
+        if (d < d1) {
+          d2 = d1;
+          d1 = d;
+        } else if (d < d2) d2 = d;
+      }
+    return Math.min(1, (d2 - d1) * 1.6);
+  });
+}
+
+let noiseTex;
+export function noiseTexture() {
+  if (noiseTex) return noiseTex;
+  const S = 512,
+    data = new Uint8Array(S * S * 4);
+  const layers = (list) => {
+    const out = new Float32Array(S * S);
+    for (const [c, a, seed] of list) {
+      const n = tileNoise(S, c, seed);
+      for (let i = 0; i < out.length; i++) out[i] += n[i] * a;
+    }
+    return out;
+  };
+  const r = layers([
+    [4, 0.5, 11],
+    [8, 0.27, 23],
+    [16, 0.13, 31],
+    [32, 0.07, 47],
+    [64, 0.03, 53],
+  ]);
+  {
+    // domain warp hides the lattice
+    const wx = tileNoise(S, 5, 131),
+      wy = tileNoise(S, 5, 137),
+      src = r.slice(),
+      wx2 = tileNoise(S, 17, 139),
+      wy2 = tileNoise(S, 17, 149);
+    for (let y = 0; y < S; y++)
+      for (let x = 0; x < S; x++) {
+        const i = y * S + x,
+          X = (x + Math.round((wx[i] - 0.5) * 230 + (wx2[i] - 0.5) * 50) + S * 2) % S,
+          Y = (y + Math.round((wy[i] - 0.5) * 230 + (wy2[i] - 0.5) * 50) + S * 2) % S;
+        r[i] = src[Y * S + X];
+      }
+  }
+  const g = tileCells(S, 34, 71),
+    g2 = tileCells(S, 13, 97);
+  const b = layers([
+    [64, 0.4, 61],
+    [128, 0.35, 67],
+    [256, 0.25, 73],
+  ]);
+  const a = tileCells(S, 7, 101);
+  for (let i = 0; i < S * S; i++) {
+    data[i * 4] = r[i] * 255;
+    data[i * 4 + 1] = (g[i] * 0.7 + g2[i] * 0.3) * 255;
+    data[i * 4 + 2] = b[i] * 255;
+    data[i * 4 + 3] = a[i] * 255;
+  }
+  noiseTex = new THREE.DataTexture(data, S, S, THREE.RGBAFormat);
+  noiseTex.wrapS = noiseTex.wrapT = THREE.RepeatWrapping;
+  noiseTex.generateMipmaps = true;
+  noiseTex.anisotropy = 4;
+  noiseTex.minFilter = THREE.LinearMipmapLinearFilter;
+  noiseTex.magFilter = THREE.LinearFilter;
+  noiseTex.needsUpdate = true;
+  return noiseTex;
+}
+
+export const GLSL_NOISE = `
+uniform sampler2D tNoise;
+vec4 tri(vec3 p, vec3 n){ vec3 w=pow(abs(n),vec3(4.)); w/=w.x+w.y+w.z; return texture2D(tNoise,p.zy)*w.x+texture2D(tNoise,p.xz)*w.y+texture2D(tNoise,p.xy)*w.z; }
+vec3 bumpN(vec3 N, vec3 P, float h, float k){ vec3 sx=dFdx(P), sy=dFdy(P); vec3 r1=cross(sy,N), r2=cross(N,sx); float det=dot(sx,r1); if(abs(det)<1e-14) return N; vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2); return normalize(abs(det)*N-k*g+N*1e-12); }
+`;

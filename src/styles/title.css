@@ -1,0 +1,108 @@
+/* Loading and title screen. */
+#title {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 4vh 20px 5vh;
+  overflow: hidden;
+  transition: opacity 0.9s;
+  background: #000;
+}
+#title.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+.poster {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#0000 45%, #000c 78%, #000),
+    url(img/poster.webp) center 30% / cover;
+  animation: push 26s ease-out both;
+}
+@keyframes push {
+  from {
+    transform: scale(1.14) translateX(1.5%);
+  }
+}
+#title > :not(.poster, .embers) {
+  position: relative;
+}
+#title h1 {
+  width: min(560px, 78vw);
+  line-height: 0;
+  filter: drop-shadow(0 10px 26px #000);
+  animation: slam 0.5s 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+#title h1 img {
+  width: 100%;
+  height: auto;
+}
+@keyframes slam {
+  from {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+#title .sub {
+  font: 900 clamp(24px, 3.4vw, 40px)/1 var(--slab);
+  text-transform: uppercase;
+  color: var(--bone);
+  text-shadow:
+    0 3px 0 #000,
+    0 0 30px #000;
+}
+#title .hint {
+  color: var(--ash);
+  font-size: 17px;
+  text-align: center;
+  text-shadow: 0 1px 4px #000;
+  max-width: 60ch;
+}
+#loading {
+  width: min(420px, 74vw);
+}
+.plate.big {
+  font-size: 34px;
+  border-width: 18px;
+  border-image-width: 18px;
+  padding: 8px 48px;
+}
+.plate.big::before,
+.plate.big::after {
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+}
+.embers {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #ffb35c 0 1px, #0000 2px) 0 0 / 190px 230px,
+    radial-gradient(circle, #ff7a2a 0 1.4px, #0000 2.6px) 60px 90px / 270px 310px;
+  opacity: 0.7;
+  animation: rise 14s linear infinite;
+  mask: linear-gradient(#0000, #000 60%);
+}
+@keyframes rise {
+  to {
+    background-position:
+      40px -460px,
+      0 -530px;
+  }
+}
+
+/* Upright screens look at the old man and his turnip. */
+@media (max-aspect-ratio: 1/1) {
+  .poster {
+    background-position:
+      center,
+      16% 30%;
+    transform-origin: 50% 0;
+  }
+}

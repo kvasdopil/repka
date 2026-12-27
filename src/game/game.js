@@ -1,0 +1,183 @@
+// The game object: owns the yard, the cast and the clock, and offers the verbs scenes are written in.
+import { Sound } from "../audio/sound.js";
+import { Decals } from "../kit/decals.js";
+import { Particles } from "../kit/particles.js";
+import { G } from "../materials/globals.js";
+import { UI } from "../ui/ui.js";
+import { groundH } from "../world/terrain.js";
+import { CameraRig } from "./camera.js";
+import { Cast } from "./cast.js";
+import { Clock } from "./clock.js";
+import { Fx } from "./fx.js";
+import { Input } from "./input.js";
+import { Nav } from "./nav.js";
+import { checkpoint, save } from "./save.js";
+
+export class Game {
+  constructor(app) {
+    this.app = app;
+    this.mode = "title";
+    this.sound = new Sound();
+    this.ui = new UI(this.sound);
+    this.clock = new Clock();
+    this.particles = new Particles(app.scene);
+    this.decals = new Decals(app.scene);
+    this.cam = new CameraRig(app);
+    this.fx = new Fx(this);
+    this.nav = new Nav();
+    this.cast = new Cast(this);
+    this.cam.people = () => this.cast.list;
+    this.input = new Input(this, app.renderer.domElement);
+    this.tick = new Set();
+    this.flags = {};
+    this.shadow = 13;
+    this.ui.onSpeak = (who, on) => this.speaks(who, on);
+    app.update = (dt, t) => this.update(dt, t);
+  }
+
+  get ded() {
+    return this.cast.ded;
+  }
+  wait(s) {
+    return this.clock.wait(s);
+  }
+  tween(s, f, shape) {
+    return this.clock.tween(s, f, shape);
+  }
+  h(x, z) {
+    return groundH(x, z);
+  }
+
+  // ---- moving about
+  walkTo(x, z, run) {
+    if (this.mode !== "play") return;
+    const w = this.cast.w.ded;
+    this.particles.dust({ x, y: groundH(x, z), z }, 5, 0.35);
+    void w.go(x, z, { run });
+    this.idle = 0;
+  }
+
+  /** Walk up to a hotspot and do what it does. */
+  async use(h, run) {
+    if (this.mode !== "play") return;
+    this.idle = 0;
+    const w = this.cast.w.ded;
+    if (h.go) {
+      const [x, z, face] = typeof h.go === "function" ? h.go() : h.go;
+      if (!(await w.go(x, z, { run, face: face ?? null })) || this.mode !== "play") return;
+    }
+    await this.scene(h.act, h.keep, h.id);
+  }
+
+  /** Runs a scripted moment with the controls away, then gives them back. `id` is the hotspot that can start it again. */
+  async scene(f, keep, id) {
+    const was = this.mode;
+    if (was !== "scene") this.at = id ? { id, reps: 0 } : null;
+    this.mode = "scene";
+    if (!keep) this.ui.hud(false);
+    if (!keep) this.bars = 1;
+    try {
+      await f();
+    } finally {
+      // whatever happened on stage, the player gets the controls back
+      this.ui.hush();
+      this.cam.release();
+      this.bars = 0;
+      this.ui.hud(true);
+      this.mode = was === "scene" ? "scene" : "play";
+    }
+    if (this.mode === "play") save(this);
+  }
+
+  /** One more set is behind: a reload will not ask for it again. */
+  rep() {
+    if (!this.at) return;
+    this.at.reps++;
+    if (!this.rewinding) checkpoint(this, this.at);
+  }
+
+  // ---- talking
+  speaks(who, on) {
+    const a = this.cast[who];
+    if (!a?.group) return;
+    a.talking = on;
+    if (on && this.closeups !== false && a.group.visible) this.cam.face(a);
+  }
+  /** Turn two people to each other. */
+  meet(a, b) {
+    a.look3 = b.headAt();
+    b.look3 = a.headAt();
+  }
+  part(...list) {
+    for (const a of list) a.look3 = null;
+  }
+
+  async talk(lines) {
+    for (const [who, text] of lines) await this.ui.say(who, text);
+    this.ui.hush();
+  }
+  async fade(to, s = 0.45) {
+    const from = this.app.cinema.fade;
+    await this.tween(s, (k) => {
+      this.app.cinema.fade = from + (to - from) * k;
+    });
+  }
+
+  /** Black out, rearrange the set, come back. */
+  async cut(f) {
+    await this.fade(0, 0.35);
+    await f?.();
+    await this.wait(0.12);
+    void this.fade(1, 0.5);
+  }
+
+  // ---- the numbers
+  grow(add) {
+    const from = this.ui.test,
+      to = from + add,
+      a = this.ded,
+      p0 = a.pump,
+      s0 = a.group.scale.x;
+    this.sound.ding(0.5);
+    this.sound.fire();
+    return this.tween(1.4, (k) => {
+      this.ui.setTest(Math.round(from + (to - from) * k), k < 1);
+      a.pump = p0 + 0.1 * k;
+      a.scale = s0 * (1 + 0.022 * k);
+      a.group.scale.setScalar(a.scale);
+    });
+  }
+
+  egg(id, text) {
+    this.eggs ??= new Set();
+    if (this.eggs.has(id)) return false;
+    this.eggs.add(id);
+    this.sound.ding(1.5);
+    this.ui.toast(`Пасхалка ${this.eggs.size} из ${this.eggTotal ?? 10}: ${text}`, true);
+    return true;
+  }
+
+  update(dt, t) {
+    this.t = t;
+    this.clock.update(dt);
+    this.cast.update(dt, t);
+    for (const f of this.tick) f(dt, t);
+    for (const a of this.cast.list)
+      if (a.talking !== undefined)
+        a.jaw +=
+          ((a.talking
+            ? 0.25 + 0.55 * Math.abs(Math.sin(t * 17 + a.phase) * Math.sin(t * 7.3))
+            : 0) -
+            a.jaw) *
+          Math.min(1, dt * 18);
+    this.fx.update(dt);
+    this.particles.update(dt);
+    this.cam.update(dt, t);
+    this.input.update();
+    const C = this.app.cinema;
+    C.bars += ((this.bars ?? 0) * 0.075 - C.bars) * Math.min(1, dt * 3);
+    G.wind.value = 1 + this.fx.hell * 2;
+    const f = this.cam.shot?.focus ?? this.focus ?? this.ded?.group.position;
+    if (f) this.app.focusShadow(f, this.cam.shot?.shadow ?? this.shadow);
+  }
+}

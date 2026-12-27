@@ -1,0 +1,56 @@
+import { attempt } from "./chain.js";
+import { squat } from "../exercises/squat.js";
+
+export async function vnuchka(g) {
+  const { ui } = g,
+    q = g.flags.quest;
+  if (q === "babka" || !q) return ui.say("vnuchka", "Я после Бабки. У нас очередь по весу.");
+  if (!g.flags.chalkAsked) {
+    await ui.say("ded", "Внучка, пойдём репку тянуть.");
+    await ui.say("vnuchka", "Дед, у меня вообще-то сессия. Силовая.");
+    await ui.say(
+      "vnuchka",
+      "И без магнезии я ни за что не хватаюсь. Руки скользят от ответственности.",
+    );
+    await ui.say("ded", "Где ж я тебе магнезию возьму?");
+    await ui.say(
+      "vnuchka",
+      "Забыла мешочек у камня. Там, где гантель торчит. Не пытайся вытащить, все пытались.",
+    );
+    g.flags.chalkAsked = true;
+    ui.goal("Принеси магнезию: мешочек у камня справа");
+    return;
+  }
+  if (!ui.have.includes("chalk"))
+    return ui.say(
+      "vnuchka",
+      "Магнезия у камня с гантелью. Направо до упора. Я пока постою в планке.",
+    );
+  ui.take("chalk");
+  await ui.say("vnuchka", "О, моя. Мелкого помола, крымская.");
+  await ui.say("vnuchka", "Только я с мелочью не работаю. Давай так: ты приседаешь, я считаю.");
+  const k = await ui.say("vnuchka", "Что на плечи?", ["Коромысло", "Бревно", "Избу"]);
+  await ui.say(
+    "vnuchka",
+    [
+      "Начнём с него. Не закончим.",
+      "Бревно будет. На второе.",
+      "Вот это я понимаю, наследственность.",
+    ][k],
+  );
+  ui.hush();
+  await squat(g);
+  await ui.say("vnuchka", "Глубина есть. Печь не расплескал. Засчитано.");
+  await ui.say("ded", "Там Бабкины банки внутри были.");
+  await ui.say("vnuchka", "Были.");
+  ui.hush();
+  ui.join("vnuchka");
+  g.flags.quest = "zhuchka";
+  await attempt(
+    g,
+    ["ded", "babka", "vnuchka"],
+    "Внучка за бабку, бабка за дедку, дедка за репку. Тянут-потянут…",
+    "…вытянуть не могут. Зато какая спина у всех.",
+  );
+  ui.goal("Позови Жучку: она у будки справа");
+}

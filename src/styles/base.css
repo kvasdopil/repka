@@ -1,0 +1,176 @@
+/* Palette and shared iron: plates, gauges, rivets. */
+@import url("https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;700&family=Sofia+Sans+Extra+Condensed:wght@900&display=swap");
+
+:root {
+  color-scheme: dark;
+  --bone: #f0e2c6;
+  --ash: #b9a78c;
+  --ember: #ff6a1f;
+  --blood: #7d1512;
+  --coal: #0d0806;
+  --pad: clamp(10px, 1.6vmin, 22px);
+  --slab: "Sofia Sans Extra Condensed", "Arial Narrow", Impact, sans-serif;
+  --text: "Sofia Sans Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  background: #000;
+  color: var(--bone);
+  font: 500 19px/1.32 var(--text);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+[hidden] {
+  display: none !important;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+canvas[data-cursor="walk"] {
+  cursor:
+    url(img/cur-walk.png) 20 40,
+    pointer;
+}
+canvas[data-cursor="use"] {
+  cursor:
+    url(img/cur-use.png) 22 22,
+    pointer;
+}
+canvas[data-cursor="talk"] {
+  cursor:
+    url(img/cur-talk.png) 6 40,
+    pointer;
+}
+canvas[data-cursor="look"],
+canvas[data-cursor="point"] {
+  cursor:
+    url(img/cur-point.png) 2 2,
+    pointer;
+}
+
+h2,
+.slab,
+.plate,
+#weight,
+.shout {
+  font-family: var(--slab);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+}
+
+/* A strip of leather in an iron rim, a rivet at each end. */
+.plate {
+  position: relative;
+  appearance: none;
+  background: none;
+  color: var(--bone);
+  font-size: 21px;
+  cursor:
+    url(img/cur-point.png) 2 2,
+    pointer;
+  border: 12px solid transparent;
+  border-image: url(img/plate.webp) 46 fill / 12px stretch;
+  padding: 5px 26px;
+  min-height: 46px;
+  text-shadow:
+    0 2px 0 #000,
+    0 0 10px #000;
+  transition:
+    filter 0.12s,
+    transform 0.12s;
+}
+.plate::before,
+.plate::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  margin-top: -7.5px;
+  background: url(img/rivet.webp) center / contain;
+}
+.plate::before {
+  left: 1px;
+}
+.plate::after {
+  right: 1px;
+}
+.plate:hover {
+  filter: brightness(1.35) saturate(1.2);
+}
+.plate:active {
+  transform: translateY(2px) scale(0.985);
+  filter: brightness(0.85);
+}
+:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+
+/* A fist grips the tube, molten metal climbs inside. */
+.gauge {
+  position: relative;
+  aspect-ratio: 3;
+  background: url(img/gauge.webp) center / 100% 100%;
+}
+.gauge i {
+  position: absolute;
+  z-index: -1;
+  left: 19.5%;
+  top: 37%;
+  height: 28%;
+  width: 0;
+}
+.gauge::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  left: 19%;
+  right: 19%;
+  top: 37%;
+  height: 28%;
+  background: linear-gradient(#050302, #1c0d08);
+}
+.gauge {
+  isolation: isolate;
+}
+.gauge i {
+  max-width: 61%;
+  background: linear-gradient(#ffe9a0, #ff8a1e 30%, #c42a07 75%, #5a0d02);
+  box-shadow: 0 0 22px #ff5a10aa;
+}
+.gauge i::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  background: #fff3c4;
+  filter: blur(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01s !important;
+  }
+}

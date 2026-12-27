@@ -1,0 +1,128 @@
+// node tools/shot.mjs <hash|-> <outdir> <<< '[{"js":"...","wait":500,"shot":"a.png"}]' : drives the built page in headless Chrome on the real GPU.
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const [hash, out, size = "1280x720"] = process.argv.slice(2),
+  steps = JSON.parse(fs.readFileSync(0, "utf8")),
+  [W, H] = size.split("x").map(Number);
+fs.mkdirSync(out, { recursive: true });
+const port = 9300 + (process.pid % 500),
+  prof = fs.mkdtempSync(path.join(os.tmpdir(), "repka-"));
+const page =
+  "file://" +
+  path.resolve(import.meta.dirname, "../dist/index.html") +
+  (hash === "-" ? "" : "#" + hash);
+const ch = spawn(
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  [
+    "--headless=new",
+    `--remote-debugging-port=${port}`,
+    "--use-angle=metal",
+    "--enable-gpu",
+    "--ignore-gpu-blocklist",
+    "--hide-scrollbars",
+    "--mute-audio",
+    "--autoplay-policy=no-user-gesture-required",
+    `--window-size=${W},${H}`,
+    "--force-device-scale-factor=1",
+    `--user-data-dir=${prof}`,
+    "about:blank",
+  ],
+  { stdio: "ignore" },
+);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws,
+  id = 0;
+const wait = new Map();
+const send = (method, params = {}) =>
+  new Promise((r) => {
+    wait.set(++id, r);
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+const quit = (c) => {
+  ch.kill();
+  setTimeout(() => {
+    fs.rmSync(prof, { recursive: true, force: true });
+    process.exit(c);
+  }, 300);
+};
+setTimeout(() => {
+  console.log("TIMEOUT");
+  quit(2);
+}, 55000);
+for (let i = 0; i < 60 && !ws; i++) {
+  try {
+    const t = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(
+      (x) => x.type === "page",
+    );
+    if (t) ws = new WebSocket(t.webSocketDebuggerUrl);
+  } catch {}
+  await sleep(150);
+}
+if (ws.readyState !== 1)
+  await new Promise((r) => {
+    ws.onopen = r;
+  });
+ws.onmessage = (m) => {
+  const d = JSON.parse(m.data);
+  if (d.id) {
+    wait.get(d.id)?.(d);
+    wait.delete(d.id);
+  }
+  if (
+    d.method === "Runtime.consoleAPICalled" &&
+    ["error", "warning", "log"].includes(d.params.type)
+  )
+    console.log(
+      "[" + d.params.type + "]",
+      d.params.args
+        .map((a) => a.value ?? a.description)
+        .join(" ")
+        .slice(0, 1800),
+    );
+  if (d.method === "Runtime.exceptionThrown")
+    console.log(
+      "[EXC]",
+      d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text,
+    );
+};
+await send("Runtime.enable");
+await send("Page.enable");
+await send("Emulation.setDeviceMetricsOverride", {
+  width: W,
+  height: H,
+  deviceScaleFactor: 1,
+  mobile: false,
+});
+await send("Page.navigate", { url: page });
+const ev = async (js) => {
+  const r = await send("Runtime.evaluate", {
+    expression: js,
+    awaitPromise: true,
+    returnByValue: true,
+  });
+  if (r.result?.exceptionDetails)
+    console.log("[EVAL]", r.result.exceptionDetails.exception?.description ?? "");
+  return r.result?.result?.value;
+};
+for (let i = 0; i < 100 && !(await ev("!!globalThis.READY")); i++) await sleep(150);
+if (!(await ev("!!globalThis.READY"))) {
+  console.log("NOT READY");
+}
+for (const s of steps) {
+  if (s.js) {
+    const v = await ev(s.js);
+    if (v !== undefined && s.log !== false && v !== null && typeof v !== "function")
+      console.log("=>", JSON.stringify(v).slice(0, 1500));
+  }
+  for (let i = 0; s.until && i < 260 && !(await ev(s.until)); i++) await sleep(100);
+  await sleep(s.wait ?? 300);
+  if (s.shot) {
+    const r = await send("Page.captureScreenshot", { format: "jpeg", quality: 88 });
+    fs.writeFileSync(path.join(out, s.shot), Buffer.from(r.result.data, "base64"));
+    console.log("shot", s.shot);
+  }
+}
+quit(0);

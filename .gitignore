@@ -1,0 +1,6 @@
+node_modules/
+__pycache__/
+.DS_Store
+# Rebuilt by tools/build.mjs and tools/sculpt-all.sh
+/dist/
+/build/

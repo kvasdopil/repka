@@ -1,0 +1,123 @@
+// Shrinks art/src into what the page ships: webp files for the interface, one script of data URIs for WebGL (file:// images would taint it).
+import fs from "node:fs";
+import path from "node:path";
+import sharp from "sharp";
+
+const UI = {
+  logo: 1100,
+  panel: 1200,
+  gauge: 1100,
+  ring: 640,
+  slot: 420,
+  items: 840,
+  medals: 900,
+  medals2: 900,
+  poster: 1536,
+};
+const SCENE = {
+  soil: [1024, 74],
+  bark: [1024, 74],
+  rock: [1024, 74],
+  wood: [1024, 74],
+  blin: [768, 78],
+};
+const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
+
+/** Pieces cut out of the generated sheets: a rivet, a nine-slice plate without rivets, pointer cursors. */
+async function cutouts(find, img) {
+  const button = sharp(find("button")),
+    { width: W, height: H } = await button.metadata(),
+    k = W / 1000;
+  const px = (n) => Math.round(n * k),
+    part = (left, top, width, height) =>
+      sharp(find("button")).extract({ left, top, width, height }).png().toBuffer();
+  const r = px(37),
+    rivet = await part(px(69.5) - r, px(170) - r, r * 2, r * 2);
+  const disc = Buffer.from(
+    `<svg width="${r * 2}" height="${r * 2}"><circle cx="${r}" cy="${r}" r="${r - 2}"/></svg>`,
+  );
+  await sharp(rivet)
+    .composite([{ input: disc, blend: "dest-in" }])
+    .png()
+    .toBuffer()
+    .then((b) => sharp(b).resize(64).webp({ quality: 88 }).toFile(path.join(img, "rivet.webp")));
+  const top = px(122),
+    low = px(218),
+    a = await part(0, 0, W, top),
+    b = await part(0, low, W, H - low);
+  await sharp({ create: { width: W, height: top + H - low, channels: 4, background: "#0000" } })
+    .composite([
+      { input: a, left: 0, top: 0 },
+      { input: b, left: 0, top },
+    ])
+    .png()
+    .toBuffer()
+    .then((x) => sharp(x).resize(900).webp({ quality: 86 }).toFile(path.join(img, "plate.webp")));
+  const { width: w, height: h } = await sharp(find("hands")).metadata(),
+    names = ["point", "use", "talk", "walk"];
+  await Promise.all(
+    names.map(async (n, i) =>
+      sharp(
+        await sharp(find("hands"))
+          .extract({
+            left: (i % 2) * (w >> 1),
+            top: (i >> 1) * (h >> 1),
+            width: w >> 1,
+            height: h >> 1,
+          })
+          .png()
+          .toBuffer(),
+      )
+        .trim()
+        .resize(46, 46, { fit: "contain", position: "left top", background: "#0000" })
+        .png({ palette: true })
+        .toFile(path.join(img, `cur-${n}.png`)),
+    ),
+  );
+}
+
+export async function packArt(root, dist) {
+  const src = path.join(root, "art/src");
+  const img = path.join(dist, "img");
+  fs.mkdirSync(img, { recursive: true });
+  const find = (n) =>
+    ["png", "jpg"].map((e) => path.join(src, `${n}.${e}`)).find((f) => fs.existsSync(f));
+
+  await Promise.all(
+    Object.entries(UI).map(([n, w]) =>
+      sharp(find(n))
+        .resize({ width: w, withoutEnlargement: true })
+        .webp({ quality: 84, alphaQuality: 90 })
+        .toFile(path.join(img, `${n}.webp`)),
+    ),
+  );
+
+  await cutouts(find, img);
+
+  const uri = async (n, file, w, q) => [
+    n,
+    "data:image/jpeg;base64," +
+      (
+        await sharp(find(file))
+          .resize({ width: w, withoutEnlargement: true })
+          .jpeg({ quality: q, mozjpeg: true })
+          .toBuffer()
+      ).toString("base64"),
+  ];
+  const list = await Promise.all([
+    ...Object.entries(SCENE).map(([n, [w, q]]) => uri(n, `tex-${n}`, w, q)),
+    ...Object.entries(VIEWS).map(([n, [w, q]]) => uri(n, n, w, q)),
+  ]);
+  fs.writeFileSync(
+    path.join(dist, "art.js"),
+    `globalThis.REPKA_ART=${JSON.stringify(Object.fromEntries(list))};\n`,
+  );
+  const kb = fs.readdirSync(img).reduce((s, f) => s + fs.statSync(path.join(img, f)).size, 0) / 1e3;
+  console.log(
+    "img",
+    kb.toFixed(0),
+    "KB, art.js",
+    (fs.statSync(path.join(dist, "art.js")).size / 1e6).toFixed(1),
+    "MB",
+  );
+}

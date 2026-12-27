@@ -1,0 +1,149 @@
+{
+  "style": "Brutal dark-fantasy Slavic folk tale, photoreal cinematic film still quality, hand-forged and weathered, heavy, oversized, low golden backlight from behind, dusty haze, deep warm shadows, crimson and burnt-ochre accents, 35mm film grain.",
+  "ui": "Game UI asset, straight-on orthographic front view, perfectly centred, isolated on a fully transparent background, no cast shadow outside the object, no text, no letters. Brutal hand-forged black iron, hammer marks, rust, thick rivets, scorched oak, cracked oxblood leather, subtle warm rim light from the top.",
+  "images": [
+    {
+      "file": "logo.png",
+      "size": "1536x768",
+      "t": 1,
+      "q": "high",
+      "use": "ui",
+      "prompt": "Override: this one IS lettering. A massive game logo of one Russian word in Cyrillic capital letters: \"РЕПКА\" (exactly five letters: Р, Е, П, К, А). Letters are colossal slabs of forged black iron and cracked stone bulging like flexed muscles, chipped edges, glowing ember cracks inside, thick veins of molten orange, iron chains wrapped around, a small golden turnip with green leaves wedged on top of the letter П. Only that one word, no other text."
+    },
+    {
+      "file": "panel.png",
+      "size": "1536x512",
+      "t": 1,
+      "q": "high",
+      "use": "ui",
+      "prompt": "A wide empty dialogue panel for nine-slice scaling: a flat dark scorched-oak plank field, plain and very dark in the whole centre, surrounded by a uniform thick hand-forged iron frame of constant width with large round rivets, heavy iron corner plates shaped like clenched brackets. Perfect rectangle filling the whole canvas edge to edge, straight edges, symmetrical."
+    },
+    {
+      "file": "button.png",
+      "size": "1536x512",
+      "t": 1,
+      "q": "high",
+      "use": "ui",
+      "prompt": "A wide empty button plate for nine-slice scaling: a dark oxblood leather strip, plain in the centre, stitched into a uniform hand-forged iron rim, one big rivet at each end. Perfect rectangle filling the whole canvas edge to edge, straight edges, symmetrical."
+    },
+    {
+      "file": "slot.png",
+      "size": "1024x1024",
+      "t": 1,
+      "q": "medium",
+      "use": "ui",
+      "prompt": "One square empty inventory slot filling the canvas: thick forged iron square frame with four big rivets in the corners and a recessed very dark burnt-wood centre."
+    },
+    {
+      "file": "gauge.png",
+      "size": "1536x512",
+      "t": 1,
+      "q": "high",
+      "use": "ui",
+      "prompt": "A long horizontal empty gauge frame: forged iron tube holder, left end is a clenched iron fist gripping the tube, right end is a pair of curved bull horns, the long middle section is an empty rectangular window that is FULLY TRANSPARENT (a see-through hole) with thin iron bands at equal intervals across it. Fills the canvas width."
+    },
+    {
+      "file": "ring.png",
+      "size": "1024x1024",
+      "t": 1,
+      "q": "medium",
+      "use": "ui",
+      "prompt": "A circular forged iron ring like a weight-plate rim, notched like a gauge around the full circle, rivets, the whole inside of the ring FULLY TRANSPARENT. Fills the canvas."
+    },
+    {
+      "file": "items.png",
+      "size": "1536x1024",
+      "t": 1,
+      "q": "high",
+      "use": "ui",
+      "prompt": "A sheet of exactly six separate game item icons in a strict grid of three columns and two rows, equal cells, each object centred in its cell with generous empty space, nothing touching. Top row: 1) an enormous gnawed mammoth thigh bone; 2) a clay pot of thick sour cream with a wooden spoon; 3) a huge wedge of yellow cheese with holes. Bottom row: 4) a stack of thick golden buttered pancakes; 5) a leather pouch spilling white lifting chalk; 6) a cast-iron kettlebell."
+    },
+    {
+      "file": "medals.png",
+      "size": "1536x1024",
+      "t": 1,
+      "q": "high",
+      "use": "ui",
+      "prompt": "A sheet of exactly six separate round forged-iron medallions in a strict grid of three columns and two rows, equal cells, same diameter, not touching. Each holds a painted portrait bust, stern face, colossal bodybuilder trapezius and shoulders, golden backlight. Top row: 1) old man, white wild mane and huge white beard, burnt-red skin; 2) old woman in a red headscarf with two white braids, bluish skin; 3) grown warrior woman of about thirty with long straight white hair, red cowl and grey chainmail. Bottom row: 4) white bulldog with a black spiked collar and underbite; 5) black cat with yellow-green eyes and white whiskers; 6) white mouse with big round pink ears."
+    },
+    {
+      "file": "medals2.png",
+      "size": "1536x1024",
+      "t": 1,
+      "q": "high",
+      "use": "ui",
+      "prompt": "A sheet of exactly six separate round forged-iron medallions in a strict grid of three columns and two rows, equal cells, same diameter, not touching. Each holds a painted portrait bust, stern face, colossal bodybuilder trapezius and shoulders, golden backlight. Top row: 1) a glossy black mole with a pink snout and small round gold-rimmed glasses; 2) a golden turnip with a stern face carved into it, gigantic flexed shoulders and green leaves on top; 3) a white goose with an orange beak and a furious look. Bottom row: 4) a round golden-brown bread bun with a cocky face and tiny muscular shoulders; 5) a green pike fish with a sports whistle around its neck; 6) a grey stone mountain with a face, flexing a rocky biceps."
+    },
+    {
+      "file": "hands.png",
+      "size": "1024x1024",
+      "t": 1,
+      "q": "medium",
+      "use": "ui",
+      "prompt": "A sheet of exactly four separate small mouse-cursor icons in a strict two by two grid, equal cells, not touching, thick readable silhouettes, forged iron with ember rim light: top left) an iron gauntlet pointing up-left with the index finger; top right) a clenched iron fist; bottom left) an iron speech bubble; bottom right) an iron boot print."
+    },
+    {
+      "file": "poster.jpg",
+      "size": "1536x864",
+      "q": "high",
+      "use": "style",
+      "prompt": "Wide epic key art. A colossal hypertrophied old man with a white mane and beard, burnt-red skin, black torn trousers, red sash and huge wrapped boots heaves on the green stalk of a modest golden turnip half-buried in black soil on the left. Behind him in a chain, each gripping the one in front and leaning back to the right: a huge muscular old woman in a red headscarf, a tall armoured grown warrior woman with long white hair and full-length trousers, a mountainous white bulldog in a spiked collar, a gigantic muscular black cat standing upright, and a tiny absurdly muscular white mouse. Tiny doll-like log hut with a thatched roof behind, gigantic twisted roots arching overhead, crags, god rays, flying dirt. The people are far too big for everything around them. Darker empty area along the bottom edge. No text."
+    },
+    {
+      "file": "backdrop.jpg",
+      "size": "3072x1024",
+      "q": "high",
+      "use": "style",
+      "prompt": "Very wide matte painting used as a distant game backdrop, eye-level horizon at one quarter of the height from the bottom. Towering dark mossy crags on both sides with colossal gnarled ancient roots spilling over them, a hazy valley gap at one third from the left where a low blinding golden sun glows through mist, pale steel-blue sky top right, layered atmospheric haze, dark conifer silhouettes, the lowest quarter dissolves into plain olive-brown mist. No people, no buildings, no foreground, no text."
+    },
+    {
+      "file": "lair.jpg",
+      "size": "1536x1024",
+      "q": "high",
+      "use": "style",
+      "prompt": "Interior backdrop, straight-on view: a deep underground burrow throne room, walls of wet glistening twisted roots and black earth, dozens of candles on root shelves, amber light pools, an enormous empty armchair made of polished roots with a worn red velvet back in the exact centre, an ornate brass samovar on a side table to the right, dark greenish-black shadows. No people, no animals, no text."
+    },
+    {
+      "file": "ref-split.jpg",
+      "size": "1536x864",
+      "q": "medium",
+      "use": "style",
+      "prompt": "Absurd brutal gym scene in a peasant yard: a colossal hypertrophied old man with white mane and beard, eyes blazing with fire, veins glowing like lava, holds overhead with ONE hand a gigantic barbell loaded with cart-wheel-sized golden pancakes as weight plates while sitting in a full side split between two tiny wooden benches, ground cracked beneath, steam, embers, low camera angle, tiny log hut behind."
+    },
+    {
+      "file": "tex-soil.jpg",
+      "size": "1024x1024",
+      "q": "medium",
+      "use": "none",
+      "prompt": "Seamless tileable texture, flat even lighting, straight top-down: freshly ploughed black humus soil with crumbs, clods, tiny roots and a few straw bits, photoreal photogrammetry albedo, no shadows, no objects."
+    },
+    {
+      "file": "tex-bark.jpg",
+      "size": "1024x1024",
+      "q": "medium",
+      "use": "none",
+      "prompt": "Seamless tileable texture, flat even lighting: ancient twisted oak root bark with deep vertical furrows, grey-brown, patches of moss, photoreal photogrammetry albedo, no strong shadows."
+    },
+    {
+      "file": "tex-rock.jpg",
+      "size": "1024x1024",
+      "q": "medium",
+      "use": "none",
+      "prompt": "Seamless tileable texture, flat even lighting: rough weathered granite cliff rock with cracks, lichen and moss in crevices, photoreal photogrammetry albedo, no strong shadows."
+    },
+    {
+      "file": "tex-wood.jpg",
+      "size": "1024x1024",
+      "q": "medium",
+      "use": "none",
+      "prompt": "Seamless tileable texture, flat even lighting: old weathered dark log wood, vertical grain running top to bottom, long cracks, knots, photoreal photogrammetry albedo, no plank gaps, no strong shadows."
+    },
+    {
+      "file": "tex-blin.jpg",
+      "size": "1024x1024",
+      "q": "medium",
+      "use": "none",
+      "prompt": "Straight top-down view of one perfectly round thick golden-brown pancake filling the whole square canvas edge to edge, lacy crisp rim, browned bubbles, glossy melted butter, flat even lighting, photoreal, corners plain dark brown."
+    }
+  ]
+}

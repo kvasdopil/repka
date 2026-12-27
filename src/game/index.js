@@ -1,0 +1,112 @@
+// Boots the yard, shows the title and hands over to the story.
+import { texturesReady } from "../engine/textures.js";
+import { materials } from "../kit/mats.js";
+import { story } from "../story/index.js";
+import { $ } from "../ui/ui.js";
+import { SPOT } from "../world/terrain.js";
+import { buildWorld } from "../world/index.js";
+import { Game } from "./game.js";
+import { restart, save } from "./save.js";
+import { warm } from "./warm.js";
+
+const PEOPLE = [
+  "ded",
+  "babka",
+  "vnuchka",
+  "zhuchka",
+  "koshka",
+  "myshka",
+  "krot",
+  "repka",
+  "gus",
+  "kolobok",
+];
+
+/** What cannot be walked through, widened by half a grandfather. */
+function solids(nav) {
+  const S = SPOT;
+  nav
+    .box(S.izba.x, S.izba.z, 3.4, 2.7, 0.32)
+    .box(S.barn.x, S.barn.z, 3.7, 2.8, -0.24)
+    .circle(S.turnip.x, S.turnip.z, 1.15)
+    .circle(S.stump.x, S.stump.z, 0.9)
+    .circle(S.well.x, S.well.z + 1.4, 1.2)
+    .circle(S.kennel.x + 0.9, S.kennel.z - 0.3, 1.3)
+    .circle(S.sword.x, S.sword.z, 1.25)
+    .circle(S.bench.x + 1.1, S.bench.z + 0.6, 1.0)
+    .box(S.press.x + 1.9, S.press.z - 0.3, 2.0, 1.3)
+    .circle(7.6, -2.2, 1.2);
+}
+
+export async function startGame(app) {
+  const L = app.cinema.look;
+  L.fogDen = 0.0125;
+  L.fogCol.setRGB(0.08, 0.088, 0.086);
+  materials();
+  const g = (globalThis.GAME = new Game(app)),
+    total = PEOPLE.length + 3;
+  let n = 0;
+  const bump = () => {
+    g.ui.progress(++n / total);
+    return new Promise((r) => setTimeout(r, 0));
+  };
+  bump();
+  g.W = await buildWorld(app.scene, app.sunDir);
+  await bump();
+  for (const name of PEOPLE) {
+    await g.cast.load(name);
+    await bump();
+  }
+  await texturesReady();
+  await bump();
+  solids(g.nav);
+  for (const o of g.W.loose) g.fx.addLoose(o);
+  for (const a of PEOPLE) {
+    const me = g.cast[a];
+    if (a !== "ded")
+      g.nav.dynamic(
+        (x, z) =>
+          me.group.visible &&
+          Math.hypot(x - me.group.position.x, z - me.group.position.z) < 0.55 + me.scale * 0.55,
+      );
+  }
+  app.onLighten = () => {
+    g.W.grass.geometry.instanceCount = Math.floor(g.W.grass.geometry.instanceCount * 0.55);
+    g.cam.aperture = 0;
+    app.scene.traverse((o) => {
+      if (o.geometry?.attributes.st) o.castShadow = false;
+    });
+  };
+  g.cam.target = g.ded;
+  warm(g, PEOPLE);
+  app.start();
+  $("mute").addEventListener("click", () => {
+    $("mute").textContent = g.sound.toggle() ? "Звук: вкл" : "Звук: выкл";
+  });
+  $("look").addEventListener("click", () => {
+    g.input.reveal = true;
+    setTimeout(() => {
+      g.input.reveal = false;
+    }, 2600);
+  });
+  // the second press is the real one: a workout is not thrown away by a stray thumb
+  let sure = 0;
+  const again = $("restart");
+  again.addEventListener("click", () => {
+    if (sure) return restart(g);
+    again.textContent = "Точно? Всё сбросить";
+    again.classList.add("sure");
+    sure = setTimeout(() => {
+      sure = 0;
+      again.textContent = "Начать заново";
+      again.classList.remove("sure");
+    }, 3000);
+  });
+  addEventListener("pagehide", () => {
+    if (g.mode === "play") save(g);
+  });
+  // after a reload there is no button to press, so any first touch wakes the sound up
+  for (const e of ["pointerdown", "keydown"])
+    addEventListener(e, () => g.sound.unlock(), { capture: true });
+  await story(g);
+}
