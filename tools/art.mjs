@@ -5,25 +5,17 @@ import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, ".."),
   cfg = JSON.parse(fs.readFileSync(path.join(root, "art/prompts.json"), "utf8")),
-  only = process.argv.slice(2);
+  only = process.argv.slice(2),
+  // refs are for people to look at; the game never loads them
+  out = (i) => path.join(root, "art", i.dir ?? "src", i.file);
 const todo = cfg.images.filter((i) =>
-  only.length ? only.includes(i.file) : !fs.existsSync(path.join(root, "art/src", i.file)),
+  only.length ? only.includes(i.file) : !fs.existsSync(out(i)),
 );
 const one = (i) =>
   new Promise((ok) => {
     const t = Date.now(),
       text = [cfg[i.use] ?? "", i.prompt].filter(Boolean).join("\n\n"),
-      a = [
-        "-p",
-        text,
-        "-o",
-        path.join(root, "art/src", i.file),
-        "-s",
-        i.size,
-        "-q",
-        i.q,
-        ...(i.t ? ["-t"] : []),
-      ],
+      a = ["-p", text, "-o", out(i), "-s", i.size, "-q", i.q, ...(i.t ? ["-t"] : [])],
       c = spawn("gpt-image", a);
     let err = "";
     c.stderr.on("data", (d) => {

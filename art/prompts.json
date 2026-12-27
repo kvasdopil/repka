@@ -1,6 +1,7 @@
 {
   "style": "Brutal dark-fantasy Slavic folk tale, photoreal cinematic film still quality, hand-forged and weathered, heavy, oversized, low golden backlight from behind, dusty haze, deep warm shadows, crimson and burnt-ochre accents, 35mm film grain.",
   "ui": "Game UI asset, straight-on orthographic front view, perfectly centred, isolated on a fully transparent background, no cast shadow outside the object, no text, no letters. Brutal hand-forged black iron, hammer marks, rust, thick rivets, scorched oak, cracked oxblood leather, subtle warm rim light from the top.",
+  "ref": "Professional character design reference sheet for a 3D sculptor, photoreal creature-shop quality. ONE character repeated at the same scale on one ground line, on a plain flat light warm-grey studio background. From left to right: full body front view in a relaxed A-pose with open space between arms and torso; full body exact side view; full body back view; then at the far right a column of two large head-and-shoulders close-ups: the upper one calm, with ordinary natural eyes; the lower one roaring under a maximal lift, eyes blazing like embers, veins glowing like lava. Identical anatomy, costume and colours in every view. Every full figure is complete from the top of the head to the soles, nothing cropped, no figures overlapping. Soft even studio light with a warm golden rim, readable forms, skin pores, fur, stitches, dirt. No text, no letters, no labels, no arrows, no frame, no weapons, no other characters.\n\nBody language shared by the whole cast: comically impossible bodybuilder hypertrophy, enormously heavy, trapezius rising above the ears, shoulders four heads wide, forearms as thick as thighs, split muscle bellies, tiny waist, small stern head. Brutal weathered Slavic folk tale, deadpan funny, modestly dressed.",
   "images": [
     {
       "file": "logo.png",
@@ -144,6 +145,117 @@
       "q": "medium",
       "use": "none",
       "prompt": "Straight top-down view of one perfectly round thick golden-brown pancake filling the whole square canvas edge to edge, lacy crisp rim, browned bubbles, glossy melted butter, flat even lighting, photoreal, corners plain dark brown."
+    },
+    {
+      "file": "ded.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "DED, the grandfather, about seventy, 280 kg. Burnt-red weathered skin, wild white mane, huge white beard down to the solar plexus, white bushy eyebrows, pale blue eyes, broken nose. Bare chest, wide crimson cloth sash knotted at the hip with torn hanging ends, black torn coarse trousers, enormous feet in wrapped birch-bark shoes with linen foot-wraps and rope."
+    },
+    {
+      "file": "babka.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "BABKA, the grandmother, about seventy, a mountain of muscle. Cold bluish-grey skin, deep wrinkles, green eyes, crimson headscarf tied at the back, two very long thick white braids falling in front to the waist. Sleeveless coarse linen embroidered peasant shirt with a closed high neckline, crimson sash, faded red patched knee breeches, tall black leather boots."
+    },
+    {
+      "file": "vnuchka.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "VNUCHKA, a grown warrior woman of about thirty, clearly adult, stern. Very long loose straight white hair to the waist, pale blue eyes, light skin. Closed grey chainmail shirt up to the neck with short sleeves, ragged crimson cowl fastened with a bronze brooch, leather bracers, black full-length wide trousers with a crimson stripe, heavy black boots, chalk dust on the palms."
+    },
+    {
+      "file": "zhuchka.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "ZHUCHKA, a colossal white English bulldog standing on ALL FOUR legs in every view (front, side, back), 110 kg. Short white coat with pink skin showing, underbite with two lower fangs, wrinkled muzzle, folded ears, brown eyes, chest like two barrels, front legs as thick as logs, black leather collar with long iron spikes and a dark shaggy ruff behind it, stub tail. The hindquarters and belly are smooth, plain and fully covered by short white coat like a plush toy, without any anatomical detail; the short tail hangs down. Only the collar and the ruff are worn."
+    },
+    {
+      "file": "koshka.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "KOSHKA, a gigantic black cat standing upright on two legs like a bodybuilder, 310 kg, the widest of the family. Glossy short black fur over extreme muscle, small cat head with yellow-green eyes, long white whiskers, a torn ear, contemptuous look, huge paws with claws, crimson cloth sash round the waist with a hanging end, long thick black tail visible in the side and back views."
+    },
+    {
+      "file": "myshka.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "MYSHKA, a white mouse standing upright on two legs, tiny but absurdly muscular, 41 kg of pure muscle. Short white fur, pink skin on the hands, feet and nose, very big round pink ears, dark red bead eyes, thin whiskers, no neck at all, a long bare pink tail, a worn leather weightlifting belt. Perfectly calm, deadly serious expression."
+    },
+    {
+      "file": "krot.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "KROT, a colossal black mole standing upright on two legs, the largest of all, living underground as a polite householder. Glossy velvet black fur, tiny head sunk between gigantic trapezius muscles, long bare pink snout, small round gold-rimmed glasses, almost invisible eyes, enormous pink shovel hands with long blunt claws, burgundy knee breeches held by a rope, soft worn house slippers."
+    },
+    {
+      "file": "repka.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "REPKA, a giant living turnip bodybuilder standing upright. The head and torso are ONE huge golden-yellow turnip root with a purplish top, a stern carved face in the upper part, natural amber eyes, a rosette of large green leaves growing from the crown like hair; the root skin is swollen into pectorals and a hard abdomen with earthy cracks and fine rootlets. Colossal root arms with fists, powerful root legs, the thin tap root hanging behind like a short tail, a crimson sash round the waist, crumbs of black soil."
+    },
+    {
+      "file": "kolobok.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "KOLOBOK, a round golden-brown bread bun with a cocky face baked into the crust, natural brown eyes, raised eyebrow. The body is ONLY a perfect ball of bread: no torso, no neck, no legs; two colossal muscular arms made of the same baked crust grow from its sides and it stands on its fists. Glossy egg-washed crust, cracks showing white crumb, flour dust. The full views are the same ball from the front, the side and the back."
+    },
+    {
+      "file": "gus.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "GUS, a furious white goose standing upright on two orange webbed feet. Long neck, orange beak, frowning black eyes, white feathers, the chest and the wings swollen into gigantic biceps, triceps and shoulders, the wing tips ending in feather fists, short tail, powerful thighs above thin orange shins. Override: a bird wears NO clothes, no shirt, no trousers, no sash: only dense smooth white plumage covering the whole body, like a real farm goose."
+    },
+    {
+      "file": "lineup.jpg",
+      "dir": "refs",
+      "size": "3072x1024",
+      "q": "high",
+      "prompt": "Character height chart: exactly ten different characters standing side by side in one row on one ground line, front view, relaxed heavy stance, clear gaps between them, plain flat light warm-grey studio background with faint horizontal height lines, soft studio light with a warm golden rim, photoreal creature-shop quality. All are comically impossible hypertrophied bodybuilders with small heads, trapezius above the ears, tiny waists; brutal weathered Slavic folk tale, deadpan funny, modestly dressed. Relative heights matter. From left to right: 1) tiny upright white mouse with big pink ears and a leather belt, knee-high; 2) upright white goose with muscular wings, waist-high; 3) round bread bun with a cocky face and huge arms, no legs, knee-high; 4) enormous white bulldog on all fours with a black spiked collar, chest-high; 5) grown warrior woman of about thirty, long straight white hair, closed grey chainmail, crimson cowl, black trousers; 6) old woman, bluish-grey skin, crimson headscarf, two long white braids, linen shirt, red breeches, black boots; 7) huge old man, burnt-red skin, wild white mane and beard, crimson sash, black torn trousers, wrapped bast shoes, a head taller than the women; 8) living golden turnip with a stern face, green leaves on top, root arms and legs, crimson sash; 9) gigantic upright black cat with yellow-green eyes, white whiskers and a crimson sash; 10) the largest of all, a glossy black mole with a pink snout, round gold-rimmed glasses, pink shovel hands and burgundy breeches. Every figure complete from head to soles, nothing cropped. No text, no letters, no numbers."
+    },
+    {
+      "file": "ded-yarl.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "DED, the grandfather, about seventy and four hundred kilos: a mountain, as wide as he is tall, the most brutal and massive man imaginable, bull neck, colossal trapezius, barrel chest, forearms like tree trunks, scarred burnt-red weathered skin, big heavy skull with a hard brow, broken nose, pale blue eyes, wild white mane. Slavic grandfather with the grandeur of an old Viking chieftain, rich in hand-made ornament. Always the same: bare arms and chest, wide crimson cloth sash, black torn coarse trousers, enormous feet in birch-bark shoes with linen wraps and rope. Tattoos are only interlaced knotwork and beasts, never letters, runes or symbols. This version, the CHIEFTAIN: huge white beard plaited into three thick braids clasped with heavy iron and silver rings, thin braids at the temples, thick twisted silver torc round the neck, a mantle of grey wolf fur on the shoulders held by two big round bronze brooches and a chain, spiral silver arm rings cutting into the biceps, knotwork tattoos over the shoulders and forearms, a broad embossed leather lifting belt with bronze plates under the sash."
+    },
+    {
+      "file": "ded-bear.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "DED, the grandfather, about seventy and four hundred kilos: a mountain, as wide as he is tall, the most brutal and massive man imaginable, bull neck, colossal trapezius, barrel chest, forearms like tree trunks, scarred burnt-red weathered skin, big heavy skull with a hard brow, broken nose, pale blue eyes, wild white mane. Slavic grandfather with the grandeur of an old Viking chieftain, rich in hand-made ornament. Always the same: bare arms and chest, wide crimson cloth sash, black torn coarse trousers, enormous feet in birch-bark shoes with linen wraps and rope. Tattoos are only interlaced knotwork and beasts, never letters, runes or symbols. This version, the BERSERKER: a whole brown bear pelt thrown over the back, the bear's head resting on one shoulder like armour, paws with claws hanging on the chest, white beard wild and wide with bones, bear teeth and iron rings woven in, a necklace of claws and amber, dark war paint across the eyes, old battle scars, iron-studded leather bracers, knotwork beast tattoo across the back, a chain round the waist over the sash."
+    },
+    {
+      "file": "ded-iron.jpg",
+      "dir": "refs",
+      "size": "2304x1296",
+      "q": "high",
+      "use": "ref",
+      "prompt": "DED, the grandfather, about seventy and four hundred kilos: a mountain, as wide as he is tall, the most brutal and massive man imaginable, bull neck, colossal trapezius, barrel chest, forearms like tree trunks, scarred burnt-red weathered skin, big heavy skull with a hard brow, broken nose, pale blue eyes, wild white mane. Slavic grandfather with the grandeur of an old Viking chieftain, rich in hand-made ornament. Always the same: bare arms and chest, wide crimson cloth sash, black torn coarse trousers, enormous feet in birch-bark shoes with linen wraps and rope. Tattoos are only interlaced knotwork and beasts, never letters, runes or symbols. This version, the BLACKSMITH KING OF IRON: one huge riveted forged-iron pauldron on the left shoulder with a relief of a turnip, forged iron collar, iron bracers with rings, white beard split into two massive braids that end in small iron kettlebells, hair tied back in a warrior's topknot with an iron clasp, belt made of small cast-iron weight plates on a heavy chain, a turnip-shaped bronze amulet on the chest, burn marks and soot, knotwork tattoos on the arms."
     }
   ]
 }
