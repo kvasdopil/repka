@@ -132,7 +132,7 @@ export async function pullups(g) {
     d.beard.y = 0.44 + lift * 0.34;
   };
   beard();
-  await timing(g, "Бородой", "Клик в раскалённой дуге. Руки не нужны — руки отдыхают", {
+  await timing(g, "Бородой", "Жми в раскалённой дуге. Руки не нужны — руки отдыхают", {
     hits: 4,
     speed: 3.0,
     width: 0.72,

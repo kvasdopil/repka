@@ -30,6 +30,26 @@ export const ITEMS = {
   chalk: ["Магнезия", 4],
 };
 
+/** The free place for a plate nearest to where it would like to hang: up or down first, then a step aside. */
+function space(taken, x, y, w, h) {
+  for (const side of [0, 1, -1, 2, -2]) {
+    const px = x + side * (w * 0.6 + 8);
+    if (px < 4 || px + w > innerWidth - 4) continue;
+    for (let k = 0; k < innerHeight; k += 6)
+      for (const py of k ? [y - k, y + k] : [y]) {
+        if (py < 4 || py + h > innerHeight - 4) continue;
+        if (
+          !taken.some(
+            (o) =>
+              px < o.right + 3 && o.left < px + w + 3 && py < o.bottom + 3 && o.top < py + h + 3,
+          )
+        )
+          return new DOMRect(px, py, w, h);
+      }
+  }
+  return null;
+}
+
 export class UI {
   constructor(sound) {
     this.s = sound;
@@ -49,7 +69,7 @@ export class UI {
     $("dialog").addEventListener("pointerdown", (e) => {
       if (e.target.closest("button")) return;
       e.stopPropagation();
-      this.advance();
+      this.nudge();
     });
     addEventListener("keydown", (e) => {
       if (
@@ -130,18 +150,42 @@ export class UI {
     $("shouts").replaceChildren(d);
     setTimeout(() => d.remove(), 1900);
   }
-  /** Name plates hanging over things in the yard. */
-  labels(list) {
+  /** Name plates hanging over things in the yard. With `all` they can be tapped and make room for each other. */
+  labels(list, all) {
     const box = $("labels");
-    while (box.childElementCount < list.length) box.append(el("div", "label"));
+    while (box.childElementCount < list.length) {
+      const d = el("div", "label");
+      d.dataset.label = box.childElementCount;
+      box.append(d);
+    }
+    box.classList.toggle("all", !!all);
+    // what hangs there already, the frame of the screen included
+    const put = all
+      ? ["goalbox", "test", "look", "more", "team"].map((id) => $(id).getBoundingClientRect())
+      : [];
     [...box.children].forEach((d, i) => {
       const q = list[i];
       d.hidden = !q;
-      if (q) {
-        if (d.textContent !== q.text) d.textContent = q.text;
-        d.style.transform = `translate(${Math.round(Math.min(Math.max(q.x, d.offsetWidth / 2 + 6), innerWidth - d.offsetWidth / 2 - 6))}px,${Math.round(q.y)}px) translate(-50%,-115%)`;
-      }
+      if (!q) return;
+      const text = q.off < 0 ? "‹ " + q.text : q.off > 0 ? q.text + " ›" : q.text;
+      if (d.textContent !== text) d.textContent = text;
+      const w = d.offsetWidth,
+        h = d.offsetHeight,
+        fit = (v, size, room) => Math.min(Math.max(v, 6), room - size - 6),
+        x = fit(q.x - w / 2, w, innerWidth),
+        y = fit(q.y - h * 1.15, h, innerHeight);
+      const r = all ? space(put, x, y, w, h) : new DOMRect(x, y, w, h);
+      d.hidden = !r;
+      if (!r) return;
+      put.push(r);
+      d.style.transform = `translate(${Math.round(r.x)}px,${Math.round(r.y)}px)`;
     });
+  }
+
+  /** A tap anywhere turns the page, unless it is the last of a hail of taps from an exercise. */
+  nudge() {
+    if ($("dialog").hidden || performance.now() < (this.deaf ?? 0)) return;
+    this.advance();
   }
 
   advance() {
@@ -185,10 +229,12 @@ export class UI {
     this.onSpeak?.(who, false);
     if (choices)
       return new Promise((r) => {
+        const born = performance.now();
         choices.forEach((c, k) => {
           const b = el("button", "plate", c);
           b.type = "button";
           b.addEventListener("click", () => {
+            if (!this.auto && performance.now() < born + 300) return; // it grew under the finger
             this.s.clank(0.4, 1.6);
             $("choices").replaceChildren();
             r(k);
@@ -214,6 +260,7 @@ export class UI {
 
   /** Mini-game chrome. kind: mash | ring | balance | zone | pick */
   widget(kind, title, tip) {
+    if (!kind) this.deaf = performance.now() + 700;
     $("mini").hidden = !kind;
     $("mini").dataset.kind = kind ?? "";
     if (kind) {
@@ -226,7 +273,8 @@ export class UI {
     $("mfill").style.width = Math.max(0, Math.min(1, x)) * 100 + "%";
   }
   /** The balance beam: the needle at −1..1, a safe zone of ±zone that fills up with progress. */
-  beam(x, zone, k, inside) {
+  beam(x, zone, k, inside, push = 0) {
+    $("mini").dataset.push = Math.sign(push);
     const z = $("zone");
     $("needle").style.left = 50 + x * 46 + "%";
     z.style.left = 50 - zone * 46 + "%";

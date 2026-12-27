@@ -159,11 +159,12 @@ export class Lair {
   }
 
   shot(from, at, fov = 34, o = {}) {
-    const tall = this.g.cam.portrait() ? 2.1 : 1;
+    const upright = this.g.cam.portrait(),
+      tall = upright ? 2.1 : 1;
     this.g.cam.frame(
       [AT.x + from[0], AT.y + from[1], AT.z + from[2] * tall],
       [AT.x + at[0], AT.y + at[1], AT.z + at[2]],
-      fov,
+      upright ? fov * 1.35 : fov,
       { cut: true, aperture: 0.5, ...o },
     );
     Object.assign(this.g.cam.shot, { shadow: 7, focus: this.krot.group.position });

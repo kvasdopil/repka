@@ -71,7 +71,12 @@ export async function armwrestle(g, cheese) {
     g.closeups = false;
     st.shot(...VIEW);
   };
-  await line("myshka", "Ты уже начал? Скажи, когда начнёшь.");
+  await line(
+    "myshka",
+    cheese
+      ? "Та же рука, тот же пенёк. А пахнет почему-то праздником."
+      : "Ты уже начал? Скажи, когда начнёшь.",
+  );
 
   if (!cheese) {
     await line("myshka", "Ладно. Моя очередь.");

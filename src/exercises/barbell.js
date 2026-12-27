@@ -81,7 +81,11 @@ export async function barbell(g) {
           }
         : () => blinPlate(R, t);
     const m = make();
-    m.position.set(st.x + 2.3 + (i % 3) * 0.62, st.y + R, st.z + 1.25 - Math.floor(i / 3) * 0.75);
+    // beside him, or at his feet when the screen is too narrow to show what lies beside him
+    const row = Math.floor(i / 3);
+    if (g.cam.portrait())
+      m.position.set(st.x + 0.6 + ((i % 3) - 1) * 1.15, st.y + R, st.z + 3 - row * 1.1);
+    else m.position.set(st.x + 2.3 + (i % 3) * 0.62, st.y + R, st.z + 1.25 - row * 0.75);
     m.rotation.y = 1.25 - i * 0.08;
     m.rotation.z = 0.12;
     st.add(m);
@@ -182,7 +186,7 @@ export async function barbell(g) {
   st.shot([-1.7, 0.7, 5.6], [0, 1.95, 0], 38);
   let h = 0,
     want = 0;
-  await timing(g, "Жми!", "Клик, когда стрелка входит в раскалённую дугу", {
+  await timing(g, "Жми!", "Жми, когда стрелка входит в раскалённую дугу", {
     hits: 4,
     tick: (n, kick, dt) => {
       want = n;

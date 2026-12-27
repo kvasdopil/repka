@@ -53,7 +53,7 @@ export function kolobok(g) {
       g.ded.look3 = a.headAt();
       await g.ui.say("kolobok", "Я от бабушки ушёл, я от дедушки ушёл!");
       await g.ui.say("ded", "От углеводов не уйдёшь. Ты сам углевод.");
-      await g.ui.say("kolobok", "…Я на сложных!");
+      await g.ui.say("kolobok", "…Зато сложный!");
       g.egg("kolobok", "сложный углевод на кардио");
       g.ded.look3 = null;
       a.script = true;

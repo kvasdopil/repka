@@ -112,3 +112,28 @@
     padding-left: 88px;
   }
 }
+
+/* a phone on its side: leave room for the face */
+@media (max-height: 480px) and (min-width: 641px) {
+  #dialog {
+    border-width: 20px;
+    border-image-width: 20px;
+    min-height: 0;
+    padding: 0 8px 2px 104px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  #dialog:has(#portrait[hidden]) {
+    padding-left: 8px;
+  }
+  #portrait {
+    width: 122px;
+    left: -18px;
+    bottom: -14px;
+  }
+  #who {
+    font-size: 22px;
+  }
+  #choices {
+    margin-top: 4px;
+  }
+}

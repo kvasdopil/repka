@@ -49,6 +49,32 @@
   border: 22px solid transparent;
   border-image: url(img/panel.webp) 72 fill / 22px stretch;
 }
+/* which thumb is pulling */
+.beam::before,
+.beam::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: 26px;
+  height: 34px;
+  margin-top: -17px;
+  background: linear-gradient(#ffcf8a, #ff6a1f);
+  opacity: 0.28;
+}
+.beam::before {
+  left: 2px;
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+.beam::after {
+  right: 2px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+[data-push="-1"] .beam::before,
+[data-push="1"] .beam::after {
+  opacity: 1;
+  filter: drop-shadow(0 0 10px #ff6a1f);
+}
 #zone {
   position: absolute;
   top: 0;
@@ -240,4 +266,52 @@
 #mini h2,
 #mtip {
   transform: translateZ(0);
+}
+
+@media (max-width: 640px) {
+  #mini {
+    width: 88vw; /* a hit makes it jump, and the caption must not leave the screen */
+  }
+}
+/* a phone on its side: the lifter matters more than the gauge */
+@media (max-height: 480px) and (min-width: 641px) {
+  #mini {
+    width: min(460px, 60vw);
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  #mini h2 {
+    font-size: 26px;
+  }
+  #mtip {
+    font-size: 17px;
+  }
+  #mini:is([data-kind="mash"], [data-kind="hold"]) .mash {
+    width: 300px;
+    margin: -8px 0 -10px;
+  }
+  .beam {
+    height: 62px;
+    margin: 4px 0;
+    border-width: 16px;
+    border-image-width: 16px;
+  }
+  #needle {
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
+  }
+  .ring {
+    width: 132px;
+  }
+  #weight {
+    top: 9vh;
+    font-size: 40px;
+  }
+  #weight.long {
+    font-size: 28px;
+  }
+  .shout {
+    font-size: 78px;
+    margin-bottom: 24vh;
+  }
 }

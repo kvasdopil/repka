@@ -106,3 +106,15 @@
     transform-origin: 50% 0;
   }
 }
+
+.thumb {
+  display: none;
+}
+@media (pointer: coarse) {
+  .thumb {
+    display: inline;
+  }
+  .mouse {
+    display: none;
+  }
+}

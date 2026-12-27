@@ -122,7 +122,8 @@ export class CameraRig {
     const x = clamp(p.x + this.lead.x * 0.2, -17, 17.5); // look where he is being carried
     this.goalAt.set(x * 0.94 + p.x * 0.06, 1.75 + groundH(p.x, p.z) * 0.6, p.z * 0.75 - 1.2);
     this.goalPos.set(x * 0.9, 2.25 + this.offset * 0.1, Math.max(p.z * 0.6 + back, 6.4));
-    this.goalFov = 33 + rush * 1.5;
+    // held upright, a phone would show him and nothing else
+    this.goalFov = (this.portrait() ? 48 : 33) + rush * 1.5;
   }
 
   update(dt, t) {

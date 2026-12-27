@@ -83,11 +83,21 @@ export async function startGame(app) {
   $("mute").addEventListener("click", () => {
     $("mute").textContent = g.sound.toggle() ? "Звук: вкл" : "Звук: выкл";
   });
+  let looking;
   $("look").addEventListener("click", () => {
-    g.input.reveal = true;
-    setTimeout(() => {
-      g.input.reveal = false;
-    }, 2600);
+    clearTimeout(looking);
+    $("tools").classList.remove("open");
+    g.input.reveal = !g.input.reveal;
+    looking = setTimeout(
+      () => {
+        g.input.reveal = false;
+      },
+      g.input.touch ? 6000 : 2600, // with a finger the plates are buttons
+    );
+  });
+  $("more").addEventListener("click", () => $("tools").classList.toggle("open"));
+  addEventListener("pointerdown", (e) => {
+    if (!e.target.closest?.("#tools")) $("tools").classList.remove("open");
   });
   // the second press is the real one: a workout is not thrown away by a stray thumb
   let sure = 0;
@@ -106,7 +116,8 @@ export async function startGame(app) {
     if (g.mode === "play") save(g);
   });
   // after a reload there is no button to press, so any first touch wakes the sound up
-  for (const e of ["pointerdown", "keydown"])
+  // (a phone counts it as a touch only when the finger leaves the glass)
+  for (const e of ["pointerdown", "pointerup", "touchend", "keydown"])
     addEventListener(e, () => g.sound.unlock(), { capture: true });
   await story(g);
 }

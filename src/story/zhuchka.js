@@ -5,7 +5,7 @@ export async function zhuchka(g) {
   const { ui } = g,
     q = g.flags.quest;
   if (["babka", "vnuchka", undefined].includes(q))
-    return ui.say("zhuchka", "Гав. (Перевод: рано. Я ещё не хвост.)");
+    return ui.say("zhuchka", "Гав. (Перевод: рано. По тексту я после внучки.)");
   if (!g.flags.boneAsked) {
     await ui.say("ded", "Жучка, ко мне! Репку тянуть.");
     await ui.say("zhuchka", "Гав. (Перевод: а белок?)");
@@ -14,7 +14,7 @@ export async function zhuchka(g) {
       "zhuchka",
       "Гав-гав. Гав. (Перевод: два грамма на кило веса. Во мне сто десять кило. Считай.)",
     );
-    await ui.say("ded", "…Кость пойдёт?");
+    await ui.say("ded", "Двести двадцать грамм… В день?! Кость пойдёт?");
     await ui.say(
       "zhuchka",
       "Гав! (Перевод: на грядке торчит. Мамонтова. Я её с ледникового периода берегу.)",
@@ -37,7 +37,7 @@ export async function zhuchka(g) {
   ui.hush();
   await pushups(g);
   await ui.say("ded", "Сутки теперь на полчаса короче.");
-  await ui.say("zhuchka", "Гав. (Перевод: зато репка ближе.)");
+  await ui.say("zhuchka", "Гав. (Перевод: значит, ужин на полчаса ближе.)");
   ui.hush();
   ui.join("zhuchka");
   g.flags.quest = "koshka";

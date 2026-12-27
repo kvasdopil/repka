@@ -83,11 +83,12 @@ export class Stage {
 
   shot(from, at, fov = 34, o = {}) {
     const { x, y, z } = this,
-      tall = this.g.cam.portrait() ? 1.75 : 1;
+      upright = this.g.cam.portrait(),
+      tall = upright ? 1.75 : 1;
     this.g.cam.frame(
       [x + from[0] * tall, y + from[1], z + from[2] * tall],
       [x + at[0], y + at[1], z + at[2]],
-      fov,
+      upright ? fov * 1.35 : fov, // or whoever stands next to him is out of the picture
       { cut: true, aperture: 0.45, ...o },
     );
   }

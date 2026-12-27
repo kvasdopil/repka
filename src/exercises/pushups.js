@@ -110,7 +110,7 @@ export async function pushups(g) {
   ui.shout("С хлопком!");
   let air = 0;
   o = {};
-  await timing(g, "С хлопком!", "Клик в дуге — толчок. Земля сама отойдёт", {
+  await timing(g, "С хлопком!", "Жми в дуге — толчок. Земля сама отойдёт", {
     hits: 3,
     speed: 2.9,
     tick: (n, kick) => {

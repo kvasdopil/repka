@@ -121,11 +121,17 @@ export const chainShot = (g, n, cut = true) => {
   const right = SLOT[n],
     mid = (right - 3.8) / 2,
     w = right + 3.8,
-    tall = g.cam.portrait() ? 1.9 : 1;
-  g.cam.frame([mid + 0.3, 1.35, SLOT_Z + (5.2 + w * 0.72) * tall], [mid, 1.55, SLOT_Z], 36, {
-    cut,
-    aperture: 0.4,
-  });
+    upright = g.cam.portrait(),
+    tall = upright ? 1.9 : 1;
+  g.cam.frame(
+    [mid + 0.3, 1.35, SLOT_Z + (5.2 + w * 0.72) * tall],
+    [mid, 1.55, SLOT_Z],
+    upright ? 50 : 36,
+    {
+      cut,
+      aperture: 0.4,
+    },
+  );
 };
 
 /** The refrain after every new pair of hands. */

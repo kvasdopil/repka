@@ -133,7 +133,7 @@ export async function balance(
     const inside = Math.abs(s.x) < zone && s.saved <= 0;
     if (inside) k = clamp(k + dt / time);
     slip = damp(slip, 0, 3, dt);
-    ui.beam(s.x, zone, k, inside);
+    ui.beam(s.x, zone, k, inside, f);
     tick(s.x, k, slip);
     return k >= 1;
   });

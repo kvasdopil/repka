@@ -57,6 +57,15 @@ export class Game {
     this.idle = 0;
   }
 
+  /** Run after a finger: the same order again and again, without the puff of dust. */
+  lead(x, z, run) {
+    void this.cast.w.ded.go(x, z, { run });
+    this.idle = 0;
+  }
+  halt() {
+    this.cast.w.ded.stop();
+  }
+
   /** Walk up to a hotspot and do what it does. */
   async use(h, run) {
     if (this.mode !== "play") return;
