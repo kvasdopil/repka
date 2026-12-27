@@ -1,0 +1,22 @@
+# ADR - Index
+
+Status: Active (2026-12-27)
+
+Decisions that should not have to be made twice.
+
+Related documents:
+
+- [Artifact types](../mbb/artifacts.md): What belongs in an ADR and what in a spec or a plan. Read this before creating one.
+- [Authoring workflows](../mbb/workflows.md): Steps for recording a decision. Read this when adding the next one.
+
+Decisions:
+
+- [0001 Our own renderer on three.js, no game engine](0001-own-renderer-on-three.md): Plain three.js with our own shaders and post chain; the version is pinned. Read this before adding an engine or a framework, or upgrading three.
+- [0002 The built game runs straight from disk](0002-runs-straight-from-disk.md): Plain scripts and data URIs, no fetch and no modules. Read this before adding an asset or a loader.
+- [0003 Bodies are sculpted by code, and the packed result is committed](0003-bodies-are-sculpted-by-code.md): Python fields in Blender; `models/` in git, raw sculpts not. Read this before changing a body.
+- [0004 Pictures are generated from prompts kept in the repository](0004-pictures-from-prompts.md): One style preamble, sources committed. Read this before adding a picture.
+- [0005 The middle of a scene is replayed, not stored](0005-checkpoints-by-replay.md): After a reload a scene is fast-forwarded to the last finished set, so scenes must be repeatable. Read this before adding chance or time to a scene.
+- [0006 Nobody loses, and slipping makes it easier](0006-nobody-loses.md): Help starts with the first slip; doing nothing never wins. Read this before changing difficulty.
+- [0007 A heavy run that obeys](0007-a-heavy-run-that-obeys.md): Weight is shown, not felt in the controls. Read this before adding momentum.
+- [0008 GitHub Pages is fed by Actions, not by a branch](0008-pages-from-actions.md): Built files are never committed; the repository is public. Read this before changing the deploy.
+- [0009 All sound is synthesised](0009-synthesised-sound.md): No sound files. Read this before adding a recording.

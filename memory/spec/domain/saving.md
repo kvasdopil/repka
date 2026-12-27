@@ -1,0 +1,26 @@
+# Saving
+
+Status: Active (2026-12-27)
+
+A reload never costs the player a finished set.
+
+Related documents:
+
+- [ADR 0005](../../adr/0005-checkpoints-by-replay.md): Why half a scene is replayed instead of stored. Read this before adding state to a scene.
+- [GS2 Reload](../testing/scenarios/gs2-reload.md): The scenario that proves these rules. Read this after changing any of them.
+
+## What is kept
+
+- `localStorage["repka-1"]`: flags, chain, bag, testosterone, goal, eggs, Ded's size and place, items already taken. Written after every scene and when the page is left.
+- During a scene, the same record as before the scene plus `at: { id, reps }`: which hotspot started it and how many mini-games are done.
+- `sessionStorage["repka-live"]`: this tab was already playing.
+
+## Rules
+
+- **Reload in the same tab:** straight back to the yard, no title. In the middle of a scene, straight to the set that was next.
+- **A new visit with a record:** the title offers «Продолжить подход» and «Начать сначала».
+- **«Начать заново»** is on the screen while walking. It asks once more and forgets everything on the second press within three seconds.
+- **The end** of the tale forgets the record.
+- With storage switched off the game works and simply does not remember.
+- After a reload there is no button press, so the sound starts at the first touch.
+- A change to the shape of the record must still read the old one, or take a new key.

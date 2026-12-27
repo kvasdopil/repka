@@ -1,0 +1,33 @@
+# Driving the game
+
+Status: Active (2026-12-27)
+
+How to play the built game without hands. Works in any browser console; `tools/shot.mjs` does it headless.
+
+Related documents:
+
+- [Seeds](seeds/index.md): Snippets that jump into the tale. Read this for what to put into a step.
+
+## Handles
+
+| Handle              | Does                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| `GAME.ui.auto = 60` | pages through the lines (60 ms each) and plays the mini-games; `0` gives the controls back |
+| `APP.speed = 6`     | game time runs six times faster; 6 is safe in exercises, 12 in dialogue                    |
+| `APP.tier = 9`      | keeps full picture quality on a slow run                                                   |
+| `GAME.use(hotspot)` | walks up and does it; find one with `GAME.input.hots.find((h) => h.id === "turnip")`       |
+| `GAME.mode`         | `title`, `play`, `scene` or `pick`                                                         |
+| `GAME.finished`     | true on the credits, where `mode` stays `scene`                                            |
+| `READY`             | true when loading is over                                                                  |
+
+## Headless
+
+`node tools/shot.mjs - <outdir> 1280x720 < steps.json`, where a step is `{ "js", "until", "wait", "shot" }`: run, wait for a condition (26 s at most), pause, take a picture. One run lasts 55 s at most, so long flows are split and started from seeds.
+
+With a fourth argument, `touch`, the page sees a phone, and a step may carry `fingers`: an expression that returns the points where fingers are now, `[[x, y, id], ...]`. An empty list lifts them all.
+
+## Traps
+
+- `auto` set while a line is already waiting does nothing for that line: call `GAME.ui.advance()` once.
+- Three runs at once are fine for checking logic. Measure frame times alone.
+- The autopilot balances perfectly, so it says nothing about difficulty. For that, press the arrow keys from a delayed, imprecise reading of the needle.

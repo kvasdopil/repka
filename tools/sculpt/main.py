@@ -1,4 +1,4 @@
-"""blender -b --python games/repka/tools/sculpt/main.py -- <outdir> [names]"""
+"""blender -b --python tools/sculpt/main.py -- <outdir> [names]"""
 import os
 import sys
 

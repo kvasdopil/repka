@@ -1,0 +1,41 @@
+# Exercises
+
+Status: Active (2026-12-27)
+
+Five exercises, each a ladder from ordinary to absurd, built from five mini-games in `src/exercises/minigames.js`.
+
+Related documents:
+
+- [ADR 0006](../../adr/0006-nobody-loses.md): Why slips make the hold easier. Read this before changing difficulty.
+- [Look and feel](look-and-feel.md): Levels of hell. Read this before adding a step.
+
+## Ladders
+
+| Exercise      | Steps                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Barbell       | load the plates by hand → tear it off the ground → press → one hand → the splits on two benches                                |
+| Squat         | a yoke → a log → stand up with the hut on the shoulders → pistol squat on tiptoe → toss the hut and catch it                   |
+| Push-ups      | own weight → with a kennel, its dog and her kettlebell on the back → with a clap → on one little finger → push the planet away |
+| Pull-ups      | own weight → with Кошка → one hand → by the beard → pull the tree down                                                         |
+| Arm wrestling | the first match is lost by the script; in the rematch the cheese decides the last three per cent                               |
+
+## Mini-games
+
+- **mash:** hammer the button. The weight slips back, but slower than two taps a second, and stops slipping after ten seconds.
+- **timing:** tap when the hand crosses the glowing arc. The arc narrows with every hit.
+- **reps:** hold to push up, release to breathe.
+- **picking:** click things in the yard until the set is complete.
+- **balance:** hold left or right to keep the fist in the zone.
+
+Every one works with a mouse, one thumb, or the keyboard, and calls `g.rep()` when done, which is what [saving](saving.md) counts.
+
+## Balance
+
+The physics are in `src/exercises/sway.js`; each exercise sets `time`, `zone` and `wild`.
+
+- The beam shows the whole safe zone with bright edges from the first frame, and progress fills it from the centre.
+- Progress is counted only inside the zone. A slip costs 4 % and Ded catches himself, but the way back into the zone is the player's.
+- Every slip makes the rest of the hold calmer, up to six of them.
+- Doing nothing never completes a hold.
+
+Target, measured on a modelled player (reaction 0.3 s, imprecise): 5–7 s for a hold that needs 4.5–5.3 s in the zone; a slow, heavy-handed player (0.42 s) gets there in 11–16 s with two or three slips. Two versions were rejected by play: one where that slow player never finished, and one where the ordinary player was never outside the zone.
