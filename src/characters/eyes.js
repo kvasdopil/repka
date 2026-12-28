@@ -1,6 +1,7 @@
 // Ordinary wet eyes that catch fire under load.
 import * as THREE from "three";
 import { G } from "../materials/globals.js";
+import { KEY, KEY_HEAD } from "../materials/keylight.js";
 
 const V3 = THREE.Vector3;
 
@@ -53,6 +54,8 @@ export function addEyes(actor) {
     uCol: { value: new THREE.Color(...c) },
     uIris: { value: new THREE.Color(...iris) },
     uSlit: { value: slit },
+    uZoom: { value: actor.look.pupil ?? 1 },
+    uShine: { value: actor.look.shine ?? 0 },
   };
   actor.eyeM = new THREE.MeshPhysicalMaterial({
     roughness: 0.12,
@@ -60,18 +63,18 @@ export function addEyes(actor) {
     clearcoatRoughness: 0.05,
   });
   actor.eyeM.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, actor.eyeU, { uTime: G.time });
+    Object.assign(s.uniforms, actor.eyeU, KEY, { uTime: G.time });
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vE;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvE=position;");
     s.fragmentShader = s.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nvarying vec3 vE; uniform float uFire,uLid,uSlit,uTime; uniform vec2 uLook; uniform vec3 uCol,uIris;",
+        `#include <common>\nvarying vec3 vE; uniform float uFire,uLid,uSlit,uTime,uZoom; uniform vec2 uLook; uniform vec3 uCol,uIris; ${KEY_HEAD}`,
       )
       .replace(
         "#include <color_fragment>",
-        `{ vec2 e=vE.xy*vec2(1.5,.85)-uLook; float r=length(e), a=atan(e.y,e.x);
+        `{ vec2 e=(vE.xy*vec2(1.5,.85)-uLook)/uZoom; float r=length(e), a=atan(e.y,e.x);
         float vein=smoothstep(.55,1.,sin(a*13.+sin(r*19.)*1.6)*.5+.5)*smoothstep(.45,1.15,r)*.55;
         vec3 c=mix(vec3(.66,.60,.52),vec3(.55,.05,.03),vein);
         float fib=.6+.4*sin(a*31.)*sin(a*17.+2.); vec3 ir=uIris*(.55+1.2*fib*smoothstep(.1,.45,r)); c=mix(ir,c,smoothstep(.44,.50,r)); c*=mix(.25,1.,smoothstep(.0,.05,abs(r-.47)));
@@ -80,7 +83,12 @@ export function addEyes(actor) {
       )
       .replace(
         "#include <emissivemap_fragment>",
-        `{ float f=smoothstep(0.,1.,uFire); vec3 hot=mix(uCol*vec3(1.,.6,.4),mix(uCol,vec3(1.,.62,.22),.5),smoothstep(.2,1.,uFire)); diffuseColor.rgb*=1.-f; totalEmissiveRadiance+=hot*(uFire*7.+uFire*uFire*3.)*(.85+.15*sin(uTime*31.)); }`,
+        `totalEmissiveRadiance+=diffuseColor.rgb*uKeyC*uShine*.11; // the brow would keep the key out
+        { float f=smoothstep(0.,1.,uFire); vec3 hot=mix(uCol*vec3(1.,.6,.4),mix(uCol,vec3(1.,.62,.22),.5),smoothstep(.2,1.,uFire)); diffuseColor.rgb*=1.-f; totalEmissiveRadiance+=hot*(uFire*7.+uFire*uFire*3.)*(.85+.15*sin(uTime*31.)); }`,
+      )
+      .replace(
+        "#include <dithering_fragment>",
+        "#include <dithering_fragment>\ngl_FragColor.a=.2;", // contact occlusion would fill a deep socket with ink
       );
   };
   actor.eyeM.customProgramCacheKey = () => "eye";

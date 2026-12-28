@@ -122,11 +122,10 @@ export async function pullups(g) {
   st.shot([1.8, 1.4, 6.4], [0, 3.2, 0], 40);
   sway = 0;
   let lift = 0.5;
-  d.beard = new THREE.Vector3(0, 0.62, -0.16);
   const beard = () => {
     const t = bar() - 0.13 - lift * 0.2;
     st.pose = P.byBeard(r, t);
-    d.beard.y = 0.44 + lift * 0.34;
+    d.beardAt = st.world(0, bar() + 0.03, -0.03);
   };
   beard();
   await timing(g, "Бородой", "Жми в раскалённой дуге. Руки не нужны — руки отдыхают", {
@@ -141,7 +140,7 @@ export async function pullups(g) {
     },
     onHit: () => g.sound.whoosh(0.9),
   });
-  d.beard = null;
+  d.beardAt = null;
 
   // not up to the tree: the tree down to him
   st.hell(5);

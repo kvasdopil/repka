@@ -1,6 +1,7 @@
 // Who is on the set, where they stand and what they do when nobody looks.
 import { Actor } from "../characters/actor.js";
 import { SPOT } from "../world/terrain.js";
+import { flex } from "./flex.js";
 import * as P from "./poses.js";
 import { Runner } from "./runner.js";
 import { Walker } from "./walker.js";
@@ -52,7 +53,7 @@ export class Cast {
         weight: name === "myshka" ? 1.4 : 1,
       }));
     w.idle = at.pose ? at.pose(a.rig) : a.base;
-    w.idlePose = this.flex(a, w);
+    w.idlePose = flex(a, w);
     w.place(at.x, at.z, at.face);
     a.group.visible = true;
     if (!this.list.includes(a)) this.list.push(a);
@@ -62,27 +63,6 @@ export class Cast {
     const a = this[name];
     a.group.visible = false;
     this.list = this.list.filter((x) => x !== a);
-  }
-
-  /** Idle life: every so often somebody has to flex. */
-  flex(a, w) {
-    let t = 4 + Math.random() * 6,
-      now = null;
-    const moves = a.rig.quad
-      ? [
-          (r) => r.over(r.base(), { head: [0.1, 0.5, 0.3] }),
-          (r) => r.over(r.base(), { head: [-0.3, 0, 0], jaw: 0.8 }),
-        ]
-      : [P.doubleBiceps, P.mostMuscular];
-    return (dt) => {
-      t -= dt;
-      if (t < 0) {
-        now = now || a.busy ? null : moves[Math.floor(Math.random() * moves.length)](a.rig);
-        t = now ? 2.2 : 6 + Math.random() * 8;
-        if (now && a.name !== "ded") a.pecT = 1.2;
-      }
-      return now ?? w.idle;
-    };
   }
 
   update(dt, t) {

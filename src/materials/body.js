@@ -1,10 +1,13 @@
 // Skin, fur and cloth of the characters: shadowed sun, reddish terminator, veins that run like lava.
 import * as THREE from "three";
+import { KEY, KEY_HEAD, KEY_SKIN } from "./keylight.js";
 import { patch } from "./patch.js";
 
-const BODY_V = `attribute vec4 acol, aux; varying vec4 vCol, vAux; varying vec3 vRest, vRestN; uniform float uPump,uHell; uniform vec4 uPecs; uniform vec3 uPecC;`;
-const BODY_MOVE = `
- transformed += objectNormal*(aux.x*uPump*.030+aux.w*uHell*.010);
+const BODY_V = `attribute vec4 acol, aux; varying vec4 vCol, vAux; varying vec3 vRest, vRestN; uniform float uPump,uHell,uTuck; uniform vec4 uPecs; uniform vec3 uPecC,uJig;`;
+// the last mask of a painted body is not its veins but its sculpted beard, which is out of the way while `uTuck` is 1
+const bodyMove = (paint) => `
+ transformed += objectNormal*(aux.x*uPump*.030${paint ? "" : "+aux.w*uHell*.010"});
+ ${paint ? "transformed.z -= aux.w*uTuck*.07;" : ""}
  { vec3 l=position-uPecC, r=position-uPecC*vec3(-1.,1.,1.); float kl=exp(-dot(l,l)/.018), kr=exp(-dot(r,r)/.018);
    transformed += (objectNormal*.035+vec3(0.,.03,0.))*(uPecs.x*kl+uPecs.y*kr); }`;
 
@@ -18,26 +21,35 @@ export function bodyMaterial(o = {}) {
     uFlush: { value: 0 },
     uHell: { value: 0 },
     uInv: { value: o.inv ?? 1 },
+    uJig: { value: new THREE.Vector3() },
+    uShine: { value: o.shine ?? 0 },
+    uTuck: { value: 0 },
+    ...KEY,
   };
   const m = new THREE.MeshPhysicalMaterial({
     roughness: 1,
     metalness: 0,
     clearcoat: 1,
     clearcoatRoughness: 0.28,
+    ...(o.paint && { map: o.paint.color, normalMap: o.paint.normal }),
   });
   patch(m, {
-    key: `body${o.bump ?? 1}${o.face ? "face" : ""}`,
+    key: `body${o.bump ?? 1}${o.face ? "face" : ""}${o.paint ? "paint" : ""}`,
     end: o.face ? "gl_FragColor.a=.35;" : "",
     uniforms: U,
     vhead: BODY_V,
-    vert: `vCol=acol; vAux=aux; vRest=position; vRestN=objectNormal; ${BODY_MOVE}`,
-    fhead: `varying vec4 vCol, vAux; varying vec3 vRest, vRestN; uniform float uSweat,uFuzz,uFlush,uHell; float hgt, wet; vec4 cC_, cA_;`,
+    vert: `vCol=acol; vAux=aux; vRest=position; vRestN=objectNormal; ${bodyMove(o.paint)}`,
+    vproj: "transformed+=uJig*aux.x;", // flesh arrives after the bones
+    fhead: `varying vec4 vCol, vAux; varying vec3 vRest, vRestN; uniform float uSweat,uFuzz,uFlush,uHell,uTuck; ${KEY_HEAD} float hgt, wet; vec4 cC_, cA_;`,
     surf: `
       cC_=clamp(vCol,0.,1.); cA_=clamp(vAux,0.,1.);
       vec4 n1=tri(vRest*2.6,vRestN), n2=tri(vRest*9.,vRestN);
       float skin=cA_.z, cloth=1.-skin;
-      vec3 base=pow(cC_.rgb,vec3(2.2));
-      base*=mix(.80+.42*n1.r, .62+.75*n2.r, cloth);
+      ${
+        o.paint // a painted skin has its own spots and threads
+          ? `vec3 base=mix(diffuseColor.rgb,vec3(.20,.085,.055),cA_.w*uTuck)*(.86+.28*n1.r);`
+          : `vec3 base=pow(cC_.rgb,vec3(2.2)); base*=mix(.80+.42*n1.r, .62+.75*n2.r, cloth);`
+      }
       base=mix(base, base*vec3(1.25,.72,.68), uFlush*skin*(.5+n1.r)*.8);
       base*=mix(vec3(1.),vec3(1.05,.92,.90),skin*(1.-cC_.a)); base=mix(base,base*vec3(.80,.86,1.12),skin*smoothstep(.55,.25,n1.r)*.7);
       diffuseColor.rgb=base;
@@ -53,9 +65,10 @@ export function bodyMaterial(o = {}) {
       float rim=pow(max(1.-NV,0.),3.2);
       reflectedLight.directDiffuse += S*(alb*.7+.10)*rim*(.12+.95*back*back)*uFuzz*(.4+.6*skin);
       reflectedLight.directSpecular *= mix(.55,1.,skin);
+      { float ao=${o.face ? "mix(cC_.a,1.,.6)" : "cC_.a"}; ${KEY_SKIN} }
       // at full strain the veins run like lava and the creases glow
       float pulse=.65+.35*sin(uTime*9.-vRest.y*7.); float crack=smoothstep(.16,.02,tri(vRest*1.5+.3,vRestN).a)*(1.-cC_.a*.6);
-      totalEmissiveRadiance += skin*uHell*(vec3(2.6,.42,.05)*pow(cA_.w,1.6)*pulse*1.3+vec3(1.5,.16,.02)*pow(1.-cC_.a,2.2)*.8*uHell+vec3(2.2,.30,.03)*crack*max(uHell-.55,0.)*1.6);
+      totalEmissiveRadiance += skin*uHell*(vec3(2.6,.42,.05)*${o.paint ? "0." : "pow(cA_.w,1.6)"}*pulse*1.3+vec3(1.5,.16,.02)*pow(1.-cC_.a,2.2)*.8*uHell+vec3(2.2,.30,.03)*crack*max(uHell-.55,0.)*1.6);
       reflectedLight.directDiffuse += alb*vec3(1.6,.28,.08)*pow(max(1.-NV,0.),2.2)*uHell*1.4;`,
   });
   // sun-shadowed occlusion: baked AO dims ambient fully and direct partly
@@ -77,11 +90,15 @@ export function bodyMaterial(o = {}) {
   d.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader
-      .replace("#include <common>", `#include <common>\nattribute vec4 aux; uniform float uPump;`)
+      .replace(
+        "#include <common>",
+        `#include <common>\nattribute vec4 aux; uniform float uPump; uniform vec3 uJig;`,
+      )
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>\n transformed += normal*aux.x*uPump*.030;`,
-      );
+      )
+      .replace("#include <project_vertex>", "transformed+=uJig*aux.x;\n#include <project_vertex>");
   };
   m.userData.depth = d;
   return m;

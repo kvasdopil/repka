@@ -141,6 +141,7 @@ export async function pushups(g) {
     st.shot([-2.7, 1.0, 5.2], [0, 1.0, 0], 38);
   });
   st.hell(4);
+  d.finger = "pinkyR";
   ui.weight("Один палец");
   ui.shout("Мизинец!");
   await balance(g, "На мизинце", "Держи центр: левая или правая сторона экрана", {
@@ -156,6 +157,8 @@ export async function pushups(g) {
       st.pose[5] += x * 0.12;
     },
   });
+
+  d.finger = null;
 
   // 5. "He is not pushing himself up. He is pushing the Earth down."
   g.closeups = true;

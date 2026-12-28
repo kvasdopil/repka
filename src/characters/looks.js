@@ -1,12 +1,21 @@
-// Per-character size, sweat, eye colours. Scale is what makes the yard look doll-sized.
+// Per-character size, sweat, eye colours, share of the film light,
+// size of the iris. Scale is what makes the yard look doll-sized.
 export const LOOKS = {
   ded: {
+    paint: "ded", // pictures in art/src instead of a colour in every vertex
     iris: [0.1, 0.24, 0.4],
     scale: 1.72,
     sweat: 0.45,
     fuzz: 0.55,
     eye: [1, 0.25, 0.04],
     walk: 1,
+    shine: 1,
+    heft: true,
+    moves: "ded-moves",
+    pupil: 0.6,
+    nape: 0.4,
+    shrugs: { low: 0.5, high: 0.42 },
+    spread: 0.45,
   },
   babka: { iris: [0.1, 0.26, 0.1], scale: 1.32, sweat: 0.4, fuzz: 0.4, eye: [1, 0.25, 0.04] },
   vnuchka: { iris: [0.22, 0.4, 0.55], scale: 1.22, sweat: 0.2, fuzz: 0.3, eye: [1, 0.25, 0.04] },

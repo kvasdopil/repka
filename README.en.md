@@ -31,6 +31,18 @@ Every push to `main` is checked, built and published on GitHub Pages (`.github/w
 - [`memory/adr/`](memory/adr/index.md): why it is done this way
 - [`memory/plans/known-gaps.md`](memory/plans/known-gaps.md): what is not checked and not decided
 
+## Where the movement comes from
+
+Ded poses after a recording of a real bodybuilder from the CMU motion capture database. The data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217.
+
+Ded walks like the giant from [Bandai-Namco-Research-Motiondataset-1](https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset) (Bandai Namco Research Inc., [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)), so the walk is for non-commercial use only too. The recording was changed: the trunk, the head and the arms come from it, recalculated for Ded's body and brought together into one lap, the legs are our own.
+
+A second walk from the same set, a hunched one, is kept in reserve: `models/spare/ded-moves-hunched.bin.gz`. To make Ded walk that way, put this file in place of `models/ded-moves.bin.gz` and build the game again.
+
+## Where Ded comes from
+
+Ded's body was generated in [Tripo](https://www.tripo3d.ai) on the free plan, so the model is public and for non-commercial use only. The mesh, the face, the beard, the skeleton and the fingers were finished by the scripts in `tools/hero`.
+
 ## Try it without hands
 
 In the console: `GAME.ui.auto = 60` pages through the lines and plays the mini-games, `GAME.app.speed = 6` speeds up time.

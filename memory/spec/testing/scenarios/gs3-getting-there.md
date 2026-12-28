@@ -8,11 +8,11 @@ Related documents:
 
 ## Action
 
-`GAME.cast.w.ded.go(x, z, { face, run })` to every hotspot that has a `go`, then to about thirty random points of the yard, some of them as a charge.
+`GAME.cast.w.ded.go(x, z, { face, run })` to every hotspot that has a `go`, then to about thirty random points of the yard, some of them at a run.
 
 ## Assertions
 
 - Every call resolves `true`.
 - Ded ends within 0.45 m of a hotspot's spot and within 1.1 m of a free point nearest to a random one.
 - `GAME.cast.w.ded.forced` is false after each: he never had to be led out of a corner.
-- Nothing takes longer than about 8 s of game time.
+- Nothing takes longer than about 10 s of game time.

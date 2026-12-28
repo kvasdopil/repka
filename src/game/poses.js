@@ -18,12 +18,15 @@ export const stand = (r) =>
 export const lats = (r, k = 1) => {
   const p = stand(r);
   if (r.quad) return p;
-  const a = r.rest.armL;
+  const a = r.rest.armL,
+    { l1, l2 } = r.limb.armL,
+    wide = r.spread * k;
   return r.over(p, {
-    hB: [a.x + 0.42 * k + 0.05, a.y - 0.44, 0.1],
-    eB: [1, 0.25, -0.35],
+    hB: [a.x + 0.42 * wide + 0.05, a.y - mix((l1 + l2) * 0.93, 0.44, r.spread), 0.1 * r.spread],
+    eB: [1, 0.25 * r.spread, -0.35],
     chest: [-0.1 * k, 0, 0],
     shrug: 0.3 * k,
+    palms: 1,
   });
 };
 
@@ -38,6 +41,7 @@ export const doubleBiceps = (r, k = 1) => {
       chest: [-0.16, 0, 0],
       head: [-0.05, 0.35, 0],
       shrug: 0.4,
+      fist: 1,
       fL: [r.rest.footL.x + 0.08, r.rest.footL.y, 0.1],
     }),
     k,
@@ -60,6 +64,7 @@ export const mostMuscular = (r, k = 1) => {
       eB: [1, 0.2, 0.05],
       shrug: 1,
       jaw: 0.6,
+      fist: 1,
     }),
     k,
   );
@@ -72,6 +77,7 @@ export const armsCrossed = (r) => {
     hR: [0.2, a.y - 0.34, 0.4],
     eB: [1, -0.35, 0.15],
     shrug: 0.1,
+    fist: 0.4,
   });
 };
 export const scratch = (r) => {
@@ -127,7 +133,7 @@ export function deadlift(r, k, { y0 = 0.4, w = 0.48, heave = 0 } = {}) {
 export function press(r, k, { w = 0.5, tilt = 0, dip = 0 } = {}) {
   const h = r.rest.hips.y,
     a = r.rest.armL,
-    top = a.y + (r.limb.armL.l1 + r.limb.armL.l2) * 0.95;
+    top = a.y + r.lift + (r.limb.armL.l1 + r.limb.armL.l2) * 0.95;
   const p = r.over(stand(r), {
     hip: [0, h - 0.04 - dip * 0.2, 0],
     hipR: [-0.04 * k, 0, 0],
@@ -147,7 +153,7 @@ export function oneHand(r, k = 1, { tilt = 0, dip = 0 } = {}) {
   const from = press(r, 1, { dip }),
     a = r.rest.armL,
     h = r.rest.hips.y,
-    top = a.y + (r.limb.armL.l1 + r.limb.armL.l2) * 0.97;
+    top = a.y + r.lift + (r.limb.armL.l1 + r.limb.armL.l2) * 0.97;
   const p = r.over(stand(r), {
     hip: [0.05, h - 0.05 - dip * 0.2, 0],
     hipR: [0, 0, 0.05],
@@ -161,6 +167,7 @@ export function oneHand(r, k = 1, { tilt = 0, dip = 0 } = {}) {
     eL: [1, 0.1, -0.5],
     eR: [-1, 0.1, 0.2],
     shrug: 0.6,
+    fist: 1,
   });
   r.grip(p, "R", [-0.24, top, 0.03], [1, tilt, 0], [0, 1, 0]);
   return poseLerp(from, p, k);
@@ -196,7 +203,7 @@ export function split(r, k, { by = 0.25, tilt = 0 } = {}) {
   return r.grip(
     p,
     "R",
-    [-0.24, a.y - drop + (r.limb.armL.l1 + r.limb.armL.l2) * 0.97, 0.03],
+    [-0.24, a.y + r.lift - drop + (r.limb.armL.l1 + r.limb.armL.l2) * 0.97, 0.03],
     [1, tilt, 0],
     [0, 1, 0],
   );
@@ -261,7 +268,8 @@ export function pushup(r, k, { hands = 2, air = 0, wide = 1 } = {}) {
   });
   const z = hz + Math.sin(pitch) * torso,
     x = a.x * (1 + 0.18 * wide);
-  r.grip(p, "R", [one ? -0.22 : -x, 0.05 + air, z], [0.9, 0, 0.45], [0, -1, 0]);
+  const palm = hands < 1 && r.meta.tips ? 0.13 : 0.05; // a finger needs room under the fist
+  r.grip(p, "R", [one ? -0.22 : -x, palm + air, z], [0.9, 0, 0.45], [0, -1, 0]);
   p.set([-1, 0.1, -0.5], OFF.eR);
   if (one) {
     p.set([0.3, sh + 0.16, hz - 0.12], OFF.hL);
@@ -277,7 +285,7 @@ export function pushup(r, k, { hands = 2, air = 0, wide = 1 } = {}) {
 export function hang(r, k, { bar, w = 0.62, sides = "LR", tuck = 0.5, sway = 0 } = {}) {
   const a = r.rest.armL,
     arm = r.limb.armL.l1 + r.limb.armL.l2,
-    drop = mix(arm * 0.96, -0.04, k),
+    drop = mix(arm * 0.96 + r.lift, -0.04, k),
     dy = bar - drop - a.y,
     h = r.rest.hips.y,
     one = sides.length < 2;
@@ -404,6 +412,7 @@ export const roar = (r) => {
     head: [-0.42, 0, 0],
     jaw: 1,
     shrug: 0.8,
+    fist: 1,
     fB: [r.rest.footL.x + 0.12, r.rest.footL.y, 0.02],
   });
 };

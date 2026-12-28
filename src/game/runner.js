@@ -1,14 +1,14 @@
 // Two hundred and eighty kilos that go where they are told: a short push, a short stop, a heavy step.
 import { clamp, damp, OFF, poseLerp } from "../engine/rig.js";
 import { groundH } from "../world/terrain.js";
-import { biped, cycleLength } from "./gait.js";
-import { brake, coil, sprint, sprintLength } from "./sprint.js";
+import { brake, coil } from "./sprint.js";
 import { angle, Walker } from "./walker.js";
 
-const TOP = 4.3, // metres a second at a run
-  CHARGE = 5.8, // and after a double click
+const TOP = 3.3, // metres a second at a walk
+  CHARGE = 5.8, // and at a run, after a double click
   PUSH = 17, // how fast he gains speed
   GRIP = 24, // how hard the heels can hold
+  TURN = 8, // radians a second: about face in under half a second
   STOP = 15, // the braking he plans for
   SLIDE = 0.1; // how far past a spot on the grass he is carried
 
@@ -54,12 +54,14 @@ export class Runner extends Walker {
   }
 
   step() {
+    if (this.skid > 0.5) return; // heels in the soil make furrows, not steps
     const { a, g } = this,
       side = this.ph % 1 < 0.5 ? "L" : "R",
       f = a.rig.wp["foot" + side].clone();
     a.group.localToWorld(f);
     f.y = groundH(f.x, f.z);
-    g.fx.footfall(f, a.scale * (0.55 + this.fast * 0.6), a.heading, a.scale);
+    g.fx.footfall(f, a.scale * (0.55 + this.fast * 0.6), a.heading, a.scale, side === "L" ? 1 : -1);
+    a.heft.jolt(0.45 + this.fast * 0.55);
   }
 
   arrive() {
@@ -116,7 +118,7 @@ export class Runner extends Walker {
         wx = Math.sin(dir) * want;
         wz = Math.cos(dir) * want;
         if (want > v) hold = PUSH;
-        a.heading += angle(dir - a.heading) * Math.min(1, dt * 9);
+        a.heading += clamp(angle(dir - a.heading) * 9, -TURN, TURN) * dt;
       }
       // wedged between a well and a grandmother: walk the route on rails
       this.stuck = v < 0.3 ? this.stuck + dt : 0;
@@ -138,15 +140,17 @@ export class Runner extends Walker {
       az = (dz * m) / dt,
       along = ax * s + az * c,
       across = ax * c - az * s;
-    this.leanV += ((clamp(along * 0.012, -0.13, 0.13) - this.lean) * 90 - this.leanV * 12) * dt;
+    // he leans into a start; a stop is taken with the legs, bowing at every one looks drunk
+    this.leanV += ((clamp(along * 0.008, -0.02, 0.1) - this.lean) * 90 - this.leanV * 17) * dt;
     this.lean += this.leanV * dt;
     this.tipV += ((clamp(-across * 0.012, -0.12, 0.12) - this.tip) * 90 - this.tipV * 12) * dt;
     this.tip += this.tipV * dt;
     const braking = this.runs && along < -8 && v > 1.6; // only a charge ends in a skid
     if (braking && this.skid < 0.05 && v > 2.4) g.sound.skid(clamp(v / 6));
     this.skid = damp(this.skid, braking ? 0.7 : 0, braking ? 16 : 10, dt);
-    this.fast = damp(this.fast, clamp((v - 1.7) / 1.5), 9, dt);
+    this.fast = damp(this.fast, clamp((v - 1.2) / 3), 9, dt);
     this.v = Math.hypot(this.vx, this.vz);
+    this.run = damp(this.run, this.runs ? clamp((this.v - 2.2) / 1.6) : 0, 9, dt);
     if (this.v > 0.8 && this.skid > 0.4) this.plough(dt);
     if (this.runs && this.top > 3 && this.v < 0.4) {
       // all of him has finally arrived
@@ -154,6 +158,7 @@ export class Runner extends Walker {
       g.cam.shake(0.35);
       g.particles.dust(p, 12, 0.8);
       g.fx.hop(p, 1.6);
+      a.heft.jolt(0.7);
       this.top = 0;
     }
     this.top = this.v < 0.4 ? 0 : Math.max((this.top ?? 0) - dt * 2, this.v);
@@ -191,6 +196,7 @@ export class Runner extends Walker {
       this.g.cam.shake(0.5);
       this.g.fx.hop(p, 2);
       this.leanV += 2.4;
+      this.a.heft.jolt(1.2);
     }
   }
 
@@ -214,9 +220,10 @@ export class Runner extends Walker {
       p = a.group.position,
       r = a.rig;
     for (let n = Math.ceil(dt / 0.02), i = 0; i < n; i++) this.move(dt / n);
+    this.turn = 0;
     if (!this.path.length && this.settle !== null && this.settle !== undefined && this.v < 0.4) {
       const off = angle(this.settle - a.heading);
-      a.heading += off * Math.min(1, dt * 7);
+      a.heading += clamp(off * 7, -5, 5) * dt;
       this.turn = Math.abs(off);
       if (this.turn < 0.03) {
         a.heading = this.settle;
@@ -235,20 +242,10 @@ export class Runner extends Walker {
     let pose = null;
     if (this.wind > 0) pose = coil(r);
     else if (walking) {
-      const slow = cycleLength(this.stride),
-        length = slow + (sprintLength - slow) * this.fast,
-        before = Math.floor(this.ph * 2);
-      this.ph += ((this.v / (a.scale * length)) * (1 - this.skid * 0.9) + this.turn * 0.9) * dt;
-      if (Math.floor(this.ph * 2) !== before && this.skid < 0.5) this.step();
-      const q = clamp(this.v / 1.2, 0.15, 1);
-      pose = poseLerp(
-        biped(r, this.idle, this.ph, { stride: this.stride * q }),
-        sprint(r, this.idle, this.ph),
-        this.fast,
-      );
+      pose = this.stepping(dt * (1 - this.skid * 0.9));
     } else if (shaken) pose = Float32Array.from(this.idle);
     if (!pose) {
-      if (this.free !== false) a.to(this.idlePose?.(dt) ?? this.idle, 6, dt);
+      this.stand(this.idlePose?.(dt) ?? this.idle, this.pace ?? 6, dt);
       return;
     }
     if (this.skid > 0.02) pose = poseLerp(pose, brake(r), this.skid);
@@ -258,6 +255,7 @@ export class Runner extends Walker {
     pose[OFF.spine + 2] += this.tip * 0.5;
     pose[OFF.head] -= this.lean * 0.9;
     pose[OFF.hip + 2] += this.lean * 0.12;
-    a.to(pose, walking ? 20 : 11, dt);
+    if (walking) a.to(pose, 20, dt, 60 * this.sure);
+    else this.stand(pose, 11, dt);
   }
 }

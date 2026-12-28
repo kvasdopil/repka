@@ -4,8 +4,8 @@ import { rnd } from "./ribbons.js";
 
 const V3 = THREE.Vector3;
 
-/** Short hairs scattered over the skin, one triangle each, skinned with the body. */
-export function fuzzGeometry(g, count, len, cond) {
+/** Short hairs scattered over the skin (or, with `all`, over everything), one triangle each, skinned with the body. */
+export function fuzzGeometry(g, count, len, cond, all = false) {
   const P = g.attributes.position,
     N = g.attributes.normal,
     A = g.attributes.aux,
@@ -25,7 +25,7 @@ export function fuzzGeometry(g, count, len, cond) {
   let guard = count * 12;
   while (pos.length < count * 9 && guard-- > 0) {
     const i = Math.floor(rnd(0, P.count));
-    if (A.getZ(i) < 0.15) continue;
+    if (!all && A.getZ(i) < 0.15) continue;
     p.fromBufferAttribute(P, i);
     n.fromBufferAttribute(N, i);
     if (cond && !cond(p, n)) continue;
@@ -83,7 +83,8 @@ export function fuzzMaterial(lift, glow) {
       .replace("#include <normal_fragment_maps>", "normal=normalize(vNormal);")
       .replace(
         "#include <lights_fragment_begin>",
-        `#include <lights_fragment_begin>\n#if NUM_DIR_LIGHTS>0\n{ float b=max(dot(-geometryViewDir,directLight.direction),0.); reflectedLight.directDiffuse+=directLight.color*(diffuseColor.rgb+.06)*(.05+b*b*${glow.toFixed(2)})*(.4+.6*vF.w); }\n#endif`,
+        `#include <lights_fragment_begin>\n#if NUM_DIR_LIGHTS>0\n{ float b=max(dot(-geometryViewDir,directLight.direction),0.); float far=mix(1.,.22,smoothstep(3.,10.,length(vViewPosition))); // from afar a hair is one bright pixel, and a man looks covered in lint
+          reflectedLight.directDiffuse+=far*directLight.color*(diffuseColor.rgb+.06)*(.05+b*b*${glow.toFixed(2)})*(.4+.6*vF.w); }\n#endif`,
       );
   };
   m.customProgramCacheKey = () => "fuzz" + lift.join() + glow;

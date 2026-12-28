@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-async function inflate(b64) {
+export async function inflate(b64) {
   const bin = atob(b64),
     bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -12,7 +12,7 @@ async function inflate(b64) {
 }
 
 /** Undo the zigzag delta and byte planes written by tools/build.mjs. */
-function planes(src, n, w, by) {
+export function planes(src, n, w, by) {
   const out = by === 2 ? new Uint16Array(n * w) : new Uint8Array(n * w),
     m = by === 2 ? 0xffff : 0xff;
   for (let k = 0; k < w; k++) {
@@ -53,6 +53,7 @@ export async function loadModel(name) {
       ["skinWeight", "sw", true],
     ])
       g.setAttribute(a, new THREE.BufferAttribute(planes(at(p[k]), p.n, 4, 1), 4, norm));
+    if (p.uv) g.setAttribute("uv", new THREE.BufferAttribute(planes(at(p.uv), p.n, 2, 2), 2, true));
     const s = at(p.idx),
       idx = new Uint32Array(p.tri * 3);
     let v = 0,

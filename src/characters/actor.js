@@ -1,20 +1,29 @@
 // A character: skinned sculpt, rig, secondary motion, strain and inner fire.
 import * as THREE from "three";
 import { damp, OFF, poseLerp, Rig } from "../engine/rig.js";
+import { Hands } from "../engine/hands.js";
 import { loadModel } from "../engine/loader.js";
+import { loadMoves } from "../engine/moves.js";
+import { texture } from "../engine/textures.js";
 import { bodyMaterial } from "../materials/body.js";
 import { strandMaterial } from "../materials/strands.js";
 import { addEyes } from "./eyes.js";
-import { addHair } from "./hair.js";
+import { Follow } from "./follow.js";
+import { addHair, BEARD_SWAY } from "./hair.js";
+import { Heft } from "./heft.js";
 import { turnipLeaves } from "./leaves.js";
 import { LOOKS } from "./looks.js";
 import { ribbons, rnd } from "./ribbons.js";
+import { Sway } from "./sway.js";
 
 const V3 = THREE.Vector3;
 
 export class Actor {
   static async load(name) {
-    return new Actor(name, await loadModel(name));
+    const { moves } = LOOKS[name],
+      actor = new Actor(name, await loadModel(name));
+    if (moves) actor.moves = await loadMoves(moves);
+    return actor;
   }
 
   constructor(name, { meta, parts }) {
@@ -26,11 +35,19 @@ export class Actor {
     this.group.scale.setScalar(L.scale);
     this.scale = L.scale;
     this.rig = new Rig(meta);
+    if (L.shrugs) this.rig.shrugs = L.shrugs;
+    this.rig.spread = L.spread ?? 1;
     this.group.add(this.rig.root);
-    this.mat = bodyMaterial({ sweat: L.sweat, fuzz: L.fuzz, bump: name === "zhuchka" ? 1.5 : 1 });
+    if (Hands.has(this.rig)) this.hands = new Hands(this.rig);
+    const paint = L.paint && {
+        color: texture(`${L.paint}-color`, { repeat: false }),
+        normal: texture(`${L.paint}-normal`, { repeat: false, srgb: false }),
+      },
+      bump = name === "zhuchka" ? 1.5 : paint ? 0.12 : 1;
+    this.mat = bodyMaterial({ sweat: L.sweat, fuzz: L.fuzz, shine: L.shine, bump, paint });
     this.U = this.mat.userData.U;
     // faces sit deep between shoulders and hair, so they get a material with gentler occlusion
-    this.faceMat = bodyMaterial({ U: this.U, face: true, bump: name === "zhuchka" ? 1.5 : 1 });
+    this.faceMat = bodyMaterial({ U: this.U, face: true, bump, paint });
     this.U.uPecC.value.set(this.rig.rest.armL.x * 0.45, this.rig.rest.chest.y + 0.1, 0.19);
     this.meshes = parts.map(({ tag, g }) => {
       const m = new THREE.SkinnedMesh(g, tag === "head" ? this.faceMat : this.mat);
@@ -44,15 +61,17 @@ export class Actor {
       return m;
     });
     this.strands = [];
+    this.sways = { headhair: new Sway(this.rig.b.head, "hair") }; // the flames in the eyes trail the head too
     addEyes(this);
     addHair(this);
     this.base = this.rig.base();
     this.pose = Float32Array.from(this.base);
-    this.vel = new V3();
-    this.last = new V3();
-    this.sway = new V3();
-    this.swayV = new V3();
     this.phase = rnd(0, 9);
+    this.air = this.phase;
+    if (L.heft) {
+      this.follow = new Follow();
+      this.heft = new Heft(this);
+    }
     this.jaw = 0;
     this.strain = 0;
     this.pump = 0;
@@ -71,14 +90,16 @@ export class Actor {
     return mesh;
   }
 
-  addStrands(lines, opt, bone = "head", shadow = true) {
-    const m = strandMaterial(opt),
+  /** `hang` names what it is: hair, a beard or cloth. */
+  addStrands(lines, { hang = "hair", ...opt }, bone = "head", shadow = true) {
+    const m = strandMaterial({ shine: this.look.shine, ...opt }),
       mesh = new THREE.Mesh(ribbons(lines), m);
     mesh.castShadow = shadow;
     mesh.receiveShadow = false;
     mesh.frustumCulled = false;
     this.onBone(bone, mesh);
-    this.strands.push(m.userData.U);
+    const sway = (this.sways[bone + hang] ??= new Sway(this.rig.b[bone], hang));
+    this.strands.push({ u: m.userData.U, sway, hang, mesh });
     return mesh;
   }
 
@@ -88,10 +109,15 @@ export class Actor {
     this.rig.b[bone].add(g);
   }
 
-  /** Blend towards a pose; k is speed, 0 snaps. */
-  to(p, k, dt) {
-    if (!k) this.pose.set(p);
+  /** Blend towards a pose; k is speed, 0 snaps. Feet that walk may need to be quicker: a late foot slides. */
+  to(p, k, dt, feet = 0) {
+    if (!k) this.snap(p);
+    else if (this.follow) this.follow.step(this.pose, p, k, dt);
     else poseLerp(this.pose, p, 1 - Math.exp(-k * dt), this.pose);
+    if (feet)
+      for (const s of ["fL", "fR", "tL", "tR"])
+        for (let i = OFF[s]; i < OFF[s] + 3; i++)
+          this.pose[i] += (p[i] - this.pose[i]) * (1 - Math.exp(-feet * dt));
   }
 
   update(dt, t) {
@@ -99,7 +125,9 @@ export class Actor {
     const p = Float32Array.from(this.pose),
       s = this.strain,
       h = this.group;
-    const br = Math.sin(t * (1.5 + s * 3.5) + this.phase) * this.breath * (this.rig.quad ? 0.5 : 1);
+    this.air += dt * (1.5 + s * 3.5);
+    const br =
+      (this.heft?.apply(p, dt, t) ?? Math.sin(this.air)) * this.breath * (this.rig.quad ? 0.5 : 1);
     p[OFF.chest] -= br * 0.022;
     p[OFF.ex + 2] += br * 0.12;
     p[OFF.head] += br * 0.015;
@@ -128,12 +156,17 @@ export class Actor {
       this.lk[1] = damp(this.lk[1], 0, 5, dt);
     }
     if (this.lk) {
-      p[OFF.head + 1] += this.lk[0] * 0.55;
-      p[OFF.neck + 1] += this.lk[0] * 0.35;
+      const all = this.heft && !this.script ? 0.24 : 0; // a neck like that turns with the shoulders
+      p[OFF.chest + 1] += this.lk[0] * all;
+      p[OFF.head + 1] += this.lk[0] * (0.55 - all * 0.6);
+      p[OFF.neck + 1] += this.lk[0] * (0.35 - all * 0.4);
       p[OFF.head] += this.lk[1] * 0.8;
     }
     p[OFF.ex] = Math.max(p[OFF.ex], this.jaw);
+    // a pelt behind the neck: the head does not go as far back as a pose asks
+    if (this.look.nape) for (const f of [OFF.neck, OFF.head]) if (p[f] < 0) p[f] *= this.look.nape;
     this.rig.apply(p, dt, t);
+    this.hands?.update(p[OFF.curl], p[OFF.curl + 1], this.finger, dt);
     this.U.uPump.value = this.pump + s * 0.35 + br * 0.05;
     this.U.uFlush.value = damp(this.U.uFlush.value, s, 2, dt);
     this.U.uSweat.value = this.look.sweat + s * 0.5;
@@ -146,25 +179,21 @@ export class Actor {
       0,
     );
     h.updateMatrixWorld(true);
-    // hair lags behind the head
-    const hp = this.rig.b.head.getWorldPosition(new V3());
-    if (!this.last.lengthSq()) this.last.copy(hp);
-    const v = hp.clone().sub(this.last).divideScalar(Math.max(dt, 1e-3));
-    this.last.copy(hp);
-    if (v.lengthSq() > 900) v.set(0, 0, 0);
-    this.swayV
-      .addScaledVector(this.sway, -60 * dt)
-      .addScaledVector(v, -5.5 * dt)
-      .multiplyScalar(Math.exp(-5 * dt));
-    this.sway.addScaledVector(this.swayV, dt).clampLength(0, 0.4);
-    const inv = this.rig.b.head.getWorldQuaternion(new THREE.Quaternion()).invert(),
-      g = new V3(0, -1, 0)
-        .applyQuaternion(inv)
-        .add(new V3(0, 1, 0))
-        .multiplyScalar(0.34);
-    const loc = this.sway.clone().applyQuaternion(inv).add(g);
-    for (const u of this.strands) u.uSway.value.copy(loc);
-    if (this.beard) this.strands[1].uSway.value.copy(this.beard);
+    if (this.heft) this.U.uJig.value.copy(this.heft.settle(dt));
+    for (const s of Object.values(this.sways)) s.update(dt);
+    for (const { u, sway } of this.strands) u.uSway.value.copy(sway.off);
+    // the beard is wound round something: its tips stay there whatever the head does
+    const beard = this.beardTip && this.strands.find((s) => s.hang === "beard");
+    if (beard && this.beardSpare) {
+      beard.mesh.visible = !!this.beardAt;
+      this.U.uTuck.value = this.beardAt ? 1 : 0;
+    }
+    if (beard && this.beardAt)
+      beard.u.uSway.value
+        .copy(this.rig.b.head.worldToLocal(this.beardAt.clone()))
+        .add(this.rig.rest.head)
+        .sub(this.beardTip)
+        .divideScalar(BEARD_SWAY);
     const f =
       (this.fireNow = damp(this.fireNow ?? 0, this.fire, 4, dt)) *
       (0.9 + 0.12 * Math.sin(t * 13 + this.phase) * Math.sin(t * 7.3));
@@ -181,12 +210,13 @@ export class Actor {
     for (const q of this.glow) {
       q.visible = f > 0.03;
       q.material.uniforms.uPow.value = Math.min(1.7, f * 1.25);
-      q.material.uniforms.uVel.value.lerp(v, 0.2);
+      q.material.uniforms.uVel.value.lerp(this.sways.headhair.vel, 0.2);
     }
   }
 
   snap(p) {
     this.pose.set(p);
+    this.follow?.stop();
   }
 
   /** World position of a joint; the head's is raised to the middle of the face. */

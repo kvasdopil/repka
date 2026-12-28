@@ -1,6 +1,6 @@
 # Look and feel
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-28)
 
 What "hellish brutality" means here.
 
@@ -8,12 +8,16 @@ Related documents:
 
 - [ADR 0001](../../adr/0001-own-renderer-on-three.md): Why the picture is made by our own post chain. Read this before reaching for an engine.
 - [ADR 0004](../../adr/0004-pictures-from-prompts.md): The shared style prompt. Read this before generating a picture.
+- [ADR 0011](../../adr/0011-the-hero-carries-his-light.md): Why Ded is lit in his own material. Read this before adding a lamp.
 
 ## Bodies
 
 - Everybody is hypertrophied past reason, animals included, and feels heavy: feet leave marks and dust, landings shake the camera, muscles lag behind.
 - Everything that is not gym iron looks too small next to them: doors, benches, wells, cups.
 - Ded grows. Each finished exercise makes him slightly larger and more pumped.
+- Hair, beards and cloth made of strands swing from the bone they grow on, a little late, and do not go through the chest. Ded's own hair and beard are part of his sculpture.
+- Ded has fingers. A hand closes round iron, makes a fist under strain, spreads when he brakes. Push-ups are done on the knuckles, and then on the little finger (`src/engine/hands.js`).
+- Nothing he wears hides his face: the bear's head hangs low on his shoulder.
 
 ## Eyes and hell
 
@@ -23,6 +27,8 @@ Related documents:
 ## Picture
 
 - Low golden light from behind, dusty haze, deep warm shadows, crimson and ochre.
+- Ded is lit like the lead of a film: a warm key from the front, a cold rim from behind, wherever the camera stands. His face, eyes and fists read at any distance. The cuts between his muscles stay dark.
+- In hell the key moves below him and turns to fire. Where the sun is dim, it dims too.
 - Shouts are huge forged letters across the screen. They never cover the control the player needs next.
 
 ## Interface

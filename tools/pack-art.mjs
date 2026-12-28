@@ -22,6 +22,8 @@ const SCENE = {
   wood: [1024, 74],
   blin: [768, 78],
 };
+// painted skins: the colour, and the small forms that the mesh has no triangles for
+const SKINS = { "ded-color": [2048, 84], "ded-normal": [2048, 86] };
 const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
 
 /** Pieces cut out of the generated sheets: a rivet, a nine-slice plate without rivets, pointer cursors. */
@@ -107,7 +109,7 @@ export async function packArt(root, dist) {
   ];
   const list = await Promise.all([
     ...Object.entries(SCENE).map(([n, [w, q]]) => uri(n, `tex-${n}`, w, q)),
-    ...Object.entries(VIEWS).map(([n, [w, q]]) => uri(n, n, w, q)),
+    ...Object.entries({ ...VIEWS, ...SKINS }).map(([n, [w, q]]) => uri(n, n, w, q)),
   ]);
   fs.writeFileSync(
     path.join(dist, "art.js"),

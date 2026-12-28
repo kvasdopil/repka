@@ -31,16 +31,20 @@ function pack(b, enc, sim) {
     for (let i = 0; i < p.n; i++)
       for (let k = 0; k < 3; k++)
         P[i * 3 + k] = p.lo[k] + (q[i * 4 + k] / 65535) * (p.hi[k] - p.lo[k]);
-    const keep = p.tag === "head" ? 0.8 : 0.5,
-      [idx] = sim.simplify(idx0, P, 3, Math.floor((idx0.length * keep) / 3) * 3, 0.0016, [
-        "LockBorder",
-      ]);
+    // a body with a painted skin comes with as few triangles as it needs, and every seam of the picture has to stay
+    const painted = p.uv !== undefined,
+      keep = p.tag === "head" ? 0.8 : 0.5,
+      [idx] = painted
+        ? [idx0]
+        : sim.simplify(idx0, P, 3, Math.floor((idx0.length * keep) / 3) * 3, 0.0016, [
+            "LockBorder",
+          ]);
     const [remap, n] = enc.reorderMesh(idx, true, true),
-      pick = (src, w) => {
+      pick = (src, w, from = 4) => {
         const d = new src.constructor(n * w);
         for (let i = 0; i < p.n; i++)
           if (remap[i] !== 0xffffffff)
-            for (let k = 0; k < w; k++) d[remap[i] * w + k] = src[i * 4 + k];
+            for (let k = 0; k < w; k++) d[remap[i] * w + k] = src[i * from + k];
         return d;
       };
     const planes = (a, w) => {
@@ -83,6 +87,9 @@ function pack(b, enc, sim) {
       aux: planes(pick(at8(p.aux), 4), 4),
       si: planes(s4, 4),
       sw: planes(w4, 4),
+      ...(painted && {
+        uv: planes(pick(new Uint16Array(buf.slice(o + p.uv, o + p.uv + p.n * 4)), 2, 2), 2),
+      }),
       idx: put(Uint8Array.from(vb)),
       n,
       tri: idx.length / 3,

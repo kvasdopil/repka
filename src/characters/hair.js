@@ -1,9 +1,11 @@
 // Manes, beards, braids, whiskers and torn cloth, character by character.
 import * as THREE from "three";
+import { addSpareBeard } from "./berserk.js";
 import { fuzzGeometry, fuzzMaterial } from "./fuzz.js";
 import { lin, rnd, strand } from "./ribbons.js";
 
 const V3 = THREE.Vector3;
+export const BEARD_SWAY = 0.7;
 
 export function addHair(actor) {
   const n = actor.name,
@@ -12,15 +14,23 @@ export function addHair(actor) {
     hs = actor.meta.heads,
     body = actor.meshes[0].geometry;
   const at = (x, y, z) => c.clone().add(new V3(x, y, z).multiplyScalar(hs));
-  const fuzz = (count, len, lift, glow, cond) => {
-    const m = new THREE.SkinnedMesh(fuzzGeometry(body, count, len, cond), fuzzMaterial(lift, glow));
+  const fuzz = (count, len, lift, glow, cond, on) => {
+    const m = new THREE.SkinnedMesh(
+      fuzzGeometry(on ?? body, count, len, cond, !!on),
+      fuzzMaterial(lift, glow),
+    );
     m.receiveShadow = true;
     m.frustumCulled = false;
     m.bind(actor.rig.skeleton, new THREE.Matrix4());
     actor.group.add(m);
   };
   const solidHead = { c: at(0, 0.03, -0.01), r: new V3(0.086, 0.1, 0.105).multiplyScalar(hs) };
-  if (n === "ded") {
+  if (n === "ded" && actor.look.paint) {
+    addSpareBeard(actor, BEARD_SWAY);
+    const pelt = actor.meshes.find((m) => m.name === "pelt").geometry;
+    fuzz(20000, 0.045, [0.1, 0.064, 0.038], 0.5, null, pelt);
+    fuzz(9000, 0.016, [0.16, 0.13, 0.11], 0.35);
+  } else if (n === "ded") {
     const torso = [
       solidHead,
       { c: R.chest.clone().add(new V3(0, 0.1, 0.02)), r: new V3(0.6, 0.33, 0.345) },
@@ -93,7 +103,10 @@ export function addHair(actor) {
     }
     const o = { color: lin(0.7, 0.58, 0.52), tip: lin(0.9, 0.81, 0.77), width: 0.0012, back: 0.95 };
     actor.addStrands(mane, { ...o, sway: 1 });
-    actor.addStrands(beard, { ...o, sway: 0.7 }, "head");
+    actor.addStrands(beard, { ...o, sway: BEARD_SWAY, hang: "beard" });
+    actor.beardTip = beard
+      .reduce((sum, l) => sum.add(l.p.at(-1)), new V3())
+      .divideScalar(beard.length);
     actor.addStrands(fine, { ...o, width: 0.0011, sway: 0.2 });
     addTatters(
       actor,
@@ -292,5 +305,9 @@ export function addTatters(actor, bone, n, spread, y, [rx, rz], color, width, le
       p = Array.from({ length: 6 }, (_, j) => r.clone().addScaledVector(d, (L * j) / 5));
     lines.push({ p, n0: new V3(Math.cos(a), 0.1, Math.sin(a)), r: rnd(0.3, 1) });
   }
-  actor.addStrands(lines, { color, tip: color, width, rough: 0.95, back: 0.25, sway: 0.8 }, bone);
+  actor.addStrands(
+    lines,
+    { color, tip: color, width, rough: 0.95, back: 0.25, sway: 0.8, hang: "cloth" },
+    bone,
+  );
 }

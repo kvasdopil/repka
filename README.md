@@ -31,6 +31,18 @@ npm run build
 - [`memory/adr/`](memory/adr/index.md) — почему сделано именно так
 - [`memory/plans/known-gaps.md`](memory/plans/known-gaps.md) — что ещё не проверено и не решено
 
+## Откуда движения
+
+Позирует дед по записи живого бодибилдера из базы захвата движений CMU. The data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217.
+
+Ходит дед походкой великана из [Bandai-Namco-Research-Motiondataset-1](https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset) (Bandai Namco Research Inc., [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)), поэтому походка тоже только для некоммерческого использования. Запись изменена: из неё взяты корпус, голова и руки, всё пересчитано на тело деда и сведено в один круг, ноги свои.
+
+Про запас лежит вторая походка из того же набора, сутулая: `models/spare/ded-moves-hunched.bin.gz`. Чтобы дед пошёл ею, положите этот файл вместо `models/ded-moves.bin.gz` и соберите игру заново.
+
+## Откуда дед
+
+Тело деда сгенерировано в [Tripo](https://www.tripo3d.ai) на бесплатном тарифе, поэтому модель публичная и только для некоммерческого использования. Сетка, лицо, борода, скелет и пальцы доделаны скриптами из `tools/hero`.
+
 ## Проверить без рук
 
 В консоли: `GAME.ui.auto = 60` — игра сама листает реплики и проходит мини-игры, `GAME.app.speed = 6` — ускоряет время.

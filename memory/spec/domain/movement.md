@@ -1,26 +1,51 @@
 # Movement
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-28)
 
 How people cross the yard.
 
 Related documents:
 
 - [ADR 0007](../../adr/0007-a-heavy-run-that-obeys.md): Why there is no sliding. Read this before adding momentum.
+- [ADR 0013](../../adr/0013-poses-from-a-recording.md): Why the posing and the swagger are recorded and the steps are not. Read this before adding a recorded movement.
 
 ## Ded
 
-- One click: he runs. A double click: he charges.
+- One click: he walks, at 3.3 m/s, faster than anybody really walks and still a walk. A double click: he charges, and that is a run.
 - Weight is in the step (dust, marks, thuds, a leaning torso), not in the controls. Full speed takes about a quarter of a second, a stop about a third, and he ends where the click was.
-- Only a charge ends in a skid with furrows, a thud and a shake.
+- He turns about in under half a second.
+- Only a run ends in a skid with furrows, a thud and a shake.
 - He takes a corner only when the way to the next one is clear, and never stays stuck: after 0.35 s against a wall he is led along the route.
 
-The numbers are the constants at the top of `src/game/runner.js`; the gait is `src/game/sprint.js`.
+The numbers are the constants at the top of `src/game/runner.js`; how a run starts and ends is `src/game/sprint.js`.
+
+## The gait
+
+Everybody on two legs has the same one (`src/game/gait.js`). The speed decides how long a step is and how long a foot stands. It does not decide whether this is a walk or a run: a walk stays a walk at any speed, and only who was told to run runs.
+
+- In a walk one foot is always down, and the other passes low over the ground. Arms hang from the shoulder and swing like two buckets, hands no higher than the belt. Hands that are busy in the pose somebody stands in (folded arms) stay busy.
+- Ded's trunk, head and arms in a walk are a recorded giant's (`walk` in `models/ded-moves.bin.gz`): shoulders against hips, all of him over the leg that stands.
+- At a run the elbows bend and the fists go between hip and belly, never up to the chest.
+
+- A standing foot does not slide. It comes down on the heel, lies flat and rolls off over the ball of the foot; while the legs change pace it is lifted, not dragged. When he turns, the sole he stands on stays where it is for as far as an ankle goes.
+- A standing leg is nearly straight, and the hips ride as high as it lets them. At a run he sinks into the step and flies out of it.
+- The hip drops a little on the side that has no ground, and the shoulders turn against the hips. The other way round is a limp.
+- Once he has arrived he stands, and his arms stay near his hips (`look.spread`), palms to the thighs. Arms that fly out at every stop look like a penguin.
+- He leans into a start and takes a stop with his legs: the trunk does not bow and does not swing past upright. Steps on the spot belong to a turn and end with it, also when a new order cuts the turn short.
+
+## Weight
+
+Between poses Ded moves like something heavy (`look.heft`):
+
+- Hips set off first, the chest trails them, the head comes last, and all of it swings a little past the mark (`src/characters/follow.js`). Feet go straight to their place. Fists that hold iron do not swing.
+- His shoulders go up with his arms, each with its own; with the arms down they stay low and out of his face (`look.shrugs`).
+- A step, a wall and the end of a charge send a blow up his spine. Standing, he moves from leg to leg; tired, he puffs; under a load he struggles; talking, he hammers the words in with a fist (`src/characters/heft.js`).
+- Left alone, he goes through a bodybuilder's posing routine, whole or in part, flexes, cracks his neck, rolls his shoulders or strokes his beard (`src/game/flex.js`). A click or a talk ends it at once.
 
 ## Everybody else
 
-They walk (`walker.js`, `gait.js`): long stance, feet that slam, shoulders behind the hips.
+They walk (`src/game/walker.js`) with the same gait. Beasts have their own on four legs.
 
 ## Camera
 
-It follows Ded, looks slightly ahead of him, and shakes with weight. A close-up picks an angle nobody stands in.
+It follows Ded, looks slightly ahead of him, and shakes with weight. A step is a short dip of about two centimetres, not a rattle; for people who asked for less motion it is a third of that. A close-up picks an angle nobody stands in.

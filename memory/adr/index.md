@@ -1,6 +1,6 @@
 # ADR - Index
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-28)
 
 Decisions that should not have to be made twice.
 
@@ -21,4 +21,7 @@ Decisions:
 - [0008 GitHub Pages is fed by Actions, not by a branch](0008-pages-from-actions.md): Built files are never committed; the repository is public. Read this before changing the deploy.
 - [0009 All sound is synthesised](0009-synthesised-sound.md): Deprecated. See 0012 for how recordings now join the mix.
 - [0010 Russian lines are the keys of the English ones](0010-russian-lines-are-the-keys.md): Lines stay in the scenes; a dictionary and a check do the rest. Read this before adding a line or a language.
+- [0011 The hero carries his light and his weight with him](0011-the-hero-carries-his-light.md): A key and a rim in his material, springs on top of poses. Read this before adding a lamp or an animation.
 - [0012 Recorded audio in Web Audio](0012-recorded-audio.md) covers the instrumental score and effects. Read this before adding a clip.
+- [0013 The posing and the swagger are recorded, the steps are not](0013-poses-from-a-recording.md): Two motion capture clips, turned into our poses ahead of time. Read this before adding a recorded movement.
+- [0014 The hero's body is generated, then rebuilt by code](0014-a-generated-hero.md): Tripo mesh, `tools/hero.sh`, pictures, fingers. Read this before changing Ded's body.

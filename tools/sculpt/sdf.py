@@ -374,10 +374,12 @@ def write(path, name, parts, skeleton, extra):
         w = np.floor(s.wt * 255).astype(np.int32)
         w[:, 0] += 255 - w.sum(1)
         big = len(q) > 65535
+        uv = getattr(s, "uv", None)  # only a painted body has them
         meta["parts"].append({
             "tag": tag, "n": len(q), "tri": len(s.I), "lo": lo.tolist(), "hi": hi.tolist(), "big": big,
             "pos": put(q), "nor": put(n), "col": put(c), "aux": put(x),
             "si": put(s.ix.astype(np.uint8)), "sw": put(w.astype(np.uint8)),
+            **({} if uv is None else {"uv": put(np.round(uv.clip(0, 1) * 65535).astype(np.uint16))}),
             "idx": put(s.I.astype(np.uint32 if big else np.uint16)),
         })
     head = json.dumps(meta, ensure_ascii=False).encode()

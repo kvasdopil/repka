@@ -7,10 +7,10 @@ export default {
   "Продолжить подход": "Resume the set",
   "Взять вес": "Start lifting",
   "Начать сначала": "Start over",
-  "Клик — бежать и трогать. Двойной клик — нестись тараном. Пробел — показать, что тут есть.":
-    "Click to run and touch things. Double-click to charge. Space shows what's around.",
-  "Тап — бежать и трогать. Держи палец — побежит за ним. Двойной тап — нестись тараном.":
-    "Tap to run and touch things. Hold, and he runs after your finger. Double-tap to charge.",
+  "Клик — идти и трогать. Двойной клик — нестись тараном. Пробел — показать, что тут есть.":
+    "Click to walk and touch things. Double-click to charge. Space shows what's around.",
+  "Тап — идти и трогать. Держи палец — пойдёт за ним. Двойной тап — нестись тараном.":
+    "Tap to walk and touch things. Hold, and he walks after your finger. Double-tap to charge.",
   "Не поднялось: {0}": "Failed to lift: {0}",
   Цель: "Goal",
   Тестостерон: "Testosterone",

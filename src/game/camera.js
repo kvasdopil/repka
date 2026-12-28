@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { calm } from "../engine/calm.js";
 import { clamp, damp } from "../engine/rig.js";
+import { Spring } from "../engine/spring.js";
 import { groundH } from "../world/terrain.js";
 
 const V3 = THREE.Vector3;
@@ -18,6 +19,8 @@ export class CameraRig {
     this.speed = 3;
     this.shot = null;
     this.trauma = 0;
+    this.heel = new Spring(26, 0.3); // what a step does to the tripod: a dip and a nod, not a rattle
+    this.side = 1;
     this.rumble = 0;
     this.aperture = 0.25;
     this.offset = 0;
@@ -99,6 +102,11 @@ export class CameraRig {
   shake(k) {
     this.trauma = Math.min(1.4, this.trauma + k) * (calm.matches ? 0.35 : 1);
   }
+  /** Somebody heavy puts a foot down; `side` is 1 for the left one. */
+  thump(k, side) {
+    this.heel.v = Math.max(-3, this.heel.v - k * 0.55 * (calm.matches ? 0.35 : 1));
+    this.side = side;
+  }
   jump() {
     this.solve();
     this.pos.copy(this.goalPos);
@@ -143,8 +151,10 @@ export class CameraRig {
       .copy(this.pos)
       .add(new V3(n(1.1, 0) * 0.012, n(0.9, 4) * 0.01, 0))
       .add(new V3(n(47, 1) * s, n(53, 2) * s * 1.2, n(41, 3) * s * 0.5));
-    c.up.set(Math.sin(this.roll + n(39, 7) * s * 0.1), 1, 0);
-    c.lookAt(this.at.clone().add(new V3(n(37, 5) * s * 0.6, n(43, 6) * s * 0.6, 0)));
+    const dip = this.heel.step(0, dt);
+    c.position.y += dip;
+    c.up.set(Math.sin(this.roll + n(39, 7) * s * 0.1 + dip * this.side * 0.1), 1, 0);
+    c.lookAt(this.at.clone().add(new V3(n(37, 5) * s * 0.6, n(43, 6) * s * 0.6 + dip * 1.8, 0)));
     c.fov = this.fov;
     c.updateProjectionMatrix();
     this.app.fill.intensity = damp(this.app.fill.intensity, 1.15 + (this.shot?.key ?? 0), 8, dt);

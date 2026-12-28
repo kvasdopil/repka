@@ -1,6 +1,6 @@
 # Repository Structure
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-28)
 
 The map of the repository and the boundaries between its parts.
 
@@ -27,8 +27,8 @@ Related documents:
 | `src/studio`               | `index.html#view-ded`: one character on a turntable, for checking looks                      |
 | `art`                      | picture sources (`src`), character sheets for people (`refs`) and the prompts that made them |
 | `audio`                    | instrumental MP3 loops and sound effects                                                     |
-| `models`                   | bodies packed for the game                                                                   |
-| `tools`                    | build, packers, headless driver, sculpting in Blender                                        |
+| `models`                   | bodies and recorded poses, packed                                                            |
+| `tools`                    | build, packers, headless driver, Blender (`sculpt`; `hero` for Ded), recorded poses          |
 
 `dist/` (the built game) and `build/` (raw sculpts and audio working files) are never committed.
 

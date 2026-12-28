@@ -14,8 +14,8 @@ Related documents:
 
 | Gesture                    | Does                                                                                                                   |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| tap                        | run there, or use what is under the finger; its name shows for a second                                                |
-| hold on the ground         | Ded runs after the finger and stops when it is lifted                                                                  |
+| tap                        | walk there, or use what is under the finger; its name shows for a second                                               |
+| hold on the ground         | Ded walks after the finger and stops when it is lifted                                                                 |
 | double tap                 | charge                                                                                                                 |
 | «Осмотреться»              | hangs a plate on everything; a plate is a button. People and things outside the frame hang at the edge they are behind |
 | tap anywhere in a dialogue | the next line                                                                                                          |

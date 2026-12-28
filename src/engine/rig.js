@@ -25,10 +25,12 @@ const FIELDS = [
   "tL",
   "tR",
   "ex",
+  "curl",
 ];
 export const OFF = Object.fromEntries(FIELDS.map((f, i) => [f, i * 3]));
 export const POSE_N = FIELDS.length * 3;
-// ex: jaw, grip weight, clavicle shrug
+// ex: jaw, grip weight, clavicle shrug. curl: how far the left and the right hand are closed (src/engine/hands.js),
+// then how far both palms are turned to the body
 
 export const poseLerp = (a, b, t, out = new Float32Array(POSE_N)) => {
   for (let i = 0; i < POSE_N; i++) out[i] = a[i] + (b[i] - a[i]) * t;
@@ -60,6 +62,8 @@ const between = (x0, y0, x1, y1) => {
 export class Rig {
   constructor(meta) {
     this.meta = meta;
+    this.shrugs = { low: 1, high: 0 }; // how much of a shrug is left with the arm down; how far a raised arm lifts it, in radians
+    this.spread = 1; // how far from the hips the hands of somebody who just stands are
     this.rest = {};
     this.bones = [];
     this.b = {};
@@ -147,6 +151,8 @@ export class Rig {
       if (k === "jaw") q[OFF.ex] = v;
       else if (k === "grip") q[OFF.ex + 1] = v;
       else if (k === "shrug") q[OFF.ex + 2] = v;
+      else if (k === "fist") q.set([v, v], OFF.curl);
+      else if (k === "palms") q[OFF.curl + 2] = v;
       else if (k.endsWith("B")) {
         // both sides, mirrored on x (rotations mirror y and z)
         const f = k.slice(0, -1),
@@ -226,6 +232,27 @@ export class Rig {
     this.setWorld(l.c, hand ?? lo);
   }
 
+  /** The hand at the end of forearm `lo`, its palm turned to the body: 0 as the forearm brings it, 1 flat against the thigh. */
+  inward(lo, dir, s, k) {
+    if (k < 0.01) return lo.clone();
+    const flat = (v) => v.addScaledVector(dir, -v.dot(dir)),
+      along = this.limb["arm" + s].lo.clone().normalize(),
+      palm = along.cross(new V3(0, 0, 1)); // the thumb of a hand at rest points forward
+    if (palm.y > 0) palm.negate();
+    flat(palm.applyQuaternion(lo));
+    const to = flat(new V3(s === "L" ? -1 : 1, 0, -0.2).applyQuaternion(this.wq.chest)),
+      a = Math.atan2(new V3().crossVectors(palm, to).dot(dir), palm.dot(to));
+    // an arm that points at the body or away from it has no such side
+    return new Q()
+      .setFromAxisAngle(dir, a * Math.min(k, 1) * clamp(to.length() * 1.6))
+      .multiply(lo);
+  }
+
+  /** How much higher a shoulder is with the arm straight up. */
+  get lift() {
+    return this.rest.armL.distanceTo(this.rest.clavL) * Math.sin(this.shrugs.high);
+  }
+
   apply(p, dt = 0, t = 0) {
     const b = this.b,
       wq = this.wq,
@@ -267,12 +294,19 @@ export class Rig {
           to = T.clone().sub(wp[c]).normalize();
         const q = new Q().setFromUnitVectors(r, to),
           a = 2 * Math.acos(Math.min(1, Math.abs(q.w)));
-        const up = to.clone().applyQuaternion(wq.chest.clone().invert()).y;
+        const up = to.clone().applyQuaternion(wq.chest.clone().invert()).y,
+          lift = ease((up + 0.1) / 0.9), // a raised arm takes its shoulder along
+          { low, high } = this.shrugs;
         this.setWorld(
           c,
           new Q()
             .slerp(q, (up > 0 ? 0.3 : 0.1) * Math.min(1, 1.6 / (a + 0.01)))
-            .multiply(new Q().setFromAxisAngle(new V3(0, 0, x), shrug * 0.35))
+            .multiply(
+              new Q().setFromAxisAngle(
+                new V3(0, 0, x),
+                shrug * 0.35 * (low + (1 - low) * lift) + high * lift,
+              ),
+            )
             .multiply(wq.chest),
         );
       }
@@ -284,12 +318,13 @@ export class Rig {
         this.quad
           ? () => this.rot(p, "g" + s)
           : (lo, dir) => {
-              if (grip < 0.01) return lo.clone();
+              const own = this.inward(lo, dir, s, p[OFF.curl + 2]);
+              if (grip < 0.01) return own;
               const ax = this.get(p, "g" + s).normalize(),
                 dd = this.get(p, "d" + s);
               const use = dd.lengthSq() > 0.01 ? dd.normalize() : dir;
               const full = between(new V3(0, 0, 1), rh, ax, use);
-              return lo.clone().slerp(full, grip);
+              return own.slerp(full, grip);
             },
       );
       const foot = this.rot(p, "t" + s);
@@ -312,6 +347,21 @@ export class Rig {
       }
   }
 
+  /** Where the arm starts in pose `p`, before the collarbone reaches. */
+  shoulder(p, s, out = new V3()) {
+    const R = this.rest,
+      chain = ["spine", "chest", "arm" + s],
+      q = this.rot(p, "hipR");
+    this.get(p, "hip", out);
+    let from = R.hips;
+    for (const n of chain) {
+      out.add(R[n].clone().sub(from).applyQuaternion(q));
+      from = R[n];
+      if (OFF[n] !== undefined) q.multiply(this.rot(p, n));
+    }
+    return out;
+  }
+
   /** Wrist position and hand frame that put the closed fist around `at`, with the bar along `axis` and knuckles towards `dir`. */
   grip(pose, side, at, axis, dir) {
     const rh = this.limb["arm" + side].lo.clone().normalize(),
@@ -329,6 +379,7 @@ export class Rig {
     pose.set(axis, OFF["g" + side]);
     pose.set(dir, OFF["d" + side]);
     pose[OFF.ex + 1] = 1;
+    pose[OFF.curl + (side === "L" ? 0 : 1)] = 1;
     return pose;
   }
 

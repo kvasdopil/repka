@@ -4,6 +4,7 @@ import { calm } from "../engine/calm.js";
 import { clamp, damp } from "../engine/rig.js";
 import { rnd } from "../kit/random.js";
 import { G } from "../materials/globals.js";
+import { keyLight } from "../materials/keylight.js";
 import { groundH } from "../world/terrain.js";
 
 const SUN = [6.6, 4.7, 3.0],
@@ -46,14 +47,14 @@ export class Fx {
     }
   }
 
-  footfall(p, k, yaw, s) {
+  footfall(p, k, yaw, s, side = 1) {
     const { sound, particles, decals, cam } = this.g,
       d = cam.pos.distanceTo(p),
       near = clamp(1.6 - d / 14);
     decals.put(p, 0.17 * s, 0, 0.25 * s, yaw);
     particles.dust(p, Math.round(4 + k * 6), 0.5 * k);
     sound.thud(clamp(k * 0.62 * near, 0.05, 1));
-    cam.shake(k * 0.2 * near);
+    cam.thump(k * near, side);
     this.hop(p, k);
   }
 
@@ -89,6 +90,7 @@ export class Fx {
     C.flash = Math.max(0, C.flash - dt * 1.8);
     cam.rumble = this.hell;
     app.setSun(SUN.map((x, i) => (x + (HELL[i] - x) * h * 0.85) * this.sun));
+    keyLight(h, this.sun);
     C.look.fogCol
       .copy(this.fog)
       .lerp(this.red, h * 0.9)
