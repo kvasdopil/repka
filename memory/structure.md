@@ -19,7 +19,7 @@ Related documents:
 | `src/world`                | the yard: ground, grass, hut, barn, fence, iron, sky                                             |
 | `src/game`                 | walking and running, camera, poses, clicks, clock, saving, warm-up of scenes                     |
 | `src/exercises`            | five exercises, one file each, the mini-games they share, and the stage they stand on            |
-| `src/story`                | lines and the order of the tale: a file per person, finale, credits                              |
+| `src/story`                | lines and the order of the tale: a file per person, a file per beat of the finale, credits       |
 | `src/eggs`                 | ten easter eggs                                                                                  |
 | `src/lang`                 | the switch of languages and the English of every line                                            |
 | `src/audio`                | Web Audio playback, mix and synthesis                                                            |

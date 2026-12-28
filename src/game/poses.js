@@ -113,6 +113,72 @@ export const armsFolded = (r) => {
     shrug: 0,
   });
 };
+
+/** The same pose for the other side. */
+export const mirrored = (p) => {
+  const q = Float32Array.from(p),
+    flip = (from, to, signs) => signs.forEach((s, i) => (q[OFF[to] + i] = p[OFF[from] + i] * s)),
+    place = [-1, 1, 1],
+    turn = [1, -1, -1];
+  flip("hip", "hip", place);
+  for (const f of ["hipR", "spine", "chest", "neck", "head"]) flip(f, f, turn);
+  for (const f of "hegdfkt") {
+    flip(f + "L", f + "R", f === "t" ? turn : place);
+    flip(f + "R", f + "L", f === "t" ? turn : place);
+  }
+  [q[OFF.curl], q[OFF.curl + 1]] = [p[OFF.curl + 1], p[OFF.curl]];
+  return q;
+};
+
+/** The archer: the left arm is the bow, straight and a little above the shoulder, the right fist draws the string to the jaw, the weight is on the right leg. */
+export const archer = (r) => {
+  const a = r.rest.armL,
+    { l1, l2 } = r.limb.armL,
+    aim = 0.36,
+    arm = l1 + l2;
+  return r.over(stand(r), {
+    hip: [-0.11, r.rest.hips.y - 0.15, 0],
+    hipR: [0, 0, -0.05],
+    spine: [0, 0.05, 0.08],
+    chest: [-0.12, 0.08, 0.1],
+    neck: [0, 0.3, 0],
+    head: [-0.12, 0.5, 0],
+    hL: [a.x + Math.cos(aim) * arm, a.y + 0.06 + Math.sin(aim) * arm, 0.12],
+    eL: [0, -1, -0.3],
+    gL: [-Math.sin(aim), Math.cos(aim), 0], // both thumbs up
+    dL: [Math.cos(aim), Math.sin(aim), 0],
+    hR: [-a.x - 0.17, a.y + 0.02, 0.2], // beside the face, never in front of it
+    eR: [-1, 0.25, -0.45],
+    gR: [0, 1, 0.1],
+    dR: [0.9, 0.1, 0.35],
+    grip: 1,
+    curl: [-1, 1, 0],
+    fL: [r.rest.footL.x + 0.34, r.rest.footL.y, 0.16],
+    fR: [r.rest.footR.x - 0.12, r.rest.footR.y, -0.06],
+    tL: [0, 0.6, 0],
+    tR: [0, -0.45, 0],
+    kL: [0.6, 0, 1],
+    kR: [-0.8, 0, 1],
+    shrug: 0.2,
+  });
+};
+
+/** One fist up, the other on the belt: the winner is known. */
+export const victory = (r) => {
+  const p = r.over(handsOnHips(r), {
+    hip: [0.05, r.rest.hips.y - 0.03, 0],
+    chest: [-0.14, 0, 0.12],
+    spine: [0, 0, 0.05],
+    head: [-0.2, -0.3, 0],
+    fL: [r.rest.footL.x + 0.1, r.rest.footL.y, 0.12],
+  });
+  return r.over(p, {
+    hR: raised(r, p),
+    eR: [-1, -0.2, 0],
+    gR: [0, 0, -1],
+    dR: [0, 1, 0],
+  });
+};
 /** Fists on the belt, elbows out: the lady of the house is waiting for an explanation. */
 export const handsOnHips = (r) => {
   const a = r.rest.armL;
@@ -193,6 +259,12 @@ export function press(r, k, { w = 0.5, tilt = 0, dip = 0 } = {}) {
   return onBar(r, p, [0, mix(racked(r), overhead(r), k), mix(0.26, 0.05, k)], w, { tilt });
 }
 
+/** The same pose lower in the knees, with whatever the hands hold. */
+export function sink(p, by) {
+  for (const f of ["hip", "hL", "hR"]) p[OFF[f] + 1] -= by;
+  return p;
+}
+
 /** One arm up, the trunk leaning away from under the weight; the other hand shows off. */
 export function oneHand(r, k = 1, { tilt = 0, dip = 0 } = {}) {
   const from = press(r, 1, { dip }),
@@ -214,6 +286,27 @@ export function oneHand(r, k = 1, { tilt = 0, dip = 0 } = {}) {
   });
   r.grip(p, "R", raised(r, p), [1, tilt, 0], [0, 1, 0]);
   return poseLerp(from, p, k);
+}
+
+/** The right arm bends with something wide in its fist, out to the side, where there is room for it. */
+export function curl(r, k) {
+  const a = r.rest.armR,
+    { l1, l2 } = r.limb.armR,
+    bend = mix(-0.75, 0.7, k),
+    p = r.over(lats(r), {
+      hipR: [0, 0, -0.06],
+      chest: [-0.1, 0, -0.05 - 0.05 * k],
+      eR: [-0.25, -1, -0.1],
+      shrug: 0.5,
+      fist: 1,
+    });
+  return r.grip(
+    p,
+    "R",
+    [a.x - 0.24 - Math.cos(bend) * l2, a.y - l1 * 0.9 + Math.sin(bend) * l2, 0.16],
+    [1, 0, 0],
+    [0, 1, 0],
+  );
 }
 
 /** How far out the ankle gets when the leg is straight sideways. */
@@ -466,6 +559,24 @@ export const pounce = (r) => {
     dL: back,
     fist: 1,
   });
+};
+/**
+ * Out of a hole, fists on its edges. `deep` is how far the ground is above the soles;
+ * `L` and `R` are how high each fist is over that edge, and below it while it is still coming.
+ */
+export const climb = (r, deep, { L = 0, R = 0 } = {}) => {
+  const a = r.rest.armL,
+    p = r.over(stand(r), {
+      hipR: [0.12, 0, 0],
+      chest: [-0.06, 0, 0],
+      kB: [0.9, 0, 1],
+      eB: [1, 0.7, -0.3],
+      shrug: 0.9,
+      fist: 1,
+    });
+  const x = a.x + r.limb.armL.l1 * 1.25;
+  r.grip(p, "L", [x, deep + 0.09 + L, 0.24], [-0.9, 0, 0.45], [0, -1, 0]);
+  return r.grip(p, "R", [-x, deep + 0.09 + R, 0.24], [0.9, 0, 0.45], [0, -1, 0]);
 };
 /** Fists up on both sides, roaring at the sky. */
 export const roar = (r) => {

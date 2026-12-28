@@ -14,6 +14,7 @@ Related documents:
 
 - Everybody is hypertrophied past reason, animals included, and feels heavy: feet leave marks and dust, landings shake the camera, muscles lag behind.
 - Everything that is not gym iron looks too small next to them: doors, benches, wells, cups.
+- The turnip of the finale is the only one who makes the family look small. It is shown whole from near the ground, with the hut or somebody lying there for scale, and everything it does shakes the yard.
 - Ded grows. Each finished exercise makes him slightly larger and more pumped.
 - Nobody this wide can put his arms straight up. A raised upper arm goes out to the side and stops about level with the shoulder, the elbow stays near a right angle, and a free fist shows its back to the side. The bar overhead, the pull-up and the roar all keep to this (`overhead` in `src/game/poses.js`).
 - In the splits both legs are one level line from ankle to ankle, knees and toes up, and they stay straight while the hips tremble (`split` in the same file).
@@ -32,13 +33,15 @@ Related documents:
 - Low golden light from behind, dusty haze, deep warm shadows, crimson and ochre.
 - Ded is lit like the lead of a film: a warm key from the front, a cold rim from behind, wherever the camera stands. His face, eyes and fists read at any distance. The cuts between his muscles stay dark.
 - In hell the key moves below him and turns to fire. Where the sun is dim, it dims too.
-- Shouts are huge forged letters across the screen. They never cover the control the player needs next.
+- A cut finds its focus at once: some lines are one word long, and a lens that searches would miss the face.
+- Shouts are huge forged letters across the screen. They never cover the control the player needs next, and go to the lower edge when the picture itself is the news.
 
 ## Interface
 
 - Every control is forged iron, scorched oak or oxblood leather with rivets. No default browser look, no flat buttons.
+- A line never touches the medal of whoever says it: there is about a letter and a half of dark wood between them, and on a phone held upright the line starts below the medal.
 - The pointer is a fist or a hand that says what a click will do.
-- Everything fits a phone at 390 px wide.
+- Everything fits a phone at 390 px wide. A shot of something tall has a framing of its own there: moving back alone leaves half of the picture to the sand.
 
 ## Sound
 

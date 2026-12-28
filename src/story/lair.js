@@ -32,6 +32,42 @@ function wallMaterial() {
   return m;
 }
 
+/** For a fist, and yet a toy in it. */
+export function teacup() {
+  const cup = new THREE.Group();
+  const china = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(0.75, 0.7, 0.62),
+    roughness: 0.25,
+    clearcoat: 1,
+  });
+  cup.add(
+    mesh(
+      new THREE.LatheGeometry(
+        [
+          [0.001, 0],
+          [0.05, 0],
+          [0.09, 0.05],
+          [0.105, 0.13],
+          [0.095, 0.13],
+          [0.08, 0.05],
+        ].map(([x, y]) => new THREE.Vector2(x, y)),
+        24,
+      ),
+      china,
+    ),
+    mesh(
+      new THREE.CircleGeometry(0.09, 20).rotateX(-Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: 0x401405, roughness: 0.1 }),
+      [0, 0.105, 0],
+    ),
+    mesh(new THREE.TorusGeometry(0.035, 0.01, 8, 16), china, [0.12, 0.07, 0]),
+  );
+  cup.traverse((o) => {
+    if (o.isMesh) o.material.side = THREE.DoubleSide;
+  });
+  return cup;
+}
+
 export class Lair {
   constructor(g) {
     this.g = g;
@@ -74,37 +110,7 @@ export class Lair {
       }),
     );
     s.add(this.root);
-    this.cup = new THREE.Group();
-    const china = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0.75, 0.7, 0.62),
-      roughness: 0.25,
-      clearcoat: 1,
-    });
-    this.cup.add(
-      mesh(
-        new THREE.LatheGeometry(
-          [
-            [0.001, 0],
-            [0.05, 0],
-            [0.09, 0.05],
-            [0.105, 0.13],
-            [0.095, 0.13],
-            [0.08, 0.05],
-          ].map(([x, y]) => new THREE.Vector2(x, y)),
-          24,
-        ),
-        china,
-      ),
-      mesh(
-        new THREE.CircleGeometry(0.09, 20).rotateX(-Math.PI / 2),
-        new THREE.MeshStandardMaterial({ color: 0x401405, roughness: 0.1 }),
-        [0, 0.105, 0],
-      ),
-      mesh(new THREE.TorusGeometry(0.035, 0.01, 8, 16), china, [0.12, 0.07, 0]),
-    );
-    this.cup.traverse((o) => {
-      if (o.isMesh) o.material.side = THREE.DoubleSide;
-    });
+    this.cup = teacup();
     s.add(this.cup);
     this.light = new THREE.PointLight(new THREE.Color(1, 0.5, 0.2), 26, 20, 2);
     this.light.position.set(-2.6, 3.4, 3.0);
@@ -144,6 +150,7 @@ export class Lair {
       sit = P.sit(r, { y: 0.9 / s + 0.1 });
     this.sip = Math.max(0, Math.sin(t * 0.6)) ** 6 * (this.calm === false ? 0 : 1);
     const root = this.pull * 0.55 + Math.sin(t * 37) * 0.012 * this.pull;
+    k.group.position.y = AT.y + Math.max(0, root - 1.3); // he does not let go, so he leaves with it
     this.root.position.y = root;
     this.light.intensity = 26 + Math.sin(t * 11) * 2 + Math.sin(t * 17) * 1.5;
     const tip = v(1.52, 3.55 + root, 0.6).add(AT);

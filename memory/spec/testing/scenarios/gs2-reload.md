@@ -1,6 +1,6 @@
 # GS2 - Reload
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-28)
 
 Related documents:
 
@@ -16,7 +16,7 @@ Related documents:
 1. S2; use `babka`; when `GAME.at.reps` is 4, reload.
 2. The splits come next, `GAME.at` is `{ id: "babka", reps: 4 }`, speed is 1 and the autopilot is off.
 3. Finish: `quest` is `vnuchka`, testosterone 1 700.
-4. The same from S3 with `koshka` at 2, and from S4 with `turnip` at 2, which must reach the credits.
+4. The same from S3 with `koshka` at 2, and from S4 with `turnip` at 2, at 5 (in the middle of the relay), at 9 and 11 (between the rounds of the battle), at 13 (the tower stands) and at 14 (nothing left but lines), which must reach the credits.
 
 ## Starting over
 

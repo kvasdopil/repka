@@ -1,13 +1,25 @@
 // The last rep: six of them above, one below, and a vegetable that was cutting.
-import * as THREE from "three";
 import { timing, mash } from "../exercises/minigames.js";
 import { slowmo } from "../exercises/stage.js";
-import { SLOT, SLOT_Z } from "../game/cast.js";
 import * as P from "../game/poses.js";
+import { battle } from "./battle.js";
 import { Chain, chainShot } from "./chain.js";
 import { credits } from "./credits.js";
+import { giant, tall } from "./giant.js";
+import { mole } from "./mole.js";
+import { farewell, lineUp } from "./photo.js";
+import { relay } from "./relay.js";
 
 const ALL = ["ded", "babka", "vnuchka", "zhuchka", "koshka", "myshka"];
+/** Where the family gets to its feet, all of it looking up. */
+const CROWD = {
+  ded: [2.4, 3.4],
+  vnuchka: [3.9, 0.9],
+  babka: [4.6, 4.6],
+  zhuchka: [6.2, 2.6],
+  koshka: [5.9, 0.0],
+  myshka: [2.6, 5.7],
+};
 
 export async function finale(g) {
   const { ui, cast } = g,
@@ -100,7 +112,27 @@ export async function finale(g) {
   wide();
   await ui.say("krot", "Уговор такой. Вытянете чисто, без рывков, — ваша. Прольёте чай — обижусь.");
   ui.hush();
+  await g.fade(0, 0.35);
+  lair.leave();
 
+  // from the mouse to the old man
+  for (const a of people) a.group.visible = true;
+  c = new Chain(g, ALL).enter();
+  c.lift = 0.05;
+  chainShot(g, "myshka");
+  g.fx.at = spot;
+  g.sound.set("pull");
+  void g.fade(1, 0.4);
+  await ui.say("narrator", "Тянут-потянут…");
+  ui.hush();
+  await relay(g, c);
+
+  // what it looks like from below
+  g.app.cinema.flash = 0.5;
+  c.leave();
+  for (const a of people) a.group.visible = false;
+  lair.enter();
+  g.closeups = false;
   lair.calm = false;
   const kr = g.cast.krot;
   near();
@@ -126,84 +158,71 @@ export async function finale(g) {
   g.sound.crack(1);
   g.app.cinema.flash = 0.6;
   await g.wait(0.5);
-  await g.tween(0.35, (u) => {
-    lair.pull = 2.2 + u * 12;
-  });
+  g.sound.whoosh(1);
+  await g.tween(
+    0.6,
+    (u) => {
+      lair.pull = 2.2 + u * 15;
+    },
+    (u) => u * u,
+  );
   kr.fire = 0;
   kr.strain = 0;
   await g.fade(0, 0.25);
 
-  // out she comes
+  // out it comes
   lair.leave();
-  g.closeups = true;
   for (const a of people) a.group.visible = true;
   c = new Chain(g, ALL).enter();
   c.k = 1;
   c.lift = 0.33;
-  chainShot(g, "myshka");
-  burn(4);
-  g.fx.at = spot;
   void g.fade(1, 0.15);
-  g.sound.creak();
-  ui.shout("Иииии!");
-  await g.wait(1.1);
-  g.tick.delete(c.tick);
-  g.sound.boom(1.5);
-  g.app.cinema.flash = 1;
-  g.fx.impact(spot, 1.6, 3.4);
-  void slowmo(g, 0.32, 2.4);
-  g.sound.whoosh(1);
-  ui.shout("Пошлааа!");
-  const from = people.map((a) => a.group.position.clone());
-  for (const a of people) if (!a.rig.quad) a.busy = true;
-  const y0 = T.position.y,
-    far = new THREE.Vector3(1.6, 0, 4.4);
-  far.y = g.h(far.x, far.z);
-  await g.tween(
-    1.7,
-    (_, u) => {
-      T.position.set(
-        spot.x + (far.x - spot.x) * u,
-        y0 + Math.sin(u * Math.PI) * 6.2 + 0.6 * u,
-        spot.z + (far.z - spot.z) * u,
-      );
-      T.rotation.z = -u * 9;
-      T.scale.setScalar(0.8 + u * 0.5);
-      people.forEach((a, i) => {
-        const q = Math.min(1, Math.max(0, u * 1.9 - i * 0.1));
-        a.group.position.x = from[i].x + q * (0.9 + i * 0.05);
-        a.group.position.y = from[i].y + Math.sin(q * Math.PI) * 0.45;
-        if (!a.rig.quad) a.to(P.flat(a.rig), 5, 0.016);
-      });
-    },
-    (u) => u,
-  );
-  g.app.timeScale = 1;
-  T.visible = false;
-  const rp = cast.enter("repka", { x: far.x, z: far.z, face: 0 });
-  rp.script = true;
-  rp.snap(P.kneel(rp.rig));
-  rp.fire = 1;
-  g.fx.impact(far, 1.8, 4.2);
-  for (let i = 0; i < 5; i++) g.particles.dust(far, 26, 1.6);
-  g.cam.frame([far.x + 0.9, far.y + 0.7, far.z + 6.6], [far.x, far.y + 1.5, far.z], 38, {
-    cut: true,
+  const it = await giant(g, c, people),
+    { rp } = it;
+
+  // everybody gets up and looks up
+  const above = () => tall(g, [7.6, 1.5, 9.0], [-1.7, 4.4, 1.2], 48, { far: 1.3, key: 0.9 }),
+    below = () => tall(g, [-0.6, 8.6, 6.2], [4.6, 0.3, 2.4], 48, { far: 1.25, key: 2.2 });
+  await g.cut(() => {
+    for (const a of people) {
+      const [x, z] = CROWD[a.name],
+        p = rp.group.position;
+      a.group.rotation.set(0, 0, 0);
+      cast.w[a.name].place(x, z, Math.atan2(p.x - x, p.z - z));
+      a.look3 = rp.headAt();
+      a.fire = 0;
+      a.strain = 0;
+    }
+    g.sound.set("pull");
+    rp.group.rotation.y = rp.heading = 0.1;
+    rp.fire = 0.9;
+    rp.strain = 0;
+    it.act(() => rp.rig.over(P.lats(rp.rig), { hipR: [0.2, 0, 0], chest: [0.05, 0, 0] }), 3);
+    below();
   });
-  g.fx.rage(0.6);
-  g.sound.set("pull");
-  await g.wait(1.3);
-  await g.tween(1.2, (u) => {
-    rp.to(P.lats(rp.rig), 3 + u * 3, 0.016);
-  });
-  rp.pecT = 1.2;
-  ui.shout("Репка!!!");
   await g.wait(1.4);
+  tall(g, [-6.4, 6.4, 12.4], [-3.4, 6.9, 2.0], 32, { far: 1.5, key: 1.4 }); // the lock itself
+  await ui.say("ded", "Так. Это мы её, выходит, за чубчик тянули.");
+  ui.hush();
+  rp.group.rotation.y = rp.heading = 0.62; // it has noticed them
+  tall(g, [-9.0, 1.3, 16.6], [-8.9, 2.3, 5.4], 36, {
+    upright: [[-9.6, 1.5, 20], [-9.9, 3.0, 5.4], 48],
+    key: 0.9,
+  });
+  await mole(g);
+  await ui.say("krot", "Потолок, между прочим, был несущий.");
+  above();
   await ui.say("repka", "Кто. Прервал. Сушку.");
+  below();
   await ui.say("ded", "…Мы это. На ужин хотели.");
+  above();
   await ui.say(
     "repka",
     "Меня? В суп? Я тридцать лет под землёй. На одном перегное. Без единого читмила.",
   );
+  g.cam.face(cast.babka);
+  await ui.say("babka", "Дед. У нас нет такой кастрюли.");
+  above();
   const w = await ui.say("repka", "Предложение, дед. Вам поесть или выступить?", [
     "Выступать!",
     "А можно и то, и другое?",
@@ -215,64 +234,21 @@ export async function finale(g) {
       : "Наш человек. Построились. Животы втянули. У кого есть.",
   );
   ui.hush();
+  const down = await battle(g, it, people);
 
   // the photograph
   await g.cut(() => {
-    const tall = g.cam.portrait(),
-      row = tall
-        ? [
-            ["myshka", -1.6, 3.4],
-            ["zhuchka", 1.5, 3.5],
-            ["ded", -1.4, 1.2],
-            ["repka", 1.6, 1.0],
-            ["babka", 0.2, -0.9],
-            ["vnuchka", -2.4, -1.2],
-            ["koshka", 2.5, -1.6],
-          ]
-        : [
-            ["myshka", -4.1, 3.4],
-            ["vnuchka", -2.7, 1.9],
-            ["ded", -0.9, 1.2],
-            ["repka", 1.6, 1.6],
-            ["koshka", 4.3, 0.6],
-            ["babka", 5.9, 2.2],
-            ["zhuchka", 3.5, 3.9],
-          ];
-    for (const [n, x, z] of row) {
-      const a = cast[n];
-      a.script = true;
-      a.look3 = null;
-      a.strain = 0.25;
-      a.jaw = 0;
-      cast.w[n].place(x, z, a.rig.quad ? -0.5 : 0);
-      a.group.rotation.set(0, a.heading, 0);
-      a.fire = 1.1;
-    }
+    down();
+    g.fx.at = null;
     g.fx.rage(0.55);
     g.sound.set("workout", 1);
-    const x = tall ? 0.1 : 0.9;
-    g.cam.frame([x, 0.8, tall ? 21 : 13.6], [x, 2.0, 1.5], 40, { cut: true, aperture: 0.15 });
-    g.focus = new THREE.Vector3(0.9, 0, 1);
+    lineUp(g, it);
   });
-  const start = g.t;
-  let beat = 0;
-  g.tick.add((dt, t) => {
-    const b = Math.floor(((t - start) * 76) / 60);
-    if (b !== beat) {
-      beat = b;
-      g.cam.shake(0.22);
-    }
-    for (const n of [...ALL, "repka"]) {
-      const a = cast[n],
-        r = a.rig;
-      if (r.quad) a.to(r.over(r.base(), { head: [b % 2 ? -0.35 : 0.1, 0, 0], jaw: b % 2 }), 9, dt);
-      else a.to(b % 4 < 2 ? P.doubleBiceps(r) : P.mostMuscular(r), 8, dt);
-      if (b % 4 === 1) a.pecT = 0.3;
-    }
-  });
-  await g.wait(3.2);
+  await g.wait(2.6);
+  await ui.say("narrator", "Тянули-потянули — и вытянули Репку. На областные.");
+  ui.hush();
+  await g.wait(0.4);
+  farewell(g);
   credits(g);
-  void SLOT;
-  void SLOT_Z;
   await new Promise(() => {});
 }

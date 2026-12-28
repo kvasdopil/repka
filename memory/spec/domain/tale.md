@@ -1,6 +1,6 @@
 # The tale
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-28)
 
 The order of the quest. `g.flags.quest` names the person Ded needs next.
 
@@ -28,4 +28,21 @@ Related documents:
 - Whoever is asked too early says so and points at the right person; whoever has already joined has small talk.
 - An errand item can be seen before it is needed, but Ded takes it only after he was asked for it.
 - The goal line always names the next step and where to find it.
-- Finale: two pulls together, then Крот is found holding the turnip from below, a tug of war with him, then the turnip itself comes out and has a proposal. Credits show the rank by eggs found.
+
+## The finale
+
+1. **One pull together.** Six hits, and it does not come: somebody is pulling from below.
+2. **Крот**, who holds it by the root with two fingers and drinks tea. He sets the terms.
+3. **The relay.** The refrain is played backwards, from Мышка to Дед: a close-up, one hit and a flame for each, and the strength runs on to the next one.
+4. **Крот against the family**, a tug of war. He loses his ceiling and shouts about his tea.
+5. **The exit.** The grip slips, silence, then the bed swells, cracks and bursts, and the family is thrown over the yard. What they had been pulling all day is a forelock: the turnip under it stands up twice as tall as the hut and roars the roof off the barn.
+6. **The proposal.** Дед, Крот, the turnip and Бабка say what they think of it. The answer of the player changes words only.
+7. **The battle of poses.** The turnip does not take just anybody on stage, so there is a qualifier. Крот is the judge, because he is equally offended by both sides. Whoever comes out shows an exercise of their own, and the turnip answers with the same at its own size:
+   - Бабка presses pancakes with one arm; the turnip curls her hut, dough and all. 1 : 1.
+   - Внучка squats with Жучка over her head; the turnip squats, and everybody leaves the ground. 2 : 2.
+   - The turnip cannot see who is third and steps on Мышка, who holds the boot and throws it off with the turnip attached. 3 : 2.
+   - All six stand on each other in the order of the refrain. Дед gets up with them, holds them, and they flex at once. For the first time the turnip has to look up to somebody. A draw, and it takes them all.
+8. **The photograph**, with the turnip behind and Крот at the side. Everybody has two poses of their own and changes them on the beat; the turnip and Мышка are archers who aim opposite ways. Then the camera leaves, and the credits show the rank by eggs found.
+
+- Nobody is hurt and nobody loses: whoever was thrown gets up for the talk.
+- The finale has fourteen mini-games: the first pull, six in the relay, the tug of war, and six in the battle, one for each of the first three rounds and three for the tower. After the last of them there is nothing left to press but lines.

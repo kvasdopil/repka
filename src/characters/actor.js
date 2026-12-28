@@ -90,6 +90,13 @@ export class Actor {
     this.time = 0;
   }
 
+  /** Another size for the same body, the flames in the eyes included. */
+  sizeTo(s) {
+    for (const q of this.glow) q.material.userData.U.uS.value *= s / this.scale;
+    this.scale = s;
+    this.group.scale.setScalar(s);
+  }
+
   onBone(bone, mesh) {
     mesh.position.copy(this.rig.rest[bone]).negate();
     this.rig.b[bone].add(mesh);
@@ -113,6 +120,7 @@ export class Actor {
     const g = turnipLeaves(k);
     g.position.copy(at).sub(this.rig.rest[bone]);
     this.rig.b[bone].add(g);
+    this.tuft = g;
   }
 
   /** Blend towards a pose; k is speed, 0 snaps. Feet that walk may need to be quicker: a late foot slides. */

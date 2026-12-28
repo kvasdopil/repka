@@ -1,6 +1,7 @@
 // Draws every set and every actor once behind the title, so that shaders and buffers are ready before the first cut.
 import { buildPlanet } from "../exercises/planet.js";
-import { Lair } from "../story/lair.js";
+import { Crater } from "../story/crater.js";
+import { Lair, teacup } from "../story/lair.js";
 
 const LENS = 0.5,
   PINHOLE = 0;
@@ -23,8 +24,11 @@ export async function warm(g, names) {
   const { app } = g,
     { scene, camera } = app;
   const planet = buildPlanet(),
-    lair = new Lair(g);
-  g.sets = { planet, lair };
+    lair = new Lair(g),
+    crater = new Crater(g),
+    cup = teacup(), // the mole brings his into the yard
+    yardSets = [planet, crater.group, cup];
+  g.sets = { planet, lair, crater };
   const people = names.map((n) => g.cast[n]),
     shown = people.flatMap((a) => [a.group, ...(a.glow ?? [])]),
     before = shown.map((o) => o.visible),
@@ -34,9 +38,9 @@ export async function warm(g, names) {
   g.particles.update(0);
   g.decals.put(here, 0.1, 1, 0.1, 0);
   for (const o of shown) o.visible = true;
-  scene.add(planet);
+  scene.add(...yardSets);
   const yard = prepare(app, [scene], LENS);
-  scene.remove(planet);
+  scene.remove(...yardSets);
   // the burrow brings lamps of its own, and whoever they shine on needs shaders for that many
   const { krot } = g.cast,
     home = krot.group.position.clone(),
