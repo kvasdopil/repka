@@ -13,17 +13,20 @@ const LINKS = [
 ];
 
 /** Half a face is under the gauge if it sits in the middle, so he goes to the upper half of the picture. */
-function look(g, a, cut) {
+export function look(g, a, cut) {
   const upright = g.cam.portrait();
-  // the mouse has a face only from the front, and that is where the cat stands: she steps out for one shot
+  // the mouse has a face only from the front and over her fists, and that is where the cat stands: she steps out for one shot
   const mouse = a.name === "myshka",
     o = mouse
-      ? { dist: 3.2, up: 0.55, chest: 0.3 }
+      ? { dist: 3.2, up: 1.5, chest: 0.3 }
       : { dist: a.rig.quad ? 3.1 : 3, up: -0.2, chest: 0.32 };
   g.cast.koshka.group.visible = !mouse;
   // along the front of the chain only: a camera that changes sides flies through somebody
   g.cam.face(a, { cut, side: 1, stay: true, ...o, ...(upright && { chest: 0.2 }) });
   g.cam.speed = 7;
+  // each of them leans the horizon the other way
+  const i = LINKS.findIndex(([n]) => n === a.name);
+  g.cam.shot.roll = (i % 2 ? 1 : -1) * (0.02 + i * 0.006);
 }
 
 export async function relay(g, c) {

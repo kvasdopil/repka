@@ -89,6 +89,7 @@ export const LOOKS = {
   kolobok: {
     paint: "kolobok",
     neckless: 0.2, // his face slides on the ball
+    face: 1.7, // times what fits a man of his size: he is all face, and the lens keeps away
     iris: [0.42, 0.18, 0.04],
     scale: 0.8,
     sweat: 0.05,

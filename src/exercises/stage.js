@@ -15,6 +15,7 @@ export class Stage {
     this.pose = null;
     this.follow = 12;
     this.level = 0;
+    this.side = 1;
     this.mark = new THREE.Vector3(x, this.y, z);
     this.junk = [];
   }
@@ -55,6 +56,7 @@ export class Stage {
       g.cam.shake(0.5);
     }
     this.level = n;
+    if (g.cam.shot) g.cam.shot.roll = this.tilt();
     d.fire = [0, 0.45, 0.75, 1.0, 1.25, 1.5][n];
     g.fx.rage([0, 0.18, 0.38, 0.62, 0.88, 1.2][n]);
     if (n) g.sound.set("workout", n / 5);
@@ -81,7 +83,14 @@ export class Stage {
     return this.world(...this.r.fist(s).toArray());
   }
 
+  /** The hotter it gets, the less level the horizon is, a little to the other side with every shot. */
+  tilt() {
+    return Math.max(0, this.level - 1) * 0.013 * this.side;
+  }
+
+  /** A shot in the space of the mark. The lens creeps in while it lasts. */
   shot(from, at, fov = 34, o = {}) {
+    this.side = -this.side;
     const { x, y, z } = this,
       upright = this.g.cam.portrait(),
       tall = upright ? 1.75 : 1;
@@ -89,7 +98,14 @@ export class Stage {
       [x + from[0] * tall, y + from[1], z + from[2] * tall],
       [x + at[0], y + at[1], z + at[2]],
       upright ? fov * 1.35 : fov, // or whoever stands next to him is out of the picture
-      { cut: true, aperture: 0.45, ...o },
+      {
+        cut: true,
+        aperture: 0.45,
+        roll: this.tilt(),
+        from: { back: 1.12, turn: 0.1 * this.side },
+        over: 6,
+        ...o,
+      },
     );
   }
 

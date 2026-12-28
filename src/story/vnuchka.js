@@ -1,5 +1,6 @@
 import { attempt } from "./chain.js";
 import { squat } from "../exercises/squat.js";
+import { present } from "./present.js";
 
 export async function vnuchka(g) {
   const { ui } = g,
@@ -7,6 +8,7 @@ export async function vnuchka(g) {
   if (q === "babka" || !q) return ui.say("vnuchka", "Я после Бабки. У нас очередь по весу.");
   if (!g.flags.chalkAsked) {
     await ui.say("ded", "Внучка, пойдём репку тянуть.");
+    await present(g, "vnuchka");
     await ui.say("vnuchka", "Дед, у меня вообще-то сессия. Силовая.");
     await ui.say(
       "vnuchka",

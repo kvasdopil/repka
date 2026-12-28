@@ -5,6 +5,7 @@ import { slowmo } from "../exercises/stage.js";
 import { SLOT_FACE } from "../game/cast.js";
 import { thrown } from "../game/leap.js";
 import * as P from "../game/poses.js";
+import { SHAPE } from "../game/travel.js";
 import { rnd, v } from "../kit/random.js";
 import { SPOT } from "../world/terrain.js";
 
@@ -30,7 +31,7 @@ const TURNS = { ded: 0, babka: -1, vnuchka: -1, zhuchka: -1, koshka: -2, myshka:
 
 /**
  * A shot of something this tall. A phone held upright steps back `far` times, or, where that leaves half of the picture
- * to the sand, stands where `upright` says: [from, at, fov].
+ * to the sand, stands where `upright` says: [from, at, fov]. The lens creeps in unless it is told otherwise.
  */
 export function tall(g, from, at, fov, { far = 1.45, upright, ...o } = {}) {
   if (g.cam.portrait()) {
@@ -41,7 +42,7 @@ export function tall(g, from, at, fov, { far = 1.45, upright, ...o } = {}) {
       fov *= 1.3;
     }
   }
-  g.cam.frame(from, at, fov, { cut: true, aperture: 0.25, ...o });
+  g.cam.frame(from, at, fov, { cut: true, aperture: 0.25, from: { back: 1.08 }, over: 7, ...o });
   Object.assign(g.cam.shot, { shadow: 17, focus: v(X + 3, 0, Z), key: o.key ?? 0.5 });
 }
 
@@ -101,7 +102,12 @@ export async function giant(g, c, people) {
   fx.at = spot;
 
   // it came off somebody's fingers, and nothing happens
-  tall(g, [X - 1.2, 0.9, Z + 6.4], [X + 1.7, 1.25, Z], 38, { far: 1.25, key: 1 });
+  tall(g, [X - 1.2, 0.9, Z + 6.4], [X + 1.7, 1.25, Z], 38, {
+    far: 1.25,
+    key: 1,
+    from: { back: 1.3 },
+    over: 2.2,
+  });
   await g.wait(0.25);
   await g.tween(
     0.22,
@@ -122,9 +128,11 @@ export async function giant(g, c, people) {
   // the ground has other plans
   tall(g, [X + 1.6, 2.5, Z + 17.4], [X + 1.4, 2.7, Z], 42, {
     upright: [[X - 5.5, 4.0, Z + 14.5], [X + 1.1, 3.6, Z], 56],
+    from: { back: 0.72, up: -1.6, look: [0, -0.9, 0] }, // the ground swells, and the lens backs off
+    over: 2.7,
+    shape: SHAPE.even,
+    roll: 0.05,
   });
-  cam.speed = 0.8;
-  cam.shot.pos.z -= 1.6;
   sound.creak();
   sound.boom(0.7);
   void hop(g, g.W.izba, 0.25);
@@ -209,6 +217,8 @@ export async function giant(g, c, people) {
   for (const a of people) a.fire = 0;
   for (let i = 0; i < 4; i++) particles.dust(spot, 26, 2.2);
   void slowmo(g, 0.38, 3.2);
+  cam.move({ turn: 0.5, back: 1.12 }, 3.6); // round all of them while they hang in the air
+  cam.shot.roll = -0.06;
   void hop(g, g.W.izba, 0.9);
   const down = scatter(g, people);
   await Promise.all([
@@ -234,9 +244,10 @@ export async function giant(g, c, people) {
   tall(g, [X + 1.5, 0.75, Z + 10.5], [X + 0.1, 1.35, Z], 30, {
     upright: [[X + 1.5, 1.1, Z + 15.5], [X + 0.1, 3.3, Z], 40],
     key: 1,
+    from: { back: 1.75, vertigo: true }, // the yard behind it comes nearer than it is
+    over: 2.8,
+    shape: SHAPE.glide,
   });
-  cam.speed = 0.7;
-  cam.shot.pos.z -= 1.3;
   sound.fire();
   await rise(PEEP, 1.5);
   rp.fire = 1.05;
@@ -264,6 +275,7 @@ export async function giant(g, c, people) {
     const at = rp.group.localToWorld(R.fist(s));
     at.y = g.h(at.x, at.z);
     fx.impact(at, 1.1, 2.2);
+    cam.shot.roll = s === "L" ? 0.06 : -0.06;
     for (const a of people) void skip(g, a, rnd(0.25, 0.5));
     void hop(g, g.W.izba, 0.3);
     await g.wait(0.22);
@@ -272,9 +284,13 @@ export async function giant(g, c, people) {
   // up
   rp.strain = 1;
   fx.rage(0.8);
-  tall(g, [X + 3.4, 0.6, Z + 13.2], [X + 0.8, 2.4, Z], 52, { far: 1.35, key: 0.9 });
-  cam.speed = 1.25;
-  cam.shot.at.y = 5.9;
+  tall(g, [X + 3.4, 0.6, Z + 13.2], [X + 0.8, 5.9, Z], 52, {
+    far: 1.35,
+    key: 0.9,
+    from: { look: [0, -4.0, 0], up: 4.4, turn: 0.2 }, // up with it, from the edge to the leaves
+    over: 3.3,
+    shape: SHAPE.glide,
+  });
   sound.set("workout", 1);
   sound.creak();
   await rise(0, 2.7, (u) => u * u * (3 - 2 * u));
@@ -291,9 +307,9 @@ export async function giant(g, c, people) {
   tall(g, [X + 4.6, 0.8, Z + 19.5], [X + 4.4, 5.9, Z - 2], 47, {
     upright: [[X + 2.6, 0.9, Z + 16.5], [X + 0.7, 5.8, Z - 1], 62],
     key: 0.9,
+    from: { back: 0.7, look: [-2.2, 0.6, 0] }, // the breath of it blows the lens away
+    over: 2.4,
   });
-  cam.speed = 0.9;
-  cam.shot.pos.z -= 1.5;
   quick = 9;
   pose = () => P.lats(R, 0.4);
   await g.wait(0.35);
@@ -307,6 +323,7 @@ export async function giant(g, c, people) {
   g.app.cinema.flash = 0.5;
   fx.rage(1.2);
   ui.shout("Репка!!!", "low");
+  ui.weight("Тридцать тонн. Ботва натуральная");
   void hop(g, g.W.izba, 1.1);
   const quake = (s) =>
     g.tween(s, () => {
@@ -315,6 +332,7 @@ export async function giant(g, c, people) {
     });
   await quake(1.3);
   const { x: bx, z: bz } = SPOT.barn;
+  ui.weight(null);
   tall(g, [bx + 0.6, 0.9, bz + 10.5], [bx - 0.9, 3.5, bz], 42, {
     upright: [[bx + 0.6, 2.4, bz + 13.5], [bx - 0.2, 4.6, bz], 50],
     key: 0.8,
@@ -325,7 +343,12 @@ export async function giant(g, c, people) {
   sound.crack(1);
   void bed.unroof();
   await quake(1.75);
-  tall(g, [X + 3.4, 0.6, Z + 15.4], [X + 0.8, 5.8, Z], 52, { far: 1.3, key: 0.9 });
+  tall(g, [X + 3.4, 0.6, Z + 15.4], [X + 0.8, 5.8, Z], 52, {
+    far: 1.3,
+    key: 0.9,
+    from: { back: 1.2, turn: 0.3 },
+    over: 2,
+  });
   rp.jaw = 0;
   pose = () => P.lats(R);
   fx.rage(0.55);

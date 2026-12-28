@@ -338,4 +338,13 @@ export default {
     "I'll take the lot of you. Climb down, we need a picture for the poster.",
   "Тянули-потянули — и вытянули Репку. На областные.":
     "They pulled and they pulled, and they pulled the turnip all the way to the regionals.",
+
+  // the entrances
+  "Категория: тяжелее избы": "Weight class: heavier than the hut",
+  "Третий курс, пятый подход": "Third year, fifth set",
+  "Сто десять кило верности": "A hundred and ten kilos of loyalty",
+  "Гуляет сама по себе. С весом": "Walks by herself. Weighted",
+  "Вес мухи, хват медвежий": "Flyweight, bear grip",
+  "Сосед снизу": "The downstairs neighbour",
+  "Тридцать тонн. Ботва натуральная": "Thirty tonnes. Natty down to the leaves",
 };

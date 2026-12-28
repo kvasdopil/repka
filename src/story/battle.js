@@ -5,6 +5,7 @@ import { mash, reps, timing } from "../exercises/minigames.js";
 import { slowmo } from "../exercises/stage.js";
 import { flail, leap } from "../game/leap.js";
 import * as P from "../game/poses.js";
+import { SHAPE } from "../game/travel.js";
 import { rnd, v } from "../kit/random.js";
 import { barbell } from "../world/iron.js";
 import { blinPlate } from "../world/props.js";
@@ -95,10 +96,53 @@ class Battle {
     g.ui.hush();
   }
 
-  async round(text) {
-    this.duel();
-    this.g.ui.shout(text);
-    await this.g.wait(1.9);
+  /** Like at noon in a western: eyes, eyes, and the distance between them. */
+  async round(text, who) {
+    const { g, rp } = this;
+    this.eyes(rp, { side: 1 });
+    g.sound.boom(0.8);
+    await g.wait(0.75);
+    this.eyes(g.cast[who], { side: -1 });
+    g.sound.boom(0.8);
+    await g.wait(0.75);
+    this.duel({ from: { back: 0.72, up: -0.4 }, over: 2, shape: SHAPE.settle });
+    g.ui.shout(text);
+    await g.wait(1.9);
+  }
+  eyes(a, o) {
+    this.g.cam.face(a, {
+      dist: a === this.rp ? 1.5 : 2.3,
+      fov: a === this.rp ? 20 : 16,
+      chest: 0.02,
+      up: 0,
+      from: { zoom: 1.35 },
+      over: 0.9,
+      ...o,
+    });
+  }
+  /** Whoever is at the mark, from the knees up. */
+  hero(o) {
+    const [mx, mz] = this.mark;
+    tall(this.g, [mx - 1.3, 0.8, mz + 5.6], [mx, 2.05, mz], 38, {
+      upright: [[mx - 1.2, 0.9, mz + 7.2], [mx, 1.9, mz], 52],
+      key: 1.6,
+      aperture: 0.6,
+      ...o,
+    });
+    this.g.cam.shot.focus = v(mx, 0, mz);
+  }
+
+  /** The ones who watch, all of them in the air. */
+  crowd() {
+    const x = 6.4;
+    tall(this.g, [x - 1.6, 0.7, 11.4], [x, 1.7, 0.6], 44, {
+      upright: [[x - 1.6, 0.8, 15], [x, 1.9, 0.6], 56],
+      key: 1.3,
+      roll: 0.07,
+      from: { back: 1.15 },
+      over: 1.2,
+    });
+    this.g.cam.shot.focus = v(x, 0, 1);
   }
 
   /** Everybody who stands on the ground leaves it for a moment. */
@@ -149,7 +193,7 @@ class Battle {
         bar.quaternion.setFromUnitVectors(v(1, 0, 0), dir);
       };
     g.tick.add(hold);
-    await this.round("Раунд первый!");
+    await this.round("Раунд первый!", "babka");
     await this.line("babka", "Я первая. И быстро: у меня в избе тесто подходит.");
     this.duel();
     g.fx.rage(0.5);
@@ -167,6 +211,7 @@ class Battle {
       onHit: (n) => g.fx.impact(a.group.position.clone(), 0.4 + n * 0.15, 1.2),
     });
     up = 1;
+    this.hero({ from: { turn: -0.5, back: 1.15 }, over: 2.2 });
     ui.shout("А теперь одной!", "low");
     await g.tween(0.7, (k) => {
       one = k;
@@ -191,6 +236,8 @@ class Battle {
       tall(g, [x + 2.4, 0.8, z + 17.5], [x - 0.9, 5.0, z], 50, {
         upright: [[x + 0.2, 1.0, z + 24], [x - 2.6, 5.8, z], 62],
         key: 0.9,
+        from: { turn: 0.4, back: 0.85 },
+        over: 5,
       });
     });
     ui.weight("47 тонн");
@@ -264,7 +311,7 @@ class Battle {
       g.cam.shot.focus = a.group.position;
     };
     this.score("1 : 1");
-    await this.round("Раунд второй!");
+    await this.round("Раунд второй!", "vnuchka");
     ui.weight(null);
     await this.line("vnuchka", "Теперь ноги. Жучка, на ручки. Будешь отягощением.", both);
     await this.line("zhuchka", "Гав. (Перевод: всю жизнь мечтала быть блином.)", both);
@@ -289,8 +336,7 @@ class Battle {
 
     let low = 0;
     it.act(() => P.squat(rp.rig, low, { w: 0.9 }), 16);
-    this.duel();
-    g.cam.speed = 0.8;
+    this.giant({ from: { back: 0.8 }, over: 1.4 });
     await g.tween(0.9, (k) => {
       low = -0.1 * k;
       rp.strain = k * 0.5;
@@ -305,7 +351,10 @@ class Battle {
     ui.shout("До земли!", "low");
     void slowmo(g, 0.5, 0.9);
     this.quake(1.5, ["zhuchka"]);
-    await g.wait(1.0);
+    await g.wait(0.25);
+    this.crowd();
+    await g.wait(0.75);
+    this.duel();
     await g.tween(0.9, (k) => {
       low = 1 - k;
     });
@@ -353,8 +402,20 @@ class Battle {
     await g.wait(1.9);
     ui.weight(null);
     await this.line("repka", "Кто третий? Не вижу.");
-    this.giant();
-    g.cam.speed = 1.4;
+    // what it does not see: a mouse, from as high as its eyes are
+    const eye = rp.headAt();
+    a.look3 = eye;
+    tall(g, [under.x + 1.0, 6.4, under.z + 4.4], [under.x, 0.6, under.z], 26, {
+      upright: [[under.x + 0.8, 7.4, under.z + 5.2], [under.x, 0.7, under.z], 44],
+      key: 1.5,
+      from: { zoom: 2.2, back: 1.1 },
+      over: 1.5,
+      shape: SHAPE.glide,
+    });
+    g.cam.shot.focus = under;
+    await g.wait(1.9);
+    a.look3 = null;
+    this.giant({ from: { back: 0.85, look: [0, -1.2, 0] }, over: 1.1 });
     await g.tween(0.9, (k) => {
       out = k;
       up = Math.sin(k * Math.PI * 0.62) * 0.42;
@@ -376,11 +437,11 @@ class Battle {
         key: 1.3,
         ...o,
       });
-    near();
+    near({ from: { back: 1.7, zoom: 1.1 }, over: 0.8, shape: SHAPE.whip });
     g.cam.shot.focus = under;
     await g.wait(1.0);
     await this.line("myshka", "Под ноги смотри.", near);
-    near();
+    near({ from: null });
     g.cam.shot.pos.z += 0.8;
     g.cam.shot.at.y -= g.cam.portrait() ? 0.5 : 0.65; // so that the gauge covers the ground and not the mouse
     g.cam.jump();
@@ -403,7 +464,7 @@ class Battle {
     ui.weight(null);
 
     // and up it goes
-    this.duel({ cut: true });
+    this.duel({ from: { turn: 0.55, back: 0.72 }, over: 2.6 });
     void slowmo(g, 0.55, 1.6);
     g.sound.whoosh(1);
     ui.shout("Полетела!", "low");

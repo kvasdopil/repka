@@ -8,6 +8,7 @@ Related documents:
 
 - [Exercises](exercises.md): What happens inside each exercise. Read this for the steps.
 - [Voice](voice.md): How the lines are written. Read this before adding or changing one.
+- [Camera](camera.md): How the scenes are filmed. Read this before cutting one differently.
 - [Saving](saving.md): How progress is kept between scenes. Read this before adding a flag.
 
 ## Order
@@ -24,6 +25,7 @@ Related documents:
 
 ## Rules
 
+- The first time Ded has business with somebody, that person makes an entrance before the first line, with a name and a title in iron letters.
 - After an exercise the person joins the chain and the player pulls: a `mash` that takes two taps more with every new pair of hands (`Chain.haul`). The turnip comes up a little, the count is shouted at the top («И раз!» for Ded alone, «И шесть!» with Мышка), and it slips back in the words of the tale ("дедка за репку…").
 - The sixth pull is the first beat of the finale. Мышка joins, the six of them take hold and pull, and the next shot is Крот: the player does not go to the turnip again. Clicking it with `quest` at `final` starts the same finale, for a record that was left in the yard.
 - Whoever is asked too early says so and points at the right person; whoever has already joined has small talk.

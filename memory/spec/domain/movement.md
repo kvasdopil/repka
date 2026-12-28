@@ -7,6 +7,7 @@ How people cross the yard.
 Related documents:
 
 - [ADR 0007](../../adr/0007-a-heavy-run-that-obeys.md): Why there is no sliding. Read this before adding momentum.
+- [Camera](camera.md): How the lens follows. Read this before touching the shake of a step.
 - [ADR 0013](../../adr/0013-poses-from-a-recording.md): Why the posing and the swagger are recorded and the steps are not. Read this before adding a recorded movement.
 
 ## Ded
@@ -61,7 +62,3 @@ They walk (`src/game/walker.js`) with the same gait. Beasts have their own on fo
 Left alone, they flex now and then (`src/game/flex.js`). Myshka warms up instead, always in the same order (`src/game/stretch.js`): bends to the sides, a double biceps, a stretch with a yawn, turns with the elbows out, a most muscular. A talk ends it at once.
 
 - Shoulders like hers do not let an arm go up. In a stretch the upper arm stays on the line of the shoulders, the trunk leans and turns, and only the forearm goes over the head.
-
-## Camera
-
-It follows Ded, looks slightly ahead of him, and shakes with weight. A step is one soft dip of a few millimetres, under a centimetre at a run, and never swings back: a bigger one that rang on was annoying within a minute of walking. For people who asked for less motion it is a third of that. A close-up picks an angle nobody stands in.

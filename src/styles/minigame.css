@@ -258,6 +258,13 @@
     opacity: 0;
   }
 }
+/* The last frame is empty: with the animation cut short nobody would read a word. */
+@media (prefers-reduced-motion: reduce) {
+  .shout {
+    animation: none;
+    transform: rotate(-3deg);
+  }
+}
 
 /* Moving parts get layers of their own, so the glowing captions are not repainted every frame. */
 #needle,

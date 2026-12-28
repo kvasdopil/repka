@@ -9,6 +9,7 @@ Related documents:
 - [ADR 0001](../../adr/0001-own-renderer-on-three.md): Why the picture is made by our own post chain. Read this before reaching for an engine.
 - [ADR 0004](../../adr/0004-pictures-from-prompts.md): The shared style prompt. Read this before generating a picture.
 - [ADR 0011](../../adr/0011-the-hero-carries-his-light.md): Why Ded is lit in his own material. Read this before adding a lamp.
+- [Camera](camera.md): How shots move and how talk is filmed. Read this before framing anything.
 
 ## Bodies
 
@@ -58,6 +59,6 @@ Related documents:
 
 ## Comfort
 
-- With `prefers-reduced-motion`, shaking and flashes are weaker (`src/engine/calm.js`). New effects go through the same switch.
+- With `prefers-reduced-motion`, shaking and flashes are weaker and the camera hardly moves (`src/engine/calm.js`). New effects go through the same switch. Style sheets cut every animation short there, so anything that ends invisible needs a rule of its own.
 - Slow machines get fewer pixels first, then cheaper shadows, grass and hair (`App.lighten`).
 - No sound comes from a hidden tab, and the mix never clips.
