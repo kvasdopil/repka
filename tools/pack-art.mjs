@@ -62,6 +62,12 @@ const THINGS = {
   "disk-color": [1024, 84],
   "disk-normal": [1024, 86],
   "disk-surface": [512, 84],
+  "girya-color": [1024, 84],
+  "girya-normal": [1024, 86],
+  "girya-surface": [512, 84],
+  "chugun-color": [1024, 84],
+  "chugun-normal": [1024, 86],
+  "chugun-surface": [512, 84],
 };
 const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
 

@@ -13,9 +13,7 @@ sys.path[:0] = [os.path.join(ROOT, "tools", "sculpt")]
 from sdf import write
 
 argv = sys.argv[sys.argv.index("--") + 1 :]
-FEW = {"disk": 8000}  # four of them hang on one bar
-NAME, FULL = argv[:2]
-WANT = int(argv[2]) if len(argv) > 2 else FEW.get(NAME, 24000)
+NAME, FULL, WANT = argv[0], argv[1], int(argv[2]) if len(argv) > 2 else 24000
 SIZE = 4096
 scene = bpy.context.scene
 

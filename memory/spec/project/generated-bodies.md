@@ -27,8 +27,8 @@ Related documents:
 - A white figure on a light sheet is cut by empty columns between the views, not by its difference from the background: that ate the head.
 - A strong woman comes out as a man unless the prompt says her age, a feminine face and the shape of her jaw and brows. Make several sheets and choose.
 - Nothing hangs free: braids tucked in, no long skirt. What is stiff stays away from the head and the elbows.
-- A thing has a preamble of its own, `use: "thing"` (`kreslo-turn.jpg`). Its size goes into the prompt as numbers, taken from what the code builds now, so that whoever sits on it or holds it need not move.
-- Ornaments are named exactly, and every sheet is looked at for signs: "a sun wheel with six bent spokes" came out as a kolovrat, which neo-Nazis wear. A plain braid is safe, a turnip is better.
+- A thing has a preamble of its own, `use: "thing"` (`kreslo-turn.jpg`, `girya-turn.jpg`). Its proportions go into the prompt as numbers, taken from what the code builds now when somebody sits on it or holds it.
+- Every ornament is looked at for signs: "a sun wheel" with six bent spokes, and one with eight curved rays, came out as a kolovrat, which neo-Nazis wear. A plain braid is safe, and the kettlebell got a turnip.
 - An animal stands on all four legs in all three views, with its back level, daylight between the legs and a short tail. Its mouth is drawn a little open, or there will be nothing inside to open: tongue and fangs have to be there.
 
 ## Generate
@@ -128,15 +128,17 @@ The generator joins a thick arm to the ribs from the elbow up, and Ded's pelt to
 
 ## A thing
 
-The mole's armchair, `kreslo`, was the first, the plate of the guest barbell, `disk`, the second. A thing has no bones, so two paid steps fall away: only the model is bought (70 credits), and the full mesh is slimmed here.
+There are four: the mole's armchair `kreslo`, the plate of the guest barbell `disk`, the kettlebell in the stone `girya`, and the plain cast-iron one, `chugun`, that all the others are. A thing has no bones, so two paid steps fall away: only the model is bought (70 credits), and the full mesh is slimmed here.
 
 1. Draw it with `use: "thing"`, generate it from three views and export the full GLB. As it comes, squeezed (16 MB for two million triangles), it goes to `models/source/<name>.glb`; plain it would be 62. The plate came with one picture as a PNG of 13 MB; as a JPEG it takes 3.
-2. `tools/thing.sh <name>`: `thing.py` cuts it to 24 000 triangles (8 000 for the plate, `FEW`: four of them hang on one bar), lays them out anew and lets Cycles carry over the colour, the small forms, the shade, the roughness and the metal. Half a minute.
-3. The generator knows no metal: brass came out with 0.04 of it, the rubbed rim of the plate with none, and leather as dry as cloth. A function under `REPAIR` in `thing.py` finds each material by its colour and its place and sets it right.
-4. Three pictures in `THINGS` of `tools/pack-art.mjs`, then `thing("<name>")` from `src/world/thing.js`: one unit high, on its feet, front to +z.
+2. A line with the number of triangles in `tools/thing.sh`, then `tools/thing.sh <name>`: `thing.py` cuts the mesh down, lays it out anew and lets Cycles carry over the colour, the small forms, the shade, the roughness and the metal. Under a minute.
+3. The generator knows no metal: brass came out with 0.04 of it, the rubbed rim of the plate with none, and leather as dry as cloth. A function under `REPAIR` in `thing.py` finds each material by its colour and its place and sets it right. A thing of one metal needs no function: `color` above one and a lower `roughness` in `look` bring back gold that came out as brown as clay (`src/world/props.js`).
+4. Three pictures in `THINGS` of `tools/pack-art.mjs`, then `await thing("<name>", look)` from `src/world/thing.js`: one unit high, on its feet, front to +z.
 
 - Whoever sits on it sits on a drawn cushion, not on the box that was there before. The mole's seat went up by 20 cm and the chair down by 24; the wall behind him moved back to make room.
 - `barbell()` in `src/world/iron.js` takes a plate as well as a material, and turns every copy its own way, so that the same chip is not seen twice.
+- One casting serves many bells: `src/world/iron.js` loads `chugun` once (a model can be read only once) and gives it coats of iron, rust and gold. The golden one drops the pictures of colour and metal and keeps the dents.
+- What it stands in is sculpted to fit: the nest in the stone (`kamen` in `tools/sculpt/scenery.py`) has the size of the bell. Change one and look at the other.
 
 ## Look
 
