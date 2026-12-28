@@ -24,13 +24,29 @@ export function plateGeo(r = 0.5, t = 0.12) {
   ].map(([x, y]) => new THREE.Vector2(x, y));
   return new THREE.LatheGeometry(p, 48).rotateZ(Math.PI / 2);
 }
+/** A copy of a ready plate for one end of the bar, each turned its own way. */
+function ready(plate, R, side) {
+  const o = plate.clone();
+  o.geometry = plate.geometry
+    .clone()
+    .translate(0, -0.5, 0)
+    .rotateZ(R * 40 + side)
+    .rotateY((side * Math.PI) / 2);
+  o.scale.setScalar(R * 2);
+  return o;
+}
+/** `mat`: what the plates are of, or a plate itself, one unit high and facing z (thing.js). */
 export function barbell(rs = [0.5], len = 3, r = 0.035, mat = MAT.iron) {
   const g = new THREE.Group();
   g.add(cyl(v(-len / 2, 0, 0), v(len / 2, 0, 0), r, MAT.steel));
   let x = len / 2 - 0.15 * len * 0.4;
   for (const R of rs) {
-    const t = R * 0.11;
-    for (const s of [1, -1]) g.add(mesh(plateGeo(R, t), mat, [s * (x - t), 0, 0]));
+    const t = mat.isMesh ? R * 0.2 : R * 0.11;
+    for (const s of [1, -1]) {
+      const o = mat.isMesh ? ready(mat, R, s) : mesh(plateGeo(R, t), mat);
+      o.position.x = s * (x - t);
+      g.add(o);
+    }
     x -= t * 2.1;
   }
   return g;

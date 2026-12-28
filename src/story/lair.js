@@ -5,13 +5,14 @@ import * as T from "three/tsl";
 import { texture } from "../engine/textures.js";
 import * as P from "../game/poses.js";
 import { G } from "../materials/globals.js";
-import { cyl, mesh } from "../kit/shapes.js";
+import { mesh } from "../kit/shapes.js";
 import { MAT } from "../kit/mats.js";
 import { v } from "../kit/random.js";
 
 const AT = v(0, -200, 0),
   /** Where his claws hold the root. */
-  ROOT = v(0.6, 3.75, 0.9);
+  ROOT = v(0.6, 3.75, 0.9),
+  CHAIR = 4.55;
 
 /** The painted wall, mirrored past its edges and fading there, with flames that flicker. */
 function wallMaterial() {
@@ -33,53 +34,6 @@ function wallMaterial() {
     return c.mul(c).mul(0.9).add(c.mul(0.35));
   })();
   return m;
-}
-
-/** Oxblood leather, a round tufted back with a rolled edge, and arms that end in gilded scrolls. */
-function armchair() {
-  const g = new THREE.Group(),
-    leather = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0.1, 0.005, 0.004),
-      roughness: 0.3,
-      clearcoat: 0.5,
-      clearcoatRoughness: 0.25,
-    }),
-    [x0, y0, z0] = [0, 2.25, -1.75];
-  g.add(
-    mesh(new THREE.BoxGeometry(2.7, 0.9, 1.6), leather, [0, 0.45, -1.0]),
-    mesh(new THREE.SphereGeometry(1, 48, 32).scale(1.7, 1.7, 0.26), leather, [x0, y0, z0]),
-    mesh(new THREE.TorusGeometry(1.68, 0.17, 20, 72), leather, [x0, y0, z0 + 0.06]),
-  );
-  const studs = [];
-  for (let row = -2; row <= 2; row++)
-    for (let k = -2; k <= 2; k++) {
-      const x = (k + (row % 2 ? 0.5 : 0)) * 0.62,
-        y = row * 0.54,
-        r = (x * x + y * y) / (1.7 * 1.7);
-      if (r < 0.75)
-        studs.push(
-          new THREE.SphereGeometry(0.045, 12, 8).translate(
-            x0 + x,
-            y0 + y,
-            z0 + 0.26 * Math.sqrt(1 - r),
-          ),
-        );
-    }
-  g.add(mesh(mergeGeometries(studs), MAT.gold));
-  for (const x of [-1.62, 1.62]) {
-    g.add(
-      mesh(new THREE.BoxGeometry(0.46, 1.0, 1.7), leather, [x, 0.55, -0.9]),
-      cyl(v(x, 1.12, -1.7), v(x, 1.12, 0.0), 0.32, leather),
-      mesh(new THREE.SphereGeometry(0.13, 20, 14), MAT.gold, [x, 0.1, -0.12]),
-    );
-    for (const [r, tube] of [
-      [0.3, 0.05],
-      [0.18, 0.045],
-      [0.06, 0.05],
-    ])
-      g.add(mesh(new THREE.TorusGeometry(r, tube, 12, 40), MAT.gold, [x, 1.12, 0.02]));
-  }
-  return g;
 }
 
 /** Porcelain with a gilded rim and roses. It is held by the ear, which is where its zero is. */
@@ -160,20 +114,23 @@ export function teacup() {
 }
 
 export class Lair {
-  constructor(g) {
+  /** `chair`: what he sits on, one unit high (world/thing.js). */
+  constructor(g, chair) {
     this.g = g;
     const s = (this.group = new THREE.Group());
     s.position.copy(AT);
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(32.4, 21.6), wallMaterial());
-    wall.position.set(0, 3.9, -2.4);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(34, 22.6), wallMaterial());
+    wall.position.set(0, 4, -3);
     s.add(wall);
     const floor = mesh(
-      new THREE.PlaneGeometry(40, 16).rotateX(-Math.PI / 2),
+      new THREE.PlaneGeometry(40, 30).rotateX(-Math.PI / 2), // as far as the camera of an upright phone
       new THREE.MeshStandardMaterial({ color: 0x0b0604, roughness: 0.75 }),
-      [0, 0, 4.0],
+      [0, 0, 11],
     );
     s.add(floor);
-    s.add(armchair());
+    chair.scale.set(CHAIR, CHAIR, CHAIR * 0.82); // the wall is close behind it
+    chair.position.set(0, -0.24, -1.42); // its paws sink into the earth, or his feet would not reach it
+    s.add(chair);
     // the taproot, coming down from the light
     const curve = new THREE.CatmullRomCurve3([
         v(1.3, 17, -1.4),
@@ -252,7 +209,7 @@ export class Lair {
     const k = this.krot,
       r = k.rig,
       s = k.scale,
-      sit = P.sit(r, { y: 0.9 / s + 0.1 });
+      sit = P.sit(r, { y: 1.1 / s + 0.1 });
     this.sip = Math.max(0, Math.sin(t * 0.6)) ** 6 * (this.calm === false ? 0 : 1);
     const root = this.pull * 0.55 + Math.sin(t * 37) * 0.012 * this.pull;
     k.group.position.y = AT.y + Math.max(0, root - 1.3); // he does not let go, so he leaves with it

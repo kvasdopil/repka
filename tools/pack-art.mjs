@@ -54,6 +54,15 @@ const SKINS = {
   "kolobok-color": [2048, 84],
   "kolobok-normal": [2048, 86],
 };
+// things: the same, and how rough and how much of a metal
+const THINGS = {
+  "kreslo-color": [2048, 84],
+  "kreslo-normal": [2048, 86],
+  "kreslo-surface": [1024, 84],
+  "disk-color": [1024, 84],
+  "disk-normal": [1024, 86],
+  "disk-surface": [512, 84],
+};
 const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
 
 /** Two leaves side by side in colour, then the same two as white shapes on black: a JPEG has no transparency of its own. */
@@ -203,7 +212,7 @@ export async function packArt(root, dist) {
   ];
   const list = await Promise.all([
     ...Object.entries(SCENE).map(([n, [w, q]]) => uri(n, `tex-${n}`, w, q)),
-    ...Object.entries({ ...VIEWS, ...SKINS }).map(([n, [w, q]]) => uri(n, n, w, q)),
+    ...Object.entries({ ...VIEWS, ...SKINS, ...THINGS }).map(([n, [w, q]]) => uri(n, n, w, q)),
     leafAtlas(find).then((b) => ["leaf", "data:image/jpeg;base64," + b.toString("base64")]),
   ]);
   fs.writeFileSync(

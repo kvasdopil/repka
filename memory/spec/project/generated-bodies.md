@@ -2,7 +2,7 @@
 
 Status: Active (2026-12-28)
 
-How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok came this way.
+How a person, an animal or [a thing](#a-thing) comes out of Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok came this way.
 
 Related documents:
 
@@ -27,6 +27,8 @@ Related documents:
 - A white figure on a light sheet is cut by empty columns between the views, not by its difference from the background: that ate the head.
 - A strong woman comes out as a man unless the prompt says her age, a feminine face and the shape of her jaw and brows. Make several sheets and choose.
 - Nothing hangs free: braids tucked in, no long skirt. What is stiff stays away from the head and the elbows.
+- A thing has a preamble of its own, `use: "thing"` (`kreslo-turn.jpg`). Its size goes into the prompt as numbers, taken from what the code builds now, so that whoever sits on it or holds it need not move.
+- Ornaments are named exactly, and every sheet is looked at for signs: "a sun wheel with six bent spokes" came out as a kolovrat, which neo-Nazis wear. A plain braid is safe, a turnip is better.
 - An animal stands on all four legs in all three views, with its back level, daylight between the legs and a short tail. Its mouth is drawn a little open, or there will be nothing inside to open: tongue and fangs have to be there.
 
 ## Generate
@@ -111,6 +113,18 @@ The generator gives a face about one percent of a 4096 picture, and the game hal
 - An egg is pressed into a ball at the end (`FLAT`): the arms are not squeezed, they come down with their shoulders.
 - The simplified mesh tears teeth as small as his. `teeth.py` pushes what is left of them back into the throat, paints that dark and sets two new rows in front, the lower one on `jaw`. Their enamel lies on a free spot of the picture.
 - The generator bakes bread as smooth as leather. `kolobok()` in `paint.py` lays grain into the colour and the relief, and flour on whatever looks up. Red-brown looks like raw meat in the evening: the crust goes towards yellow, and most of what `save()` calls skin is taken away.
+
+## A thing
+
+The mole's armchair, `kreslo`, was the first, the plate of the guest barbell, `disk`, the second. A thing has no bones, so two paid steps fall away: only the model is bought (70 credits), and the full mesh is slimmed here.
+
+1. Draw it with `use: "thing"`, generate it from three views and export the full GLB. As it comes, squeezed (16 MB for two million triangles), it goes to `models/source/<name>.glb`; plain it would be 62. The plate came with one picture as a PNG of 13 MB; as a JPEG it takes 3.
+2. `tools/thing.sh <name>`: `thing.py` cuts it to 24 000 triangles (8 000 for the plate, `FEW`: four of them hang on one bar), lays them out anew and lets Cycles carry over the colour, the small forms, the shade, the roughness and the metal. Half a minute.
+3. The generator knows no metal: brass came out with 0.04 of it, the rubbed rim of the plate with none, and leather as dry as cloth. A function under `REPAIR` in `thing.py` finds each material by its colour and its place and sets it right.
+4. Three pictures in `THINGS` of `tools/pack-art.mjs`, then `thing("<name>")` from `src/world/thing.js`: one unit high, on its feet, front to +z.
+
+- Whoever sits on it sits on a drawn cushion, not on the box that was there before. The mole's seat went up by 20 cm and the chair down by 24; the wall behind him moved back to make room.
+- `barbell()` in `src/world/iron.js` takes a plate as well as a material, and turns every copy its own way, so that the same chip is not seen twice.
 
 ## Look
 

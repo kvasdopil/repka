@@ -5,6 +5,7 @@ import { rnd, v } from "../kit/random.js";
 import { cyl, mesh } from "../kit/shapes.js";
 import { barbell, bucket, kettlebell } from "./iron.js";
 import { groundH, SPOT } from "./terrain.js";
+import { thing } from "./thing.js";
 import { onLang, tr } from "../lang/index.js";
 
 const put = (scene, o, x, z, y = 0, yaw = 0) => {
@@ -311,7 +312,14 @@ export async function props(W, scene, rock) {
     put(scene, kettlebell(r, m), x, z, 0, rnd(0, 3));
   P.goldBell = put(scene, kettlebell(0.24, MAT.gold), S.barn.x + 2.3, S.barn.z + 2.8);
   P.goldBell.scale.y = 1.25;
-  const spare = put(scene, barbell([0.62, 0.5], 2.6, 0.04, MAT.rust), 7.6, -2.2, 0.62, 0.5);
+  const spare = put(
+    scene,
+    barbell([0.62, 0.5], 2.6, 0.04, await thing("disk")),
+    7.6,
+    -2.2,
+    0.62,
+    0.5,
+  );
   W.spare = spare;
 
   // crockery, all of it too small
