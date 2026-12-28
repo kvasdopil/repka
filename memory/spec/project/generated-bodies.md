@@ -53,12 +53,13 @@ The GLB goes to `models/source/<name>.glb` and is committed, 5 to 20 MB each: wi
 1. `tools/hero/unpack.py`: a line with the scale and the shift. The body becomes 2 m high, soles at zero, middle at `x = 0`.
 2. The face, see [below](#a-sharp-face).
 3. `tools/hero/armpit.py`, for arms that melted into the body, see [below](#arms-that-melted-into-the-body).
-4. `tools/hero/<name>.py`: which bone moves what, and the numbers of the stance. Start from `babka.py`; `body.py`, `skeleton.py` and `tail.py` are shared. A person whose mouth was modelled shut gets a line in `tools/hero/slit.py`: it cuts the mesh along both lips, so that the jaw opens a dark mouth and does not pull the upper lip down to the chin.
-5. `tools/hero/paint.py`: a function with the person's name, also when the picture needs no repair.
-6. `tools/pack-art.mjs`: both pictures in `SKINS`.
-7. `src/characters/looks.js`: `paint`, `fuzz: 0`, and the size of the pupil. `drawnEyes` when the painted eyes look better than the balls. Strands that `src/characters/hair.js` grew on the sculpted body go away.
-8. `tools/hero.sh <name>`, then `npm run build -- art`.
-9. The round portrait next to the lines, when it no longer looks like the body: a picture with `use: "bust"` and a line in `BUSTS` of `tools/pack-art.mjs`. The head, ears included, has to stay well inside the circle.
+4. `tools/hero/mouth.py`, for a person whose mouth was modelled shut, see [below](#a-mouth-that-was-modelled-shut).
+5. `tools/hero/<name>.py`: which bone moves what, and the numbers of the stance. Start from `babka.py`; `body.py`, `skeleton.py` and `tail.py` are shared.
+6. `tools/hero/paint.py`: a function with the person's name, also when the picture needs no repair.
+7. `tools/pack-art.mjs`: both pictures in `SKINS`.
+8. `src/characters/looks.js`: `paint`, `fuzz: 0`, and the size of the pupil. `drawnEyes` when the painted eyes look better than the balls. Strands that `src/characters/hair.js` grew on the sculpted body go away.
+9. `tools/hero.sh <name>`, then `npm run build -- art`.
+10. The round portrait next to the lines, when it no longer looks like the body: a picture with `use: "bust"` and a line in `BUSTS` of `tools/pack-art.mjs`. The head, ears included, has to stay well inside the circle.
 
 ### A sharp face
 
@@ -80,6 +81,18 @@ The generator joins a thick arm to the ribs from the elbow up, and Ded's pelt to
 - Slits that the generator left in the clothes are sewn up first. They gape when an arm moves, and an open one leaves a hole in the new skin.
 - `cap` in `body.py` says which points are new, `below` how far under the end of the cut a point is.
 - What lay on the arm and hangs on its own now, like the sides of the pelt, is drawn in to the back in `<name>.py`, or it stands out like a wing itself.
+
+### A mouth that was modelled shut
+
+Between the lips there is only a painted line. A jaw then drags the skin round it down: Babka's moustache went to her chin, Vnuchka's lower lip hung out like a tongue, and Ded talked with a shut mouth and a moving beard. Whoever talks needs a real one: Ded, Babka, Vnuchka and Repka have it.
+
+- `MOUTHS` in `tools/hero/mouth.py` holds the line between the lips, corner to corner, read off a front view of the painted face, and how far the jaw reaches: up from the neck, towards the ears, to the sides. A line there is all that another person needs.
+- The mesh is cut along the line. The lower lip goes with the jaw, the upper one stays, a corner takes half, so the mouth opens in an oval. Behind it come a palate, a tongue and two rows of teeth. `room` is a free place for them on the picture; Repka's has none, so hers grows by a strip on top.
+- `above`, `below` and `long` are the teeth. Twelve in a row suit Babka's wide mouth; in Vnuchka's narrow one they looked like a comb, so she has eight, and longer ones. `size` makes teeth and throat larger, for a mouth as wide as Repka's, and `rise` lifts the lower row over the lip: she is seen from below, and there it would not show.
+- Under a moustache the corners of the line are guessed: Ded's lie where his moustache falls over them. `chin` lets his whole beard go with the jaw.
+- The new points face as the smooth skin did before the cut (`facing`), or every flat triangle round the lips shows.
+- The inside is dry (roughness 1, no skin). Wet, it glitters.
+- Both walls of the throat have to end in the very corner of the lips, or the sky shines through the gap.
 
 ### A person with a tail
 
@@ -119,7 +132,7 @@ In the studio (`index.html#view-<name>`), then in the yard, in that character's 
 
 - Eyes: deep enough that the lids cut them, and visible when calm.
 - Neck and collar: not a black hole under the chin. What stands round the face goes into the `head` part, where the shade is weaker. A face that grows out of the body, like Repka's, stays in the `body` part, or its material ends in a jagged rim.
-- Mouth: wide open (`VIEW.list[0].jaw = 1`), from the front and from the side.
+- Mouth: wide open (`VIEW.list[0].jaw = 1`), from the front and from both sides, and shut, when no teeth may come through the lips.
 - Arms up: shoulders do not sink, nothing stiff goes through the head, no tear at the armpit, and daylight between the arm and the ribs, also from behind.
 - Bent forward: trousers do not come through what lies over them.
 - Standing calmly, from the front: when the thighs turn outwards and the belly hangs over them like a bag, the knee joint is not in front of the line from hip to foot. A pose turns the thigh by where the knee points at rest, so on thin legs a few centimetres decide it.

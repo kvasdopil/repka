@@ -40,7 +40,7 @@ stiff(((np.hypot(x, z - 1.19) < .115) & (y < -.24)).astype(float), one(hips=.6, 
 for k in np.unique(piece):
     m = piece == k
     if k != np.bincount(piece).argmax(): stiff(m.astype(float), one(**{"hips": .8, "thigh" + ("L" if x[m].mean() > 0 else "R"): .2}))
-jaw(W, ss(1.822, 1.812, z) * ss(1.735, 1.76, z) * ss(-.03, -.07, y) * ss(.10, .07, ax) * .9)  # lower lip and chin
+jaw(W, bite)
 P = stance.pose(W)
 # --- out
 flesh = skin * np.clip(W[:, arms].sum(1), 0, 1) * (W[:, hand].sum(1) < .5) * (z > 1.25); rough = smooth(np.clip(surface[:, 1], .25, .95) * (1 - skin) + .55 * skin, 1)

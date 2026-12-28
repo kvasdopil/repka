@@ -5,7 +5,6 @@ from mathutils.kdtree import KDTree
 from body import V, at, ax, col, n, piece, ss, uv, vi, x, y, z
 from place import WHO, painted
 from raster import pixels
-from slit import above
 im = bpy.data.images.load(at("color.jpg")); w, h = im.size; px = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(h, w, 4)
 def ded():
     """An evening sun is painted into his right arm: its broad tones are taken from the left one."""
@@ -76,7 +75,7 @@ def krot():
         if (p := pixels(q, w, h, .05, 1)) is not None: face[p[0], p[1]] = True
     m = face & (tone > .12) & ((abs(r - b) < .06) | (r < .55)); rgb[m] = np.array([.07, .07, .08])
 def repka():
-    """A turnip has no nipples: the skin round them grows over. What opens between the lips is dark."""
+    """A turnip has no nipples: the skin round them grows over."""
     gain = np.ones((n, 3)); flat = np.zeros((h, w), bool); G = np.ones((h, w, 3), np.float32); front = y < -.2
     for s in (1, -1):
         far = np.hypot(x - s * .24, z - 1.41); r, g, b = col.T; m = front & (far < .07); q = np.argmax(np.where(m, r - g, -1)); far = np.hypot(x - x[q], z - z[q])
@@ -84,9 +83,6 @@ def repka():
     for q, k in zip(uv.reshape(-1, 3, 2), gain[vi.reshape(-1, 3)]):
         if abs(k - 1).max() < .01 or (p := pixels(q, w, h, .12, 2)) is None: continue
         G[p[0], p[1]] = k[0] * (1 - p[2] - p[3]) + k[1] * p[2] + k[2] * p[3]; flat[p[0], p[1]] = True
-    lips = (abs(above(WHO, V)) < 1.1) & (ax < .052) & (y < -.28)
-    for q in uv.reshape(-1, 3, 2)[lips[vi.reshape(-1, 3)].all(1)]:
-        if (p := pixels(q, w, h, 0, 0)) is not None: G[p[0], p[1]] = .22; flat[p[0], p[1]] = True
     px[..., :3] = np.clip(px[..., :3] * G, 0, 1); return flat
 def gus():
     """White feathers came out as grey as a wet day: they are lifted and lose their yellow. The belt and what is dark stay, the beak is lit up."""

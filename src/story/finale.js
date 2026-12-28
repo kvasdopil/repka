@@ -160,7 +160,8 @@ export async function finale(g) {
 
   // everybody gets up and looks up
   const above = () => tall(g, [7.6, 1.5, 9.0], [-1.7, 4.4, 1.2], 48, { far: 1.3, key: 0.9 }),
-    below = () => tall(g, [-0.6, 8.6, 6.2], [4.6, 0.3, 2.4], 48, { far: 1.25, key: 2.2 });
+    below = () => tall(g, [-0.6, 8.6, 6.2], [4.6, 0.3, 2.4], 48, { far: 1.25, key: 2.2 }),
+    closer = () => g.cam.face(rp, { up: -0.6, dist: 1.8 }); // from the ground nobody can see that it is her mouth that talks
   await g.cut(() => {
     for (const a of people) {
       const [x, z] = CROWD[a.name],
@@ -193,7 +194,7 @@ export async function finale(g) {
   await ui.say("repka", "Кто. Прервал. Сушку.");
   below();
   await ui.say("ded", "…Мы это. На ужин хотели.");
-  above();
+  closer();
   await ui.say(
     "repka",
     "Меня? В суп? Я тридцать лет под землёй. На одном перегное. Без единого читмила.",

@@ -3,7 +3,6 @@ import os, sys; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import bpy, json, struct, numpy as np
 from place import SOURCE, WHO, at
 from skeleton import BID, BONES, THEIRS
-from slit import LINES, slit
 # what stands the mesh on the ground at our height, and how far round a point its colour is looked up, in pixels
 SCALE, SHIFT, SPREAD = {"ded": (2.0874, (.0106, .0134, -.0266), (-8, -3, 0, 3, 8)), "babka": (2 / .98014, (-.004, 0, 0), (-6, -2, 2, 6)), "vnuchka": (2 / .998047, (0, 0, 0), (-4, 0, 4)), "zhuchka": (1.563, (0, 0, 0), (-4, 0, 4)), "koshka": (2, (0, .24, 0), (-4, 0, 4)), "myshka": (2, (-.004, .22, 0), (-4, 0, 4)), "krot": (2.004, (-.004, -.08, 0), (-4, 0, 4)), "repka": (2 / .998, (0, 0, 0), (-4, 0, 4)), "gus": (2 / .998, (0, 0, 0), (-4, 0, 4))}[WHO]
 raw = open(SOURCE, "rb").read(); size = struct.unpack("<I", raw[12:16])[0]; J = json.loads(raw[20:20 + size]); B = raw[28 + size:]
@@ -42,7 +41,6 @@ if skin:
     bone = np.array([BID[THEIRS[k]] for k in names]); who, how = accessor(at_["JOINTS_0"]).astype(int), accessor(at_["WEIGHTS_0"]).astype(float)
     for k in range(4): np.add.at(W, (same, bone[who[:, k]]), how[:, k])
 W = (W / times[:, None])[used]
-if WHO in LINES: V, t, c, W, piece = slit(WHO, V, vi.reshape(-1, 3), corner.reshape(-1, 3, 2), W, piece); vi, corner, n = t.ravel(), c.reshape(-1, 2), len(V)
 # --- pictures
 def look(name):
     im = bpy.data.images.load(at(name)); w, h = im.size; px = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(h, w, 4)[..., :3]; c = np.zeros((n, 3)); k = np.zeros(n)

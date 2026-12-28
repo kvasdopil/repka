@@ -30,7 +30,7 @@ W, near, rest = limbs(1.29, (ax > .5) & (abs(z - .9) < .03), np.interp(z, [1.29,
 w = W0 / W0.sum(1, keepdims=True); head = np.maximum(w[:, BID["head"]] + w[:, BID["neck"]] * .5, beard * (.35 + .65 * ss(1.56, 1.74, z)))
 head = np.maximum(head, ss(1.78, 1.84, z)); head *= ss(.20, .12, y + (1.9 - z) * .3); head *= ss(.24, .15, ax) * (1 - ss(.35, .65, pelt) * ss(1.86, 1.80, z))
 W = trunk(W, rest, near, waist=(.92, 1.08), ribs=(1.12, 1.30), head=head, clav=ss(.10, .30, ax) * ss(1.30, 1.50, z) * .8, neck=ss(1.64, 1.74, z) * ss(.22, .1, ax) * .6)
-jaw(W, beard * ss(1.845, 1.80, z) * ss(1.55, 1.68, z) * .8)  # the mouth is under the moustache: the beard drops when he roars
+jaw(W, bite)  # the beard drops when he roars
 # cut off from his arms, the sides of the pelt would stand out like wings when he lifts them: they lie closer to his back
 V[:, 0] -= np.sign(x) * np.maximum(ax - .25, 0) * .65 * ss(0, .16, below) * np.maximum(smooth(pelt, 1), cap == -2) * (1 - near) * ss(.10, .20, y)
 P = stance.pose(W)

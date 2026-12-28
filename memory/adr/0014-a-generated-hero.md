@@ -28,7 +28,7 @@ How it is done, step by step, is in [Generated bodies](../spec/project/generated
 
 ## Trade-offs
 
-- The numbers in `tools/hero/ded.py`, `babka.py`, `vnuchka.py`, `zhuchka.py`, `koshka.py`, `myshka.py`, `krot.py`, `repka.py` and `gus.py`, the creases in `armpit.py` and the marks in `portrait.py` and `slit.py`, belong to these nine meshes. Another source needs them measured again; `body.py`, `skeleton.py`, `tail.py` and `beast.py` stay.
+- The numbers in `tools/hero/ded.py`, `babka.py`, `vnuchka.py`, `zhuchka.py`, `koshka.py`, `myshka.py`, `krot.py`, `repka.py` and `gus.py`, the creases in `armpit.py` and the marks in `portrait.py` and `mouth.py`, belong to these nine meshes. Another source needs them measured again; `body.py`, `skeleton.py`, `tail.py` and `beast.py` stay.
 - The source meshes, 99 MB for the nine of them, are in the repository (`models/source`): a body cannot be fitted again without its mesh, and the generator never makes the same one twice. A clone pays for that in size; the built game does not contain them.
 - The arms of Ded, Babka, Vnuchka, Koshka and Repka are 5%, 14%, 10%, 4% and 4% longer and their hands 16%, 12%, 12%, 8% and 8% larger than generated, or a bar would pass through the head. Myshka holds no bar; her hands are 10% larger only because they have to look too big. Krot and Gus are as they were generated.
 - Light painted into a picture stays there. An evening sun was on Ded's right arm; `paint.py` takes its broad tones from the left one.

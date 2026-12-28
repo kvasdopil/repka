@@ -5,7 +5,7 @@ import numpy as np
 from mathutils.geometry import delaunay_2d_cdt
 from place import WHO, at
 from raster import load, sample, store
-from slit import split
+from split import split
 # the crease, measured on sections of the mesh. ribs: how far from the middle the arm begins, by height, in front and behind; bust: how much further out the cut passes a chest that stands out before the crease; back: where the pelt begins behind the arm; top: how high the cut goes beside the ribs and under the pelt
 # paint: plain pieces of the picture, left, top, right and bottom, for the arm, the trunk and the inside of the pelt
 CUTS = {"ded": dict(low=1.22, ribs=[(1.22, .28, .28), (1.26, .272, .272), (1.30, .284, .284), (1.34, .267, .267), (1.38, .267, .267), (1.42, .275, .275), (1.46, .29, .29)], back=[(1.26, .20), (1.30, .213), (1.34, .222), (1.38, .223), (1.42, .217), (1.46, .187), (1.50, .15), (1.56, .107)], top=(1.465, 1.56),

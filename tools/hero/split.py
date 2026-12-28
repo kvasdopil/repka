@@ -1,12 +1,5 @@
-"""A mouth that was modelled shut: the mesh gets an edge along the upper lip and one along the lower, so that a jaw opens what is between them and does not pull the lip down to the chin."""
+"""Gives a mesh an edge where it needs one: the armpits and the mouths are cut along it."""
 import numpy as np
-# how high the line between the lips runs, from the right corner of the mouth to the left one, and half of its thickness
-LINES = {"repka": ((-.045, -.03, -.015, 0, .015, .03, .045), (1.677, 1.6815, 1.682, 1.681, 1.681, 1.6775, 1.6725), .0022)}
-
-
-def above(who, V):
-    """How far over the line a point is, in halves of its thickness: 1 is the upper lip, -1 the lower."""
-    xs, zs, half = LINES[who]; return (V[:, 2] - np.interp(V[:, 0], xs, zs)) / half
 
 
 def split(V, T, C, f, near, *more):
@@ -28,11 +21,4 @@ def split(V, T, C, f, near, *more):
         by, k = np.array(by), np.array(k)
         def grow(q): m = q[by[:, 0]] * (1 - k.reshape(-1, *[1] * (q.ndim - 1))) + q[by[:, 1]] * k.reshape(-1, *[1] * (q.ndim - 1)); return np.concatenate([q, m.astype(q.dtype)])
         V, more = grow(V), [grow(q) for q in more]
-    return V, T, C, *more
-
-
-def slit(who, V, T, C, *more):
-    """Cuts the triangles `T` with corners `C` of the picture along both lips."""
-    for level in (1, -1):
-        f = above(who, V) - level; V, T, C, *more = split(V, T, C, f, (abs(V[:, 0]) < .085) & (abs(f) < 25) & (V[:, 1] < -.2), *more)
     return V, T, C, *more

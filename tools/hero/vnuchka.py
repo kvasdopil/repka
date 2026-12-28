@@ -29,7 +29,7 @@ stiff(((np.hypot(x - .01, z - 1.24) < .085) & (y < -.15)).astype(float), one(spi
 stiff(((np.hypot(x, z - 1.26) < .055) & (y > .14)).astype(float), one(spine=1))  # the nut on the braid
 book = (x > .085) & (x < .31) & (z > .97) & (z < 1.215) & (y < np.interp(z, [.97, 1.21], [-.12, -.11])) & ~near
 stiff(smooth(book.astype(float), 1), one(hips=.6, thighL=.4))
-jaw(W, ss(1.815, 1.806, z) * ss(1.745, 1.765, z) * ss(-.01, -.05, y) * ss(.08, .05, ax) * .9)  # lower lip and chin
+jaw(W, bite)
 P = stance.pose(W)
 # --- out
 flesh = skin * np.clip(W[:, arms].sum(1), 0, 1) * (W[:, hand].sum(1) < .5) * (z > 1.25); rough = smooth(np.where(hair > .5, .7, np.clip(surface[:, 1], .3, .95)) * (1 - skin) + .55 * skin, 1)

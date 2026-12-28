@@ -11,6 +11,8 @@ surface = d["surface"] if "surface" in d else None
 n = len(V); x, y, z = V.T; ax = abs(x)
 cap = d["cap"] if "cap" in d else np.zeros(n)  # the skin that armpit.py put on its cut: 1 the arm, -1 the trunk, -2 the inside of a pelt
 below = d["below"] if "below" in d else None  # how far under the end of that cut
+bite, inside = (d[k] if k in d else np.zeros(n) for k in ("jaw", "inside"))  # from mouth.py: how much of the jaw a point takes; .5 the edge of a lip, 1 the throat, 2 the teeth
+facing = d["facing"] if "facing" in d else np.zeros((n, 3))  # and the way the skin round the lips faced before they were cut
 F = vi.reshape(-1, 3); E = np.unique(np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0)
 theirs = {k: np.array(v) for k, v in json.load(open(at("joints.json"))).items()}
 limb = [i for i, k in enumerate(BONES) if k[-1] in "LR" and not k.startswith("clav")]
@@ -59,7 +61,7 @@ def trunk(W, rest, near, waist, ribs, head, clav, neck):
     m = near & ~fist; soft[m] = smooth(W, 4)[m]; return np.where(fist[:, None], smooth(W, 1, .6), soft)
 
 
-def jaw(W, k): W[:, BID["jaw"]] += W[:, BID["head"]] * k; W[:, BID["head"]] *= 1 - k
+def jaw(W, k): W[inside > 0] = one(head=1); W[:, BID["jaw"]] += W[:, BID["head"]] * k; W[:, BID["head"]] *= 1 - k
 
 
 def frame(a, b): a = unit(np.asarray(a, float)); b = np.asarray(b, float); b = unit(b - a * (a @ b)); return np.stack([a, b, np.cross(a, b)], 1)
@@ -144,7 +146,7 @@ class Part: pass
 def save(P, W, stance, aux, tuck, part, names, meta, dark=1.):
     """`aux`: flesh that swells, roughness, skin. `tuck`: what goes down the throat on demand, or is so thin that the sun shines through. `dark`: how much of the shade stays."""
     from sdf import write
-    N = normals(P); ao = 1 - (1 - shade(P, N)) * dark; key = np.round(uv * 65535).astype(np.int64)
+    N = normals(P); m = np.linalg.norm(facing, axis=1) > .5; N[m] = unit(game(facing[m]) @ stance.A["head"].T); ao = 1 - (1 - shade(P, N)) * dark; aux = np.where(inside[:, None] > 0, (0, 1, 0), aux); ao[inside > 1] = .6; key = np.round(uv * 65535).astype(np.int64)
     # one point per corner of the picture
     _, first, back = np.unique(np.stack([vi, key[:, 0], key[:, 1]], 1), axis=0, return_index=True, return_inverse=True); own = vi[first]; idx = back.ravel().reshape(-1, 3); most = np.array([np.bincount(part[f], minlength=3).argmax() for f in F])
     def cut(sel):
