@@ -1,5 +1,8 @@
 // The body language of the yard. Coordinates are in character units: a person is about 1.8 tall before scaling.
+import * as THREE from "three";
 import { clamp, OFF, poseLerp } from "../engine/rig.js";
+
+const V3 = THREE.Vector3;
 
 const mix = (a, b, k) => a + (b - a) * k;
 const mix3 = (a, b, k) => a.map((x, i) => mix(x, b[i], k));
@@ -25,14 +28,36 @@ function raised(r, p) {
     0.03,
   ];
 }
-// a fist held up shows its back to the side: the thumb looks behind
-const FIST_UP = { gB: [0, 0, -1], dB: [0, 1, 0], grip: 1, fist: 1 };
+// a fist held up shows its back to the side, and with nothing in it the wrist stays straight whichever way the forearm leans
+const FIST_UP = { palms: 1, fist: 1 };
 
 /** Both fists around a bar through [x, y, z]; `w` is the half width of the grip, `tilt` lifts the left side. */
 export function onBar(r, p, [x, y, z], w, { dir = [0, 1, 0], tilt = 0, sides = "LR" } = {}) {
   if (sides.includes("L")) r.grip(p, "L", [x + w, y + tilt * w, z], [-1, -tilt, 0], dir);
   if (sides.includes("R")) r.grip(p, "R", [x - w, y - tilt * w, z], [1, tilt, 0], dir);
   return p;
+}
+
+/** An arm by the directions of its two halves, each [out, up, ahead] as the chest sees it: it leans and turns with the trunk. */
+export function arm(r, p, s, upper, fore) {
+  const { l1, l2 } = r.limb["arm" + s],
+    x = s === "L" ? 1 : -1,
+    chain = ["spine", "chest"],
+    at = r.follow(p, chain),
+    axis = (...v) => r.follow(p, chain, new V3(...v).add(r.rest.chest)).sub(at),
+    [X, Y, Z] = [axis(x, 0, 0), axis(0, 1, 0), axis(0, 0, 1)],
+    along = ([a, b, c], l) =>
+      new V3().addScaledVector(X, a).addScaledVector(Y, b).addScaledVector(Z, c).setLength(l),
+    elbow = along(upper, l1),
+    hand = along(fore, l2).add(elbow),
+    pole = elbow.clone().addScaledVector(hand, -elbow.dot(hand) / hand.lengthSq());
+  // the shoulder comes along with the hand: measured from where it was, the arm folds up and the elbow drops
+  let from = r.shoulder(p, s);
+  for (let i = 0; i < 4; i++) from = r.shoulder(p, s, from.add(hand));
+  return r.over(p, {
+    ["h" + s]: from.add(hand).toArray(),
+    ["e" + s]: pole.normalize().toArray(),
+  });
 }
 
 export const stand = (r) =>
@@ -55,21 +80,16 @@ export const lats = (r, k = 1) => {
 };
 
 export const doubleBiceps = (r, k = 1) => {
-  const a = r.rest.armL,
-    l = r.limb.armL.l1;
-  return poseLerp(
-    lats(r),
-    r.over(stand(r), {
-      hB: [a.x + l * 0.62, a.y + l * 0.92, 0.1],
-      eB: [1, 0.1, -0.2],
+  const p = r.over(stand(r), {
       chest: [-0.16, 0, 0],
       head: [-0.05, 0.35, 0],
       shrug: 0.4,
       ...FIST_UP,
       fL: [r.rest.footL.x + 0.08, r.rest.footL.y, 0.1],
     }),
-    k,
-  );
+    upper = [1, 0.1, 0],
+    fore = [-0.28, 1, 0.2]; // upright although the chest leans back, or the fists come before the face
+  return poseLerp(lats(r), arm(r, arm(r, p, "L", upper, fore), "R", upper, fore), k);
 };
 
 /** The crab: a bow over two fists that press on each other at the belt, everything between the neck and the elbows stands up. The face stays with the audience. */
@@ -184,8 +204,9 @@ export const victory = (r) => {
   return r.over(p, {
     hR: [a.x - 0.15 * arm, a.y + 0.87 * arm, 0.04],
     eR: [-1, -0.1, 0.2],
-    gR: [0, 0, -1],
-    dR: [0, 1, 0],
+    gR: [0, 0, 0],
+    dR: [0, 0, 0],
+    palms: 1,
     hL: [r.rest.armL.x + 0.06, r.rest.armL.y - 0.33, 0.05],
     eL: [0.64, -0.6, -0.6],
   });
@@ -315,6 +336,7 @@ export function oneHand(r, k = 1, { tilt = 0, dip = 0 } = {}) {
     eR: [-1, -0.5, 0.1],
     shrug: 0.4,
     fist: 1,
+    palms: 1,
   });
   r.grip(p, "R", raised(r, p), [1, tilt, 0], [0, 1, 0]);
   return poseLerp(from, p, k);
@@ -365,6 +387,7 @@ export function split(r, k, { by = 0.25, tilt = 0 } = {}) {
     tB: [mix(0, -1.3, k), mix(0.2, 1.45, k), 0],
     kB: [mix(0.2, 0, k), k, mix(1, 0.2, k)], // knees look where the toes do
     shrug: 0.4,
+    palms: 1,
   });
   p.set([mix(0.62, 0.52, k), Math.max(0.12, a.y - drop - 0.62), 0.3], OFF.hL);
   p.set([1, 0.2, -0.3], OFF.eL);
@@ -445,9 +468,9 @@ export function pushup(r, k, { hands = 2, air = 0, wide = 1 } = {}) {
 }
 
 /** Hanging from a bar at height `bar`, elbows never straight; k = 1 brings the chin over it. */
-export function hang(r, k, { bar, w = 0.62, sides = "LR", tuck = 0.5, sway = 0 } = {}) {
+export function hang(r, k, { bar, w = 0.5, sides = "LR", tuck = 0.5, sway = 0 } = {}) {
   const a = r.rest.armL,
-    drop = mix(overhead(r) - a.y, -0.04, k),
+    drop = mix(overhead(r) - a.y, 0.06, k),
     dy = bar - drop - a.y,
     h = r.rest.hips.y,
     one = sides.length < 2;
@@ -459,10 +482,13 @@ export function hang(r, k, { bar, w = 0.62, sides = "LR", tuck = 0.5, sway = 0 }
     fB: [r.rest.footL.x * 0.6, r.rest.footL.y + dy + 0.1 * tuck, -0.18 * tuck - sway * 0.6],
     tB: [0.7, 0, 0],
     kB: [0.3, 0, 1],
-    eB: [1, -0.5, 0.1],
+    // out to the side while he hangs and down once his shoulders come up to the bar: from there "out" is up and ahead
+    eB: mix3([1, -0.5, 0.1], [0.3, -1, -0.1], k),
     shrug: 1 - k * 0.6,
+    palms: 1,
   });
-  return onBar(r, p, [0, bar, 0], one ? 0.24 : w, { sides });
+  // the forearms come forward as he rises, and the fists turn round the bar with them
+  return onBar(r, p, [0, bar, 0], one ? 0.24 : w, { sides, dir: [0, 1, 0.5 * k] });
 }
 
 /** The arms are busy being folded; the beard does the work. `top` is the height of the crown. */

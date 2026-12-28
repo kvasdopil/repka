@@ -156,11 +156,9 @@ export class Rig {
       put("f" + s, R["foot" + s]);
       put("k" + s, new V3(x * 0.35, 0, 1));
       if (!this.quad) {
-        // for a beast both are turns of a paw, and at rest there are none
+        // for a beast this is the turn of a paw, and at rest there is none
         p.set([0, x * 0.18, 0], OFF["t" + s]);
-        put("g" + s, new V3(0, 0, 1));
       }
-      put("d" + s, new V3(0, -1, 0));
     }
     return this.over(p, over);
   }
@@ -260,6 +258,46 @@ export class Rig {
       .multiply(lo);
   }
 
+  /**
+   * A hand that is free turns as its forearm does (`own`). One that holds something has its thumb at `g` and its knuckles
+   * at `d`, or, with no `d`, straight on from the forearm, along `dir`. What is free has neither, and not some direction
+   * of its own: on the way from that one to a grip the hand would turn over.
+   */
+  hold(p, s, own, dir, grip) {
+    const g = this.get(p, "g" + s),
+      d = this.get(p, "d" + s),
+      k = Math.min(grip, g.length());
+    if (k < 0.01) return own;
+    d.addScaledVector(dir, Math.max(0, k - d.length()));
+    return own.slerp(
+      between(new V3(0, 0, 1), this.limb["arm" + s].lo.clone().normalize(), g, d),
+      k,
+    );
+  }
+
+  /** How collarbone `s` turns after a hand that is wanted at `to`; the collarbone starts at `from` on a chest turned by `chest`. */
+  collar(p, s, to, from, chest) {
+    const c = "clav" + s,
+      x = s === "L" ? 1 : -1,
+      shrug = p[OFF.ex + 2],
+      r = this.rest["arm" + s].clone().sub(this.rest[c]).normalize().applyQuaternion(chest),
+      dir = to.clone().sub(from).normalize(),
+      q = new Q().setFromUnitVectors(r, dir),
+      a = 2 * Math.acos(Math.min(1, Math.abs(q.w))),
+      up = dir.applyQuaternion(chest.clone().invert()).y,
+      lift = ease((up + 0.1) / 0.9), // a raised arm takes its shoulder along
+      { low, high, hang = 0 } = this.shrugs;
+    return new Q()
+      .slerp(q, (up > 0 ? 0.3 : 0.1) * Math.min(1, 1.6 / (a + 0.01)))
+      .multiply(
+        new Q().setFromAxisAngle(
+          new V3(0, 0, x),
+          shrug * 0.35 * (low + (1 - low) * lift) + high * lift + hang * (1 - lift),
+        ),
+      )
+      .multiply(chest);
+  }
+
   /** How much higher a shoulder is with the arm straight up. */
   get lift() {
     return this.rest.armL.distanceTo(this.rest.clavL) * Math.sin(this.shrugs.high);
@@ -288,56 +326,19 @@ export class Rig {
     const jq = new Q().setFromEuler(e.set(p[OFF.ex] * 0.42, 0, 0));
     b.jaw.quaternion.copy(jq);
     wq.jaw.copy(wq.head).multiply(jq);
-    const grip = p[OFF.ex + 1],
-      shrug = p[OFF.ex + 2];
+    const grip = p[OFF.ex + 1];
     for (const s of ["L", "R"]) {
-      const c = "clav" + s,
-        x = s === "L" ? 1 : -1;
+      const c = "clav" + s;
       this.place(c);
       const T = this.get(p, "h" + s);
-      if (this.quad) this.setWorld(c, wq.chest.clone());
-      else {
-        // the collarbone follows the reach
-        const r = this.rest["arm" + s]
-            .clone()
-            .sub(this.rest[c])
-            .normalize()
-            .applyQuaternion(wq.chest),
-          to = T.clone().sub(wp[c]).normalize();
-        const q = new Q().setFromUnitVectors(r, to),
-          a = 2 * Math.acos(Math.min(1, Math.abs(q.w)));
-        const up = to.clone().applyQuaternion(wq.chest.clone().invert()).y,
-          lift = ease((up + 0.1) / 0.9), // a raised arm takes its shoulder along
-          { low, high, hang = 0 } = this.shrugs;
-        this.setWorld(
-          c,
-          new Q()
-            .slerp(q, (up > 0 ? 0.3 : 0.1) * Math.min(1, 1.6 / (a + 0.01)))
-            .multiply(
-              new Q().setFromAxisAngle(
-                new V3(0, 0, x),
-                shrug * 0.35 * (low + (1 - low) * lift) + high * lift + hang * (1 - lift),
-              ),
-            )
-            .multiply(wq.chest),
-        );
-      }
-      const rh = this.limb["arm" + s].lo.clone().normalize();
+      this.setWorld(c, this.quad ? wq.chest.clone() : this.collar(p, s, T, wp[c], wq.chest));
       this.solveLimb(
         "arm" + s,
         T,
         this.get(p, "e" + s),
         this.quad
           ? () => this.rot(p, "g" + s)
-          : (lo, dir) => {
-              const own = this.inward(lo, dir, s, p[OFF.curl + 2]);
-              if (grip < 0.01) return own;
-              const ax = this.get(p, "g" + s).normalize(),
-                dd = this.get(p, "d" + s);
-              const use = dd.lengthSq() > 0.01 ? dd.normalize() : dir;
-              const full = between(new V3(0, 0, 1), rh, ax, use);
-              return own.slerp(full, grip);
-            },
+          : (lo, dir) => this.hold(p, s, this.inward(lo, dir, s, p[OFF.curl + 2]), dir, grip),
         this.quad ? undefined : (D) => this.reach("arm" + s, D, grip),
       );
       const foot = this.rot(p, "t" + s);
@@ -360,9 +361,17 @@ export class Rig {
       }
   }
 
-  /** Where the arm starts in pose `p`, before the collarbone reaches. */
-  shoulder(p, s, out = new V3()) {
-    return this.follow(p, ["spine", "chest", "arm" + s], null, out);
+  /** Where the arm starts in pose `p`: before the collarbone reaches, or after it has gone for a `hand` wanted there. */
+  shoulder(p, s, hand) {
+    if (!hand) return this.follow(p, ["spine", "chest", "arm" + s]);
+    const c = "clav" + s,
+      from = this.follow(p, ["spine", "chest", c]),
+      chest = this.rot(p, "hipR").multiply(this.rot(p, "spine")).multiply(this.rot(p, "chest"));
+    return this.rest["arm" + s]
+      .clone()
+      .sub(this.rest[c])
+      .applyQuaternion(this.collar(p, s, hand, from, chest))
+      .add(from);
   }
 
   /** The same for any joint at the end of a `chain` from the hips, or for a `point` of the rest stance that moves with that joint. */
@@ -398,11 +407,12 @@ export class Rig {
   /** Wrist position and hand frame that put the closed fist around `at`, with the bar along `axis` and knuckles towards `dir`. */
   grip(pose, side, at, axis, dir) {
     const rh = this.limb["arm" + side].lo.clone().normalize(),
-      q = between(new V3(0, 0, 1), rh, new V3(...axis), new V3(...dir)),
-      o = this.palm(side).applyQuaternion(q);
+      g = new V3(...axis).normalize(),
+      d = new V3(...dir).normalize(),
+      o = this.palm(side).applyQuaternion(between(new V3(0, 0, 1), rh, g, d));
     pose.set([at[0] - o.x, at[1] - o.y, at[2] - o.z], OFF["h" + side]);
-    pose.set(axis, OFF["g" + side]);
-    pose.set(dir, OFF["d" + side]);
+    pose.set(g.toArray(), OFF["g" + side]);
+    pose.set(d.toArray(), OFF["d" + side]);
     pose[OFF.ex + 1] = 1;
     pose[OFF.curl + (side === "L" ? 0 : 1)] = 1;
     return pose;

@@ -167,7 +167,7 @@ export async function pullups(g) {
         hold();
       } else
         st.pose = P.press(r, Math.max(0, Math.min(1, (b - chest) / (reach - chest))), {
-          w: 0.62,
+          w: 0.5,
           dip: push * 0.3,
         });
       d.strain = 1;

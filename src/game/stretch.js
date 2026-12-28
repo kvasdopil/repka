@@ -1,32 +1,10 @@
 // A warm-up for somebody with very big shoulders. The upper arm never gets far above the line of the shoulders, so
 // nobody here reaches for the sky: the trunk does the stretching, and only the forearm goes over the head.
-import * as THREE from "three";
 import { ease, poseLerp } from "../engine/rig.js";
-import { lats, stand } from "./poses.js";
-
-const V3 = THREE.Vector3;
+import { arm, lats, stand } from "./poses.js";
 
 /** Up between a and b, down between c and d: how much of a movement there is at the moment u. */
 const swell = (u, a, b, c, d) => ease((u - a) / (b - a)) * (1 - ease((u - c) / (d - c)));
-
-/** An arm by the directions of its two halves, each [out, up, ahead] as the chest sees it: it leans and turns with the trunk. */
-function arm(r, p, s, upper, fore) {
-  const { l1, l2 } = r.limb["arm" + s],
-    x = s === "L" ? 1 : -1,
-    chain = ["spine", "chest"],
-    at = r.follow(p, chain),
-    axis = (...v) => r.follow(p, chain, new V3(...v).add(r.rest.chest)).sub(at),
-    [X, Y, Z] = [axis(x, 0, 0), axis(0, 1, 0), axis(0, 0, 1)],
-    along = ([a, b, c], l) =>
-      new V3().addScaledVector(X, a).addScaledVector(Y, b).addScaledVector(Z, c).setLength(l),
-    elbow = along(upper, l1),
-    hand = along(fore, l2).add(elbow),
-    pole = elbow.clone().addScaledVector(hand, -elbow.dot(hand) / hand.lengthSq());
-  return r.over(p, {
-    ["h" + s]: hand.add(r.shoulder(p, s)).toArray(),
-    ["e" + s]: pole.normalize().toArray(),
-  });
-}
 
 /** Feet apart: only the left one steps, and the hips go to the middle. */
 const STEP = 0.16;
