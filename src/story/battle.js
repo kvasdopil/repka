@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { ease } from "../engine/rig.js";
 import { mash, reps, timing } from "../exercises/minigames.js";
 import { slowmo } from "../exercises/stage.js";
+import { flail, leap } from "../game/leap.js";
 import * as P from "../game/poses.js";
 import { rnd, v } from "../kit/random.js";
 import { barbell } from "../world/iron.js";
@@ -407,30 +408,23 @@ class Battle {
     g.sound.whoosh(1);
     ui.shout("Полетела!", "low");
     const p0 = rp.group.position.clone();
-    let air = 0;
-    it.act(
-      () =>
-        R.over(P.roar(R), {
-          hipR: [-0.5 * Math.sin(air * Math.PI), 0, 0],
-          fB: [R.rest.footL.x + 0.1, R.rest.footL.y + 0.25 * air, 0.45],
-          tB: [-0.6, 0.2, 0],
-          jaw: 0.8,
-        }),
-      12,
-    );
+    const { x: sole, y: low } = R.rest.footL,
+      down = P.sit(R, { y: 0.3 });
     bend = 0;
-    await g.tween(
-      1.0,
-      (_, u) => {
-        air = u;
-        rp.group.position.y = p0.y + Math.sin(u * Math.PI) * 1.7 - u * 0.4;
-        rp.group.position.z = p0.z - u * 1.6;
-      },
-      (u) => u,
-    );
+    await leap(g, rp, {
+      to: p0.clone().setZ(p0.z - 1.6),
+      time: 1.1,
+      high: 1.5,
+      act: (p) => it.act(() => p, 12),
+      pose: (u, t) =>
+        u > 0.66
+          ? R.over(down, { fB: [sole + 0.16, low + 0.3 * (1 - u), 0.6], jaw: 0.8 }) // legs first
+          : R.over(flail(R, t), {
+              fB: u < 0.22 ? [sole, low, 0.1] : [sole + 0.1, low + 0.36, 0.36],
+            }),
+    });
     g.app.timeScale = 1;
-    rp.group.position.y = p0.y;
-    it.act(() => P.sit(R, { y: 0.3 }), 16);
+    it.act(() => down, 16);
     rp.fire = 0.2;
     rp.strain = 0;
     this.quake(2.2, ["myshka"]);

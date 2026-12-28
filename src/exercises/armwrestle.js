@@ -1,41 +1,70 @@
 // Ded against forty kilos of mouse. Without cheese this cannot be won.
 import * as THREE from "three";
-import { ease } from "../engine/rig.js";
+import { ease, OFF } from "../engine/rig.js";
+import { thrown } from "../game/leap.js";
 import * as P from "../game/poses.js";
 import { SPOT } from "../world/terrain.js";
 import { mash } from "./minigames.js";
 import { slowmo, Stage } from "./stage.js";
 
-const VIEW = [[-0.9, 1.75, 5.6], [-0.75, 0.95, 0], 40];
+const VIEW = [[-0.9, 1.75, 5.6], [-0.75, 0.95, 0], 40],
+  AWAY = 1.56, // of Ded from the stump: his elbow comes down on its edge
+  SWING = 0.36, // the length of the arc
+  RISE = 0.7, // how steeply his hand stands; hers makes a right angle with it
+  PALM = 0.03; // from the middle of her fist to the middle of her hand
 
 /** Resolves true when the mouse goes down. `cheese` is whether Ded has the argument ready. */
 export async function armwrestle(g, cheese) {
   const S = SPOT.stump,
-    st = new Stage(g, S.x + 1.42, S.z, -Math.PI / 2).enter(),
+    st = new Stage(g, S.x + AWAY, S.z, -Math.PI / 2).enter(),
     { d, r } = st,
     ui = g.ui,
     m = g.cast.myshka,
     top = st.y + 0.64,
     stump = g.W.props.stump;
-  g.cast.w.myshka.place(S.x - 0.52, S.z - 0.02, Math.PI / 2);
+  g.cast.w.myshka.place(S.x - 0.54, S.z - 0.02, Math.PI / 2);
   m.script = true;
-  let w = 0;
-  const H = new THREE.Vector3(); // the knot of two fists, swinging over the stump
-  const hold = (k) => {
-    const a = w * 1.35;
-    H.set(S.x + 0.02, top + 0.12 + Math.cos(a) * 0.4, S.z + Math.sin(a) * 0.46);
-    const lean = w;
+  let w = 0,
+    sunk = 0; // how far the stump has given way
+  const H = new THREE.Vector3(), // the knot of two hands, swinging over the stump
+    PAW = new THREE.Vector3(),
+    CROSS = new THREE.Vector3();
+  const hold = (dt) => {
+    const a = w * 1.35,
+      up = Math.cos(a),
+      side = Math.sin(a);
+    H.set(S.x - 0.07, top + 0.1 + up * SWING - sunk, S.z + side * SWING);
     d.group.updateMatrixWorld(true);
     m.group.updateMatrixWorld(true);
-    const h = d.group.worldToLocal(H.clone().add(new THREE.Vector3(0.05, 0.03, 0))),
-      q = m.group.worldToLocal(H.clone().add(new THREE.Vector3(-0.06, -0.02, 0)));
-    st.pose = P.wrestle(r, h.toArray(), { lean });
-    const o = P.wrestle(m.rig, q.toArray(), { kneeling: false, lean: -lean });
-    m.to(o, k, 0.016);
+    st.pose = P.wrestle(r, d.group.worldToLocal(H.clone()).toArray(), {
+      rise: RISE,
+      tilt: a,
+      closed: 0.72,
+    });
+    PAW.set(0, side, -up).multiplyScalar(PALM).add(H);
+    const o = P.wrestle(m.rig, m.group.worldToLocal(PAW).toArray(), {
+      huge: false,
+      rise: Math.PI / 2 - RISE, // along the axis of his fist
+      tilt: -a,
+      closed: 0.55,
+      stoop: sunk,
+    });
+    m.to(o, dt && st.follow, dt);
+  };
+  // his heavy arm comes late, trembles and swings past; hers lies in it, palm to palm, wherever it is in this frame
+  const clasp = (p) => {
+    const from = (f) => [...p.subarray(OFF[f], OFF[f] + 3)],
+      dir = from("dR"),
+      curl = p[OFF.curl + 1];
+    d.group.localToWorld(r.fist("R", PAW));
+    PAW.addScaledVector(CROSS.set(...dir).transformDirection(m.group.matrixWorld), PALM);
+    m.rig.grip(p, "R", m.group.worldToLocal(PAW).toArray(), from("gR"), dir);
+    p[OFF.curl + 1] = curl;
   };
   hold(0);
   d.snap(st.pose);
-  st.each = () => hold(14);
+  st.each = hold;
+  m.last = clasp;
   d.look3 = m.headAt();
   m.look3 = d.headAt();
 
@@ -94,22 +123,24 @@ export async function armwrestle(g, cheese) {
     g.sound.crack(1);
     ui.shout("Бам!", "bad");
     g.app.cinema.flash = 0.8;
-    st.each = null;
+    st.each = m.last = null;
     m.script = false;
     d.look3 = null;
-    const p0 = d.group.position.clone();
-    st.pose = P.flat(r);
-    await g.tween(
-      0.55,
-      (k, u) => {
-        d.group.position.x = p0.x + 2.2 * u;
-        d.group.position.y = p0.y + Math.sin(u * Math.PI) * 1.3;
+    const to = d.group.position.clone();
+    to.x += 2.2;
+    to.y = g.h(to.x, to.z);
+    st.shot([0.1, 1.75, 7.0], [0.75, 0.95, 0], 42, { cut: false });
+    g.cam.speed = 3;
+    await thrown(g, d, {
+      to,
+      time: 0.8,
+      high: 0.75,
+      act: (p) => {
+        st.pose = p;
       },
-      (u) => u,
-    );
-    g.fx.impact(d.group.position.clone().setY(g.h(d.group.position.x, S.z)), 1.1, 2.0);
-    d.group.position.y = g.h(d.group.position.x, S.z);
-    await g.wait(1.4);
+      hit: () => g.fx.impact(to, 1.1, 2.0),
+    });
+    await g.wait(1.0);
     g.tick.delete(jam);
     await g.cut(() => {
       st.leave();
@@ -174,10 +205,11 @@ export async function armwrestle(g, cheese) {
   g.fx.impact(H.clone().setY(st.y), 1.6, 3.2);
   g.sound.crack(1);
   stump.scale.set(1.25, 0.45, 1.25);
+  sunk = 0.35; // and their hands go down with it
   ui.shout("Уложил!");
   g.app.cinema.flash = 0.9;
   await g.wait(1.4);
-  st.each = null;
+  st.each = m.last = null;
   m.script = false;
   m.strain = 0;
   m.fire = 0;

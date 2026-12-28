@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { AWAY } from "../characters/nape.js";
 import { slowmo } from "../exercises/stage.js";
 import { SLOT_FACE } from "../game/cast.js";
+import { thrown } from "../game/leap.js";
 import * as P from "../game/poses.js";
 import { rnd, v } from "../kit/random.js";
 import { SPOT } from "../world/terrain.js";
@@ -24,6 +25,8 @@ const FALL = {
   koshka: [9.4, 2.7],
   myshka: [11.4, 3.7],
 };
+/** Turns in the air, backwards: the lighter, the more. */
+const TURNS = { ded: 0, babka: -1, vnuchka: -1, zhuchka: -1, koshka: -2, myshka: -2 };
 
 /**
  * A shot of something this tall. A phone held upright steps back `far` times, or, where that leaves half of the picture
@@ -66,32 +69,23 @@ function hop(g, house, k) {
 function scatter(g, people) {
   return Promise.all(
     people.map(async (a, i) => {
-      const p = a.group.position,
-        from = p.clone(),
-        [x, z] = FALL[a.name],
-        y = g.h(x, z),
-        high = 3.6 - i * 0.35,
-        turns = a.rig.quad ? -Math.PI * 2 : 0;
+      const [x, z] = FALL[a.name],
+        to = v(x, g.h(x, z), z);
       await g.wait(i * 0.07);
       a.busy = true;
-      await g.tween(
-        1.15 + i * 0.06,
-        (_, u) => {
-          p.set(
-            from.x + (x - from.x) * u,
-            from.y + (y - from.y) * u + Math.sin(u * Math.PI) * high,
-            from.z + (z - from.z) * u,
-          );
-          a.group.rotation.set(0, SLOT_FACE, 0);
-          if (turns) a.group.rotateX(turns * u);
-          else a.to(P.flat(a.rig), 7, 0.016);
+      a.group.rotation.set(0, SLOT_FACE, 0);
+      await thrown(g, a, {
+        to,
+        time: 1.15 + i * 0.06,
+        high: 3.4 - i * 0.35,
+        spin: TURNS[a.name],
+        hit: () => {
+          g.sound.thud(0.9);
+          g.cam.shake(0.22);
+          g.particles.dust(to, 16, 0.9);
+          g.fx.hop(to, 1.2);
         },
-        (u) => u,
-      );
-      g.sound.thud(0.9);
-      g.cam.shake(0.22);
-      g.particles.dust(p, 16, 0.9);
-      g.fx.hop(p, 1.2);
+      });
     }),
   );
 }

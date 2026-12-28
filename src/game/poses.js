@@ -476,25 +476,47 @@ export const byBeard = (r, top) => {
   });
 };
 
-/** One knee down, one elbow on a stump. `h` is where the fist goes, in character space. */
-export function wrestle(r, h, { kneeling = true, lean = 0 } = {}) {
-  const b = kneeling
-    ? kneel(r)
+/**
+ * The right arm of a wrestler over a stump. `h` is the middle of the fist in character space, `rise` how steeply the hand
+ * stands (its thumb is always on his own side, its palm looks to the left), `tilt` how far it has gone over to the left.
+ * `stoop` is how far a small one is pulled down after it. Somebody huge has to go down on a knee and lay himself on the stump, or his hand never comes down to the other one.
+ */
+export function wrestle(r, h, { huge = true, rise = 0.7, tilt = 0, closed = 1, stoop = 0 } = {}) {
+  const s = Math.sin(rise),
+    c = Math.cos(rise),
+    side = Math.sin(tilt),
+    up = Math.cos(tilt);
+  const p = huge
+    ? r.over(kneel(r), {
+        hip: [0.14 * side, 0.4, -0.14 + 0.06 * Math.abs(side)],
+        hipR: [0.5, 0.3 * side, 0], // the whole back goes after the hand
+        spine: [0.3, 0.1 * side, -0.08 * side],
+        chest: [0.22, 0.2 + 0.2 * side, -0.08 * side],
+        neck: [-0.4, 0, 0],
+        head: [-0.5, 0, 0],
+        fL: [r.rest.footL.x + 0.2, r.rest.footL.y, 0.3],
+        kL: [0.9, 0.2, 1],
+        hL: [0.3, 0.42, 0.62],
+        eL: [1, 0.3, -0.2],
+        eR: [-0.45, -1, -0.1],
+        shrug: 0.6,
+      })
     : r.over(stand(r), {
         fL: [r.rest.footL.x + 0.05, r.rest.footL.y, 0.22],
         fR: [r.rest.footR.x, r.rest.footR.y, -0.16],
+        hip: [0, r.rest.hips.y - stoop * 0.5, 0.04],
+        hipR: [0.22 + stoop, 0.2 * side, -0.1 * side],
+        spine: [0.12, 0, -0.14 * side],
+        chest: [0.05, 0.2, 0],
+        head: [-0.15, 0, 0],
+        hL: [0.56, 0.62, 0.42],
+        eL: [1, 0.1, -0.3],
+        eR: [-0.5, -1, 0],
+        shrug: 0.5,
       });
-  const p = r.over(b, {
-    hipR: [0.22, 0, lean * 0.2],
-    spine: [0.12, 0, lean * 0.15],
-    chest: [0.05, 0.2, 0],
-    head: [-0.15, 0, 0],
-    hL: [0.56, kneeling ? 0.44 : 0.62, 0.42],
-    eL: [1, 0.1, -0.3],
-    eR: [-0.7, -0.8, 0],
-    shrug: 0.5,
-  });
-  return r.grip(p, "R", h, [0.15, 0.35, -0.9], [lean * 0.7, 1, 0.12]);
+  r.grip(p, "R", h, [c * side, c * up, -s], [s * side, s * up, c]);
+  p[OFF.curl + 1] = closed;
+  return p;
 }
 export const flat = (r) =>
   r.over(stand(r), {

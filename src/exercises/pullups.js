@@ -1,6 +1,7 @@
 // Pull-ups under a tree with a cat on it. In the end the tree does the moving.
 import * as THREE from "three";
-import { ease } from "../engine/rig.js";
+import { ease, OFF } from "../engine/rig.js";
+import { during, flail, leap, reach, settle, tuck } from "../game/leap.js";
 import * as P from "../game/poses.js";
 import { SPOT } from "../world/terrain.js";
 import { balance, mash, reps, timing } from "./minigames.js";
@@ -188,35 +189,42 @@ export async function pullups(g) {
   g.closeups = false;
   st.shot([2.0, 1.2, 14], [0, 4.6, 0], 52);
   st.pose = P.lats(r);
-  seat.on = false;
   g.sound.whoosh(1);
   g.sound.boom(1);
   void slowmo(g, 0.5, 1.6);
-  const cy = cat.group.position.y,
-    s0 = down;
-  await g.tween(
+  g.tick.delete(nap);
+  const s0 = down,
+    c = cat.rig;
+  void g.tween(
     1.5,
     (_, u) => {
-      down = s0 * Math.exp(-u * 9) * Math.cos(u * 26);
-      cat.group.position.y = cy + 16 * u - 13.5 * u * u;
-      cat.group.position.x = st.x + u * 3.4;
-      cat.group.position.z = st.z + u * 4.2;
-      cat.group.rotation.z = -u * Math.PI * 4;
-      cat.group.rotation.x = u * Math.PI * 2;
+      down = u < 1 ? s0 * Math.exp(-u * 9) * Math.cos(u * 26) : 0;
     },
     (u) => u,
   );
-  down = 0;
-  cat.group.rotation.set(0, 0, 0);
+  // the branch presses her flat before it lets go of her
+  await during(
+    g,
+    cat,
+    () => c.over(P.sit(c, { y: 0.3 }), { head: [0.5, 0, 0], shrug: 1 }),
+    0.09,
+    26,
+  );
+  seat.on = false;
   const land = new THREE.Vector3(st.x + 3.4, 0, st.z + 4.2);
   land.y = g.h(land.x, land.z);
-  await g.tween(0.22, (k) => {
-    cat.group.position.y += (land.y - cat.group.position.y) * k;
+  await leap(g, cat, {
+    to: land,
+    yaw: -0.7, // the arm behind her is seen against the sky, not against the shed
+    time: 1.5,
+    high: 1.4,
+    spin: 2,
+    pose: (u, t) => (u < 0.2 ? flail(c, t) : u < 0.6 ? tuck(c) : u < 0.9 ? reach(c) : P.pounce(c)),
   });
-  cat.group.position.copy(land);
-  g.tick.delete(nap);
-  cat.pose.set(P.pounce(cat.rig));
-  cat.group.rotation.y = -0.7; // the arm behind her is seen against the sky, not against the shed
+  const soft = P.pounce(c);
+  soft[OFF.hip + 1] -= 0.12;
+  soft[OFF.chest] += 0.25;
+  void settle(g, cat, soft, P.pounce(c));
   g.fx.impact(land, 1.3, 2.4);
   ui.shout("На четыре лапы!");
   const upright = g.cam.portrait(); // too narrow for Ded beside her
