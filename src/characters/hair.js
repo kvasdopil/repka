@@ -14,10 +14,10 @@ export function addHair(actor) {
     hs = actor.meta.heads,
     body = actor.meshes[0].geometry;
   const at = (x, y, z) => c.clone().add(new V3(x, y, z).multiplyScalar(hs));
-  const fuzz = (count, len, lift, glow, cond, on) => {
+  const fuzz = (count, len, lift, glow, cond, rim) => {
     const m = new THREE.SkinnedMesh(
-      fuzzGeometry(on ?? body, count, len, cond, !!on),
-      fuzzMaterial(lift, glow),
+      fuzzGeometry(body, count, len, cond),
+      fuzzMaterial(lift, glow, rim),
     );
     m.receiveShadow = true;
     m.frustumCulled = false;
@@ -131,16 +131,16 @@ export function addHair(actor) {
     fuzz(15000, 0.022, [0.16, 0.13, 0.11], 0.5);
   } else if (n === "koshka" || n === "myshka") {
     const cat = n === "koshka",
-      root = cat ? new V3(...actor.meta.lip).sub(c) : new V3(0.034 * 0.72, -0.022, 0.112),
+      root = new V3(...actor.meta.lip).sub(c),
       w = [];
-    for (let i = 0; i < (cat ? 14 : 22); i++) {
+    for (let i = 0; i < 14; i++) {
       const s = i % 2 ? 1 : -1,
         j = Math.floor(i / 2);
       w.push({
         ...strand(
           c.clone().add(new V3(s * root.x, root.y - (j % 4) * 0.005, root.z)),
           new V3(s, 0.15 - (j % 5) * 0.11, 0.35),
-          rnd(0.13, 0.22) * 0.72,
+          rnd(0.13, 0.22) * (cat ? 0.72 : 0.95),
           { seg: 7, grav: 0.18, curl: 0, c },
         ),
         r: 0.8,
@@ -149,16 +149,41 @@ export function addHair(actor) {
     actor.addStrands(
       w,
       {
-        color: lin(0.75, 0.7, 0.62),
-        tip: lin(0.98, 0.95, 0.9),
-        width: cat ? 0.001 : 0.0014,
+        ...(cat
+          ? { color: lin(0.75, 0.7, 0.62), tip: lin(0.98, 0.95, 0.9), width: 0.001, back: 2.4 }
+          : { color: lin(0.1, 0.08, 0.08), tip: lin(0.2, 0.17, 0.16), width: 0.001, back: 0.5 }),
         sway: 0.15,
-        back: 2.4,
       },
       "head",
       false,
     );
-    if (!cat) fuzz(15000, 0.021, [0.12, 0.1, 0.1], 0.55, (p) => p.y > 0.12);
+    if (!cat) {
+      // white down in the low sun: thick on the crown and the hill of the shoulders, next to none on the front, none on the ears, the tail, the cloth and the face
+      const { aux } = body.attributes,
+        chin = R.neck.y - 0.12,
+        brow = actor.meta.eyes[0].c[1] + 0.05,
+        thick = (p) =>
+          p.y > R.clavL.y
+            ? 1
+            : Math.abs(p.x) > R.armL.x * 0.9
+              ? 0.6
+              : p.y < R.hips.y
+                ? 0.25
+                : p.z > 0
+                  ? 0.06
+                  : 0.6;
+      fuzz(
+        24000,
+        0.024,
+        [0.05, 0.05, 0.06],
+        1.5,
+        (p, q, i) => {
+          const face = p.z > c.z + (q.z > 0.3 ? 0 : 0.07) && p.y > chin && p.y < brow;
+          return !face && aux.getZ(i) > 0.9 && aux.getW(i) < 0.1 && rnd() < thick(p);
+        },
+        true,
+      );
+    }
   } else if (n === "krot") fuzz(9000, 0.022, [0.03, 0.03, 0.04], 0.8, (p) => p.y > 0.2);
   else if (n === "gus") fuzz(9000, 0.03, [0.12, 0.12, 0.11], 0.5, (p) => p.y > 0.5);
   else if (n === "repka") actor.leaves(new V3(0, R.hips.y + 0.9, 0), "chest", 1.0);

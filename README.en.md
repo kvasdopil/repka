@@ -39,9 +39,9 @@ Ded walks like the giant from [Bandai-Namco-Research-Motiondataset-1](https://gi
 
 A second walk from the same set, a hunched one, is kept in reserve: `models/spare/ded-moves-hunched.bin.gz`. To make Ded walk that way, put this file in place of `models/ded-moves.bin.gz` and build the game again.
 
-## Where Ded, Babka, Vnuchka, Zhuchka and Koshka come from
+## Where Ded, Babka, Vnuchka, Zhuchka, Koshka and Myshka come from
 
-The bodies of Ded, Babka, Vnuchka, Zhuchka and Koshka were generated in [Tripo](https://www.tripo3d.ai). Ded was made on the free plan, so his model is public and for non-commercial use only, Babka on a paid one. Vnuchka, Zhuchka and Koshka were made through the Tripo connector, and the terms for their models depend on the plan of that account. The bones, the stance, the eyes, the shade and the pictures were finished by the scripts in `tools/hero`. The source models are in `models/source`, on the same terms.
+The bodies of Ded, Babka, Vnuchka, Zhuchka, Koshka and Myshka were generated in [Tripo](https://www.tripo3d.ai). Ded was made on the free plan, so his model is public and for non-commercial use only, Babka on a paid one. Vnuchka, Zhuchka, Koshka and Myshka were made through the Tripo connector, and the terms for their models depend on the plan of that account. The bones, the stance, the eyes, the shade and the pictures were finished by the scripts in `tools/hero`. The source models are in `models/source`, on the same terms.
 
 ## Try it without hands
 

@@ -139,7 +139,7 @@ class Part: pass
 
 
 def save(P, W, stance, aux, tuck, part, names, meta, dark=1.):
-    """`aux`: flesh that swells, roughness, skin. `tuck`: what goes down the throat on demand. `dark`: how much of the shade stays."""
+    """`aux`: flesh that swells, roughness, skin. `tuck`: what goes down the throat on demand, or is so thin that the sun shines through. `dark`: how much of the shade stays."""
     from sdf import write
     N = normals(P); ao = 1 - (1 - shade(P, N)) * dark; key = np.round(uv * 65535).astype(np.int64)
     # one point per corner of the picture

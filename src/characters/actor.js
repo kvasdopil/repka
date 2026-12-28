@@ -49,6 +49,7 @@ export class Actor {
       fuzz: L.fuzz,
       shine: L.shine,
       contact: L.contact,
+      thin: L.thin,
       bump,
       paint,
     });

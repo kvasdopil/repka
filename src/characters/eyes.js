@@ -10,9 +10,17 @@ const V3 = THREE.Vector3;
 
 const { mix, smoothstep, uniform, vec2, vec3, vec4 } = T;
 
+/** What the colour of an eye is multiplied by while it smoulders, what it turns to at full heat, and the heart of its flame. */
+const FIRE = {
+  warm: { low: [1, 0.6, 0.4], high: [1, 0.62, 0.22], heart: [1, 0.6, 0.18] },
+  cold: { low: [1.5, 1.5, 1.5], high: [0.6, 0.68, 0.76], heart: [0.4, 0.5, 0.6] },
+};
+const tint = (c) => uniform(new V3(...c));
+
 /** A flame with a halo that stands on the eye and trails behind a moving head. */
-function eyeGlow() {
+function eyeGlow({ heart }) {
   const U = {
+    uHeart: tint(heart),
     uCol: uniform(new THREE.Color(1, 0.55, 0.2)),
     uPow: uniform(1),
     uS: uniform(1),
@@ -78,7 +86,7 @@ function eyeGlow() {
       halo = d.mul(d).mul(-5).exp().mul(0.55).add(d.mul(-2.6).exp().mul(0.2)),
       streak = p.y.abs().mul(-22).exp().mul(p.x.abs().mul(-1.9).exp()).mul(0.5),
       edge = smoothstep(1, 1.6, q.length()).oneMinus();
-    const c = mix(U.uCol, vec3(1, 0.6, 0.18), flame.mul(flame).mul(0.75))
+    const c = mix(U.uCol, U.uHeart, flame.mul(flame).mul(0.75))
       .mul(flame.mul(2))
       .add(U.uCol.mul(halo.add(streak).mul(0.95)));
     return vec4(c.mul(U.uPow).mul(edge), 1);
@@ -135,11 +143,7 @@ function eyeMaterial(U, { slit }) {
       T.diffuseColor.rgb.assign(c.mul(smoothstep(0, 1, U.uFire).oneMinus()));
     },
   });
-  const hot = mix(
-    U.uCol.mul(vec3(1, 0.6, 0.4)),
-    mix(U.uCol, vec3(1, 0.62, 0.22), 0.5),
-    smoothstep(0.2, 1, U.uFire),
-  );
+  const hot = mix(U.uCol.mul(U.uLow), mix(U.uCol, U.uHigh, 0.5), smoothstep(0.2, 1, U.uFire));
   m.emissiveNode = white
     .mul(KEY.uKeyC)
     .mul(U.uShine.mul(0.11)) // the brow would keep the key out
@@ -154,6 +158,7 @@ function eyeMaterial(U, { slit }) {
 /** Ordinary eyes that ignite: uFire 0 is a wet human eye, 1 and up is a furnace. */
 export function addEyes(actor) {
   const c = actor.look.eye,
+    fire = FIRE[actor.look.fire ?? "warm"],
     geo = new THREE.SphereGeometry(1, 28, 20);
   actor.glow = [];
   if (actor.name === "krot") return addGlasses(actor);
@@ -162,6 +167,8 @@ export function addEyes(actor) {
     uLook: uniform(new THREE.Vector2()),
     uLid: uniform(0),
     uCol: uniform(new THREE.Color(...c)),
+    uLow: tint(fire.low),
+    uHigh: tint(fire.high),
     uIris: uniform(new THREE.Color(...(actor.look.iris ?? [0.1, 0.22, 0.34]))),
     uZoom: uniform(actor.look.pupil ?? 1),
     uShine: uniform(actor.look.shine ?? 0),
@@ -176,7 +183,7 @@ export function addEyes(actor) {
     m.rotation.set(0, e.turn ?? 0, e.tilt);
     const h = new THREE.Group();
     h.add(m);
-    const g = new THREE.Mesh(F, eyeGlow());
+    const g = new THREE.Mesh(F, eyeGlow(fire));
     g.material.userData.U.uCol.value.setRGB(...c);
     g.material.userData.U.uS.value = e.r[0] * 5.2 * actor.scale;
     g.frustumCulled = false;

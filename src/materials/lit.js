@@ -30,6 +30,8 @@ class Light extends PhysicalLightingModel {
         NV,
         S: T.vec3(this.sun.lightColor).toConst(),
         NL: N.dot(L).toConst(),
+        /** The sun with nothing in its way, for what it shines through. */
+        bare: T.vec3(this.sun.lightNode.baseColorNode ?? this.sun.lightNode.colorNode),
         /** One more lamp that nothing shades. */
         lamp: (lightDirection, lightColor) =>
           super.direct({ lightDirection, lightColor, reflectedLight: out }, builder),

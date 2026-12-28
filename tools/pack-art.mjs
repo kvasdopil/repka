@@ -34,6 +34,8 @@ const SKINS = {
   "zhuchka-normal": [2048, 86],
   "koshka-color": [2048, 84],
   "koshka-normal": [2048, 86],
+  "myshka-color": [2048, 84],
+  "myshka-normal": [2048, 86],
 };
 const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
 

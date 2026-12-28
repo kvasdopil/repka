@@ -58,6 +58,14 @@ def koshka():
     rgb = px[..., :3]; tone = rgb.mean(-1); red = rgb[..., 0] - rgb[..., 1]; iron = cover(piece != np.bincount(piece).argmax()); mouth = cover((ax < .055) & (z > 1.695) & (z < 1.755) & (y < -.15))
     fur = ((1 - ss(.08, .16, red)) * (1 - ss(.30, .42, tone)) * ~iron)[..., None]; fang = (mouth * ss(.27, .36, tone))[..., None]
     rgb[:] = rgb * (1 - fur) + tone[..., None] * np.array([.50, .49, .55]) * fur; rgb[:] = rgb * (1 - fang) + np.array([.93, .88, .74]) * fang
+def myshka():
+    """A white mouse came out pink and grey: all light skin that is not blushing goes white with a little blue in it. Nothing white is greener than it is red: the band shines onto the drawing only."""
+    rgb = px[..., :3]; r, g, b = np.moveaxis(rgb, -1, 0); tone = rgb.mean(-1); white = (ss(.34, .46, tone) * ss(.17, .08, r - g))[..., None]
+    chin = np.zeros((h, w), bool); own = (abs(x + .005) < .058) & (z > 1.583) & (z < 1.655) & (y < -.19)
+    for q in uv.reshape(-1, 3, 2)[own[vi.reshape(-1, 3)].any(1)]:
+        if (p := pixels(q, w, h, .05, 1)) is not None: chin[p[0], p[1]] = True
+    k = chin * ss(.20, .30, tone) * ss(.17, .08, r - g); rgb *= (1 + k * np.clip(.80 / np.maximum(tone, .05) - 1, 0, 1.6) * .9)[..., None]; tone = rgb.mean(-1); white = np.maximum(white, k[..., None])  # a chin in the shade of black whiskers looks like a tongue
+    pale = tone[..., None] * np.array([1.0, 1.0, 1.035]) * 1.06 * .75 + rgb * .27; rgb[:] = np.clip(rgb * (1 - white) + pale * white, 0, 1)
 def store(px, kind):
     o = bpy.data.images.new("o", w, h); o.pixels.foreach_set(px.ravel()); o.filepath_raw = painted(kind); o.file_format = "JPEG"; o.save(filepath=painted(kind), quality=95)
 smooth = globals()[WHO](); store(px, "color")  # it may return pixels without small forms

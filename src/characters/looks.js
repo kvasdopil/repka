@@ -55,7 +55,18 @@ export const LOOKS = {
     eye: [1, 0.86, 0.42],
     ember: 0.3, // her eyes never go out
   },
-  myshka: { iris: [0.35, 0.03, 0.03], scale: 0.62, sweat: 0.35, fuzz: 0.9, eye: [1, 0.25, 0.04] },
+  myshka: {
+    paint: "myshka",
+    contact: 0.6,
+    thin: [0.6, 0.06, 0.065], // the light that comes through the ears and the tail
+    iris: [0.35, 0.03, 0.03],
+    scale: 0.62,
+    sweat: 0.35,
+    fuzz: 0,
+    eye: [0.5, 0.56, 0.62], // white blinds sooner than orange does
+    fire: "cold",
+    ember: 0.45,
+  },
   krot: { scale: 2.3, sweat: 1.0, fuzz: 0.35, eye: [1, 0.25, 0.04] },
   repka: { iris: [0.25, 0.1, 0.02], scale: 1.9, sweat: 0.5, fuzz: 0.6, eye: [1, 0.25, 0.04] },
   kolobok: { iris: [0.12, 0.06, 0.03], scale: 0.8, sweat: 0.2, fuzz: 0.4, eye: [1, 0.25, 0.04] },

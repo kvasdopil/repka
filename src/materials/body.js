@@ -11,7 +11,7 @@ const rest = T.positionGeometry,
   restN = T.normalGeometry,
   /** Painted colour and baked occlusion. */
   acol = T.attribute("acol", "vec4"),
-  /** How much a vertex swells, its roughness, whether it is skin, and its veins. */
+  /** How much a vertex swells, its roughness, whether it is skin, and its veins; on a painted body the last is what goes down the throat, or what is thin. */
   aux = T.attribute("aux", "vec4");
 // what the paint finds out and the light needs
 const height = T.property("float", "bodyHeight"),
@@ -103,7 +103,7 @@ export function bodyMaterial(o = {}) {
       rough.assign(aux.y.clamp().mul(n2.b.mul(0.35).add(0.86)).sub(wet.mul(0.18)).clamp(0.08, 1));
     },
     lit(sun) {
-      const { out, L, S, V, NL, NV } = sun,
+      const { out, L, S, V, NL, NV, bare } = sun,
         alb = T.diffuseColor.rgb;
       const wrap = smoothstep(-0.55, 0.25, NL).mul(smoothstep(-0.05, 0.55, NL).oneMinus());
       out.directDiffuse.addAssign(
@@ -118,6 +118,11 @@ export function bodyMaterial(o = {}) {
           rim.mul(back.mul(back).mul(0.95).add(0.12)).mul(U.uFuzz).mul(skin.mul(0.6).add(0.4)),
         ),
       );
+      if (o.thin) {
+        const veined = alb.g.mul(1.7).add(0.15), // blood lets less of it through
+          through = aux.w.mul(smoothstep(0, 0.7, NL.negate()));
+        out.directDiffuse.addAssign(bare.mul(vec3(...o.thin)).mul(veined.mul(through)));
+      }
       out.directSpecular.mulAssign(mix(0.55, 1, skin));
       if (o.shine || o.U) keyOnSkin(sun, { shine: U.uShine, skin, ao: softer(0.6) });
       out.directDiffuse.addAssign(

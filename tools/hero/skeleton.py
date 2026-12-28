@@ -4,7 +4,7 @@ from place import WHO
 
 FINGERS = ("thumb", "index", "middle", "ring", "pinky")
 BEAST = WHO in ("zhuchka",)  # on four paws: the hands are the front ones, there are no fingers
-TAILED = BEAST or WHO in ("koshka",)  # the generator gives nobody a tail
+TAILED = BEAST or WHO in ("koshka", "myshka")  # the generator gives nobody a tail
 PARENT = {"spine": "hips", "chest": "spine", "neck": "chest", "head": "neck", "jaw": "head"}
 THEIRS = {"Hips": "hips", "Spine": "spine", "Spine1": "chest", "Spine2": "chest", "Neck": "neck", "Head": "head", "HeadTop_End": "head", "neutral_bone": "hips"}
 SIDES = {"L": "Left", "R": "Right"}
