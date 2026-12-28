@@ -10,6 +10,7 @@ import { buildWorld } from "../world/index.js";
 import { Game } from "./game.js";
 import { Nav } from "./nav.js";
 import { restart, save } from "./save.js";
+import { Sight } from "./sight.js";
 import { warm } from "./warm.js";
 
 const PEOPLE = [
@@ -57,6 +58,7 @@ export async function startGame(app) {
   };
   bump();
   g.W = await buildWorld(app.scene, app.sunDir);
+  g.cam.sight = new Sight(app.scene);
   await bump();
   for (const name of PEOPLE) {
     await g.cast.load(name);

@@ -3,8 +3,9 @@ import os, sys; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import bpy, json, struct, numpy as np
 from place import SOURCE, WHO, at
 from skeleton import BID, BONES, THEIRS
+from teeth import MOUTHS, teeth
 # what stands the mesh on the ground at our height, and how far round a point its colour is looked up, in pixels
-SCALE, SHIFT, SPREAD = {"ded": (2.0874, (.0106, .0134, -.0266), (-8, -3, 0, 3, 8)), "babka": (2 / .98014, (-.004, 0, 0), (-6, -2, 2, 6)), "vnuchka": (2 / .998047, (0, 0, 0), (-4, 0, 4)), "zhuchka": (1.563, (0, 0, 0), (-4, 0, 4)), "koshka": (2, (0, .24, 0), (-4, 0, 4)), "myshka": (2, (-.004, .22, 0), (-4, 0, 4)), "krot": (2.004, (-.004, -.08, 0), (-4, 0, 4)), "repka": (2 / .998, (0, 0, 0), (-4, 0, 4)), "gus": (2 / .998, (0, 0, 0), (-4, 0, 4))}[WHO]
+SCALE, SHIFT, SPREAD = {"ded": (2.0874, (.0106, .0134, -.0266), (-8, -3, 0, 3, 8)), "babka": (2 / .98014, (-.004, 0, 0), (-6, -2, 2, 6)), "vnuchka": (2 / .998047, (0, 0, 0), (-4, 0, 4)), "zhuchka": (1.563, (0, 0, 0), (-4, 0, 4)), "koshka": (2, (0, .24, 0), (-4, 0, 4)), "myshka": (2, (-.004, .22, 0), (-4, 0, 4)), "krot": (2.004, (-.004, -.08, 0), (-4, 0, 4)), "repka": (2 / .998, (0, 0, 0), (-4, 0, 4)), "gus": (2 / .998, (0, 0, 0), (-4, 0, 4)), "kolobok": (1.66, (0, 0, 0), (-4, 0, 4))}[WHO]
 raw = open(SOURCE, "rb").read(); size = struct.unpack("<I", raw[12:16])[0]; J = json.loads(raw[20:20 + size]); B = raw[28 + size:]
 def accessor(i):
     A = J["accessors"][i]; v = J["bufferViews"][A["bufferView"]]
@@ -52,6 +53,8 @@ def look(name):
 for im in J["images"]:
     v = J["bufferViews"][im["bufferView"]]; name = "normal.jpg" if "Normal" in im["name"] else "color.jpg" if "BaseColor" in im["name"] else "surface.png"
     open(at(name), "wb").write(B[v["byteOffset"]:v["byteOffset"] + v["byteLength"]])
+wet = {}
+if WHO in MOUTHS: V, t, c, W, piece, throat = teeth(WHO, V, vi.reshape(-1, 3), corner.reshape(-1, 3, 2), W, piece, at("color.jpg"), at("normal.jpg")); vi, corner, n, wet = t.ravel(), c.reshape(-1, 2), len(V), {"throat": throat}
 def rounder(sel):
     """Cuts every chosen triangle into four and lays the new points on the curve between the old ones: ears of a dozen corners become round. Points already in use stay where they are."""
     global V, W, vi, corner, piece, n
@@ -67,5 +70,5 @@ def rounder(sel):
 if WHO == "myshka": rounder(((abs(V[:, 0]) > .10) & (abs(V[:, 0]) < .30) & (V[:, 2] > 1.80) & (V[:, 1] > -.12) & (V[:, 1] < .11))[vi.reshape(-1, 3)].all(1))
 if WHO == "krot": rounder(((V[:, 2] > 1.42) & (abs(V[:, 0]) < .56))[vi.reshape(-1, 3)].all(1))
 extra = {"surface": look("surface.png")} if os.path.exists(at("surface.png")) else {}  # green: how rough, blue: how much of a metal
-np.savez(at("points.npz"), V=V, W=W, vi=vi, uv=corner, piece=piece, col=look("color.jpg"), **extra)
+np.savez(at("points.npz"), V=V, W=W, vi=vi, uv=corner, piece=piece, col=look("color.jpg"), **extra, **wet)
 print("SCULPT", WHO, n, "points", len(vi) // 3, "triangles", piece.max() + 1, "pieces")

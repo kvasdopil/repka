@@ -1,6 +1,7 @@
 // "Grandma behind grandpa, grandpa behind the turnip": the chain, its poses and its failures.
 import * as THREE from "three";
 import { damp } from "../engine/rig.js";
+import { SHAPE } from "../game/travel.js";
 import { mash } from "../exercises/minigames.js";
 import { SLOT, SLOT_FACE, SLOT_Z } from "../game/cast.js";
 import * as P from "../game/poses.js";
@@ -147,16 +148,17 @@ export class Chain {
       [title, tip, count] = CRY[names.at(-1)];
     let was = 0,
       half = false;
+    const lit = people.map((a) => a.fire); // whose eyes burn already does not calm down for it
     g.sound.creak();
     await g.tween(0.35, (u) => {
-      this.k = 0.25 * u;
+      this.k = Math.max(this.k, 0.25 * u);
     });
     await mash(g, title, tip, {
       need: 9 + names.length * 2,
       tick: (x, push, dt) => {
         this.k = damp(this.k, 0.25 + x * 0.4 + push * 0.35, 14, dt);
         this.lift = up * x;
-        for (const a of people) a.fire = x * x * 0.9;
+        for (const [i, a] of people.entries()) a.fire = Math.max(lit[i], x * x * 0.9);
         if (push > was) g.particles.dust(at, 3 + Math.round(x * 6), 0.5 + x * 0.4);
         was = push;
         if (x > 0.5 && !half) {
@@ -167,7 +169,8 @@ export class Chain {
       },
     });
     // at the very top it gives up, and so do they
-    g.ui.shout(count);
+    g.ui.shout(count, "low");
+    this.top();
     await g.tween(0.25, (u) => {
       this.k += (1.05 - this.k) * u;
     });
@@ -175,6 +178,7 @@ export class Chain {
     g.cam.shake(0.3);
     await g.wait(0.55);
     g.sound.thud(1);
+    this.wide();
     g.cam.shake(0.45 + names.length * 0.1);
     g.particles.dust(at, 18, 1.1);
     g.fx.hop(at, 1.2 + names.length * 0.12);
@@ -184,6 +188,71 @@ export class Chain {
       this.k = from * (1 - u);
       this.lift = up * (1 - u);
       for (const a of people) a.fire = 0.9 * (1 - u);
+    });
+  }
+
+  /** The whole chain, with room for the gauge. */
+  wide(o) {
+    const { g, names } = this;
+    chainShot(g, names.at(-1), { low: g.cam.portrait() ? 0 : 0.6, ...o });
+  }
+  /** From the bed: the leaves are over the lens, and all of them hang on them. */
+  top() {
+    const { cam, W } = this.g,
+      { x, z } = W.turnip.position,
+      up = cam.portrait();
+    cam.frame([x - 1.1, 0.5, z + (up ? 3.6 : 3.0)], [x + 1.6, 1.55, z], up ? 60 : 42, {
+      cut: true,
+      aperture: 0.6,
+      roll: -0.07,
+      from: { back: 1.35, zoom: 1.15 },
+      over: 0.7,
+      shape: SHAPE.whip,
+    });
+  }
+  /** From the last one's shoulder down the whole line, to the bed. */
+  along() {
+    const { g, names } = this,
+      right = SLOT[names.at(-1)],
+      up = g.cam.portrait();
+    g.cam.frame([right + 1.6, 2.5, SLOT_Z + (up ? 4.6 : 3.4)], [0.6, 1.5, SLOT_Z], up ? 62 : 44, {
+      cut: true,
+      aperture: 0.35,
+      roll: 0.05,
+      from: { back: 1.12 },
+      over: 3,
+    });
+  }
+  /** The refrain goes from the last one to the turnip, and the lens reads along. */
+  verse() {
+    const { g, names } = this,
+      { cam } = g,
+      up = cam.portrait(),
+      first = g.cast[names[0]].headAt(),
+      last = g.cast[names.at(-1)].headAt(),
+      at = [first.x - 0.5, first.y - 0.55, first.z];
+    // from ahead and above their eyes: they stand close, and from the side at the height of a belt it is all backs
+    cam.frame([at[0] - 3.4, at[1] + 1.15, at[2] + (up ? 6.4 : 5)], at, up ? 50 : 36, {
+      cut: true,
+      aperture: 0.6,
+      from: { look: [last.x - 0.9 - at[0], last.y - 0.1 - at[1], 0], up: 0.5, turn: -0.12 },
+      over: 1.4 + names.length * 0.75,
+      shape: SHAPE.glide,
+    });
+    Object.assign(cam.shot, { key: 0.9, shadow: 9 });
+  }
+  /** Up and away from the ones who could not do it. */
+  away() {
+    const { g, names } = this,
+      right = SLOT[names.at(-1)],
+      mid = (right - 3.8) / 2,
+      up = g.cam.portrait(),
+      far = (6.5 + (right + 3.8) * 0.85) * (up ? 1.7 : 1);
+    g.cam.frame([mid + 2.4, 4.6, SLOT_Z + far], [mid, 1.0, SLOT_Z], up ? 50 : 36, {
+      cut: true,
+      aperture: 0.3,
+      from: { back: 0.78, up: -3.3, turn: -0.25, look: [0, 0.5, 0] },
+      over: 7,
     });
   }
 
@@ -207,7 +276,7 @@ export class Chain {
 }
 
 /** `low` steps back and lowers the eye line, so that the turnip stands above the gauge while the player pulls. */
-export const chainShot = (g, n, { low = 0 } = {}) => {
+export const chainShot = (g, n, { low = 0, ...o } = {}) => {
   const right = SLOT[n],
     mid = (right - 3.8) / 2,
     w = right + 3.8,
@@ -220,6 +289,9 @@ export const chainShot = (g, n, { low = 0 } = {}) => {
     {
       cut: true,
       aperture: 0.4,
+      from: { back: 1.1 },
+      over: 7,
+      ...o,
     },
   );
 };
@@ -229,7 +301,7 @@ export async function takeHold(g, names) {
   let c;
   await g.cut(() => {
     c = new Chain(g, names).enter();
-    chainShot(g, names.at(-1), { low: g.cam.portrait() ? 0 : 0.6 });
+    c.verse();
     g.fx.at = g.W.turnip.position;
   });
   g.sound.set("pull");
@@ -241,8 +313,10 @@ export async function attempt(g, names, verse, after) {
   const c = await takeHold(g, names);
   await g.ui.say("narrator", verse);
   g.ui.hush();
+  c.wide();
   await c.haul();
   await g.wait(0.15);
+  c.away();
   await g.ui.say("narrator", after);
   g.ui.hush();
   g.sound.set("calm");

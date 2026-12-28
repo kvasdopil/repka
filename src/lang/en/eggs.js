@@ -12,18 +12,18 @@ export default {
   "Га! (Перевод: лапки перепончатые, хват железный.)":
     "Honk! (Translation: webbed feet, iron grip.)",
 
-  "Гантель в камне": "Dumbbell in the stone",
+  "Гиря в камне": "Kettlebell in the stone",
   "Уже достал. Теперь она моя, а я, выходит, король.":
     "Already pulled it out. So it's mine, and I suppose I'm king.",
   "Сидит крепко. «Кто достанет — тому и грядка». Рано мне.":
-    "Stuck fast. “Whoso pulleth out this dumbbell shall rule the turnip patch.” Too soon for me.",
+    "Stuck fast. “Whoso pulleth out this kettlebell shall rule the turnip patch.” Too soon for me.",
   "Не идёт. Тестостерона маловато. Надо четыре с половиной тысячи.":
     "Won't budge. Not enough testosterone. It takes four and a half thousand.",
   "Артур, говорят, одной рукой вытащил. Про лямки почему-то молчат.":
     "They say Arthur did it with one hand. Funny how nobody mentions the straps.",
   "Ого. Лёгкая. Значит, я теперь законный король этой грядки.":
     "Huh. Light. That makes me the rightful king of this vegetable patch.",
-  "Экскалибур, 60 кг, разборный": "Excalibur, 60 kg, adjustable",
+  "Экскалибур, четыре пуда, цельнолитой": "Excalibur, 64 kg, cast in one piece",
 
   "Золотая гиря": "Golden kettlebell",
   "Снесла Ряба гирю. Не простую, а золотую. Дед бил — не разбил. Баба била — не разбила. Мышка бежала, хвостиком — на сорок повторений.":

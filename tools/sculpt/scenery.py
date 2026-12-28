@@ -89,9 +89,33 @@ def gora():
 
 
 def kamen():
+    """The stone that grew round the kettlebell: a nest of its size (src/world/props.js), a broken lip, cracks down from it."""
+
     def fn(s):
-        s.set(k=0.05, disp=lambda p, t: 0.10 * (fbm(p * 3, 4) - 0.5))
-        s.S((0, 0.0, 0), (0.50, 0.42, 0.44))
-        s.S((0.18, 0.12, -0.1), (0.3, 0.32, 0.3))
-        s.S((-0.4, 0.55, 0.3), (0.35, 0.22, 0.5), op="sub", k=0.03)
-    return env_body("kamen", fn, 0.028)
+        r = np.random.default_rng(5)
+        s.set(k=0.07, disp=lambda p, t: 0.10 * (fbm(p * 3, 4) - 0.5) + 0.03 * noise(p * 9))
+        s.S((0, 0.0, 0), (0.68, 0.50, 0.62))
+        s.S((0.26, 0.10, -0.16), (0.40, 0.42, 0.40))
+        s.S((-0.24, 0.10, -0.14), (0.38, 0.40, 0.38))
+        s.S((0, 0.18, 0), (0.55, 0.30, 0.52))
+        for i in range(13):  # the lip, higher behind the bell than in front of it
+            a = i / 13 * math.tau + r.uniform(-0.12, 0.12)
+            y = 0.36 - 0.08 * math.sin(a) + r.uniform(-0.05, 0.05)
+            s.S((0.47 * math.cos(a), y, 0.45 * math.sin(a)), (r.uniform(0.10, 0.17), r.uniform(0.09, 0.13), r.uniform(0.10, 0.16)), k=0.13)
+        rock = list(s.p)
+
+        def skin(turn, up):
+            """Where a ray from the heart of the stone comes out."""
+            d = V(math.cos(up) * math.cos(turn), math.sin(up), math.cos(up) * math.sin(turn))
+            q = (V(0, 0.05, 0) + np.linspace(1.1, 0.2, 181)[:, None] * d).astype(np.float32)
+            return q[np.argmax(np.min([s.dist(o, q)[0] for o in rock], 0) < 0.022)]
+
+        s.set(disp=None, op="sub", k=0.012)
+        s.S((-0.02, 0.50, 0), (0.405, 0.385, 0.385))
+        for turn, down in ((1.25, -0.35), (2.1, 0.1), (0.35, 0.0), (3.8, -0.2), (5.2, -0.1)):  # cracks, from the nest down
+            up = np.linspace(0.95, down, 9)
+            way = [skin(turn + (0.11 if i % 2 else -0.05) * r.uniform(0.3, 1.2), u) for i, u in enumerate(up)]
+            for i in range(8):
+                s.C(way[i], way[i + 1], 0.042 * (1 - i / 8) + 0.004, 0.042 * (1 - (i + 1) / 8) + 0.004)
+
+    return env_body("kamen", fn, 0.013)

@@ -104,6 +104,8 @@ export async function planet(g, st, { mash }) {
     g.cam.frame([AT.x + 1.2, AT.y + R + 1.9, AT.z + 13.5], [AT.x, AT.y + 4.3, AT.z], 42, {
       cut: true,
       aperture: 0,
+      from: { turn: -0.5, back: 1.5, up: 1.5 }, // the operator is in orbit
+      over: 12,
     });
     g.cam.shot.focus = d.group.position;
     g.cam.shot.shadow = 6;

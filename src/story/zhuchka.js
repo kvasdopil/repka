@@ -1,5 +1,6 @@
 import { attempt } from "./chain.js";
 import { pushups } from "../exercises/pushups.js";
+import { present } from "./present.js";
 
 export async function zhuchka(g) {
   const { ui } = g,
@@ -8,6 +9,7 @@ export async function zhuchka(g) {
     return ui.say("zhuchka", "Гав. (Перевод: рано. По тексту я после внучки.)");
   if (!g.flags.boneAsked) {
     await ui.say("ded", "Жучка, ко мне! Репку тянуть.");
+    await present(g, "zhuchka");
     await ui.say("zhuchka", "Гав. (Перевод: а белок?)");
     await ui.say("ded", "Какой белок? Ты собака.");
     await ui.say(

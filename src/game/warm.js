@@ -2,6 +2,7 @@
 import { buildPlanet } from "../exercises/planet.js";
 import { Crater } from "../story/crater.js";
 import { Lair, teacup } from "../story/lair.js";
+import { thing } from "../world/thing.js";
 
 const LENS = 0.5,
   PINHOLE = 0;
@@ -24,7 +25,7 @@ export async function warm(g, names) {
   const { app } = g,
     { scene, camera } = app;
   const planet = buildPlanet(),
-    lair = new Lair(g),
+    lair = new Lair(g, await thing("kreslo", { clearcoat: 0.45, clearcoatRoughness: 0.3 })),
     crater = new Crater(g),
     cup = teacup(), // the mole brings his into the yard
     yardSets = [planet, crater.group, cup];

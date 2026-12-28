@@ -3,8 +3,9 @@ import * as THREE from "three";
 import { MAT } from "../kit/mats.js";
 import { rnd, v } from "../kit/random.js";
 import { cyl, mesh } from "../kit/shapes.js";
-import { barbell, bucket, kettlebell } from "./iron.js";
+import { barbell, bucket, castKettlebells, kettlebell } from "./iron.js";
 import { groundH, SPOT } from "./terrain.js";
+import { thing } from "./thing.js";
 import { onLang, tr } from "../lang/index.js";
 
 const put = (scene, o, x, z, y = 0, yaw = 0) => {
@@ -284,13 +285,14 @@ export async function props(W, scene, rock) {
   P.rack = put(scene, rack(), S.press.x + 2.35, S.press.z - 1.3, 0, 0.1);
   P.bar = put(scene, barbell([], 3.4, 0.042), S.press.x + 1.5, S.press.z + 0.8, 0.06, 0.06);
 
-  // the dumbbell in the stone
+  // the kettlebell in the stone
   P.stone = await rock("kamen", MAT.stone);
   P.stone.scale.setScalar(1.35);
   put(scene, P.stone, S.sword.x, S.sword.z, 0.32);
-  P.sword = barbell([0.42, 0.34], 1.7, 0.045, MAT.gold);
-  P.sword.rotation.z = Math.PI / 2 - 0.12;
-  P.sword.position.set(S.sword.x, P.stone.position.y + 0.85, S.sword.z);
+  P.sword = await thing("girya", { color: new THREE.Color(1.9, 1.5, 0.95), roughness: 0.62 });
+  P.sword.scale.setScalar(1.35);
+  P.sword.rotation.set(0.04, -0.3, -0.1);
+  P.sword.position.set(S.sword.x, P.stone.position.y + 0.2, S.sword.z);
   scene.add(P.sword);
 
   // quest things
@@ -301,17 +303,25 @@ export async function props(W, scene, rock) {
   P.cheese = put(scene, cheese(), S.barn.x - 0.9, S.barn.z + 2.7, 0, 1.9);
 
   // iron that fits its owners
+  await castKettlebells();
   for (const [x, z, r, m] of [
-    [-9.6, -2.3, 0.42, MAT.iron],
-    [-8.9, -2.0, 0.3, MAT.rust],
-    [6.9, -4.2, 0.36, MAT.iron],
-    [13.3, -3.9, 0.46, MAT.iron],
-    [3.6, -6.9, 0.34, MAT.rust],
+    [-9.6, -2.3, 0.42, "iron"],
+    [-8.9, -2.0, 0.3, "rust"],
+    [6.9, -4.2, 0.36, "iron"],
+    [13.3, -3.9, 0.46, "iron"],
+    [3.6, -6.9, 0.34, "rust"],
   ])
     put(scene, kettlebell(r, m), x, z, 0, rnd(0, 3));
-  P.goldBell = put(scene, kettlebell(0.24, MAT.gold), S.barn.x + 2.3, S.barn.z + 2.8);
-  P.goldBell.scale.y = 1.25;
-  const spare = put(scene, barbell([0.62, 0.5], 2.6, 0.04, MAT.rust), 7.6, -2.2, 0.62, 0.5);
+  P.goldBell = put(scene, kettlebell(0.24, "gold"), S.barn.x + 2.3, S.barn.z + 2.8);
+  P.goldBell.scale.y *= 1.25; // it was laid, not cast
+  const spare = put(
+    scene,
+    barbell([0.62, 0.5], 2.6, 0.04, await thing("disk")),
+    7.6,
+    -2.2,
+    0.62,
+    0.5,
+  );
   W.spare = spare;
 
   // crockery, all of it too small

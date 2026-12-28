@@ -59,12 +59,12 @@ export default {
   "И без магнезии я ни за что не хватаюсь. Руки скользят от ответственности.":
     "And I don't grip anything without chalk. Responsibility makes my palms sweat.",
   "Где ж я тебе магнезию возьму?": "And where am I supposed to get chalk?",
-  "Забыла мешочек у камня. Там, где гантель торчит. Не пытайся вытащить, все пытались.":
-    "I left the pouch by the stone. The one with a dumbbell stuck in it. Don't try to pull it out, everybody has.",
+  "Забыла мешочек у камня. Там, где гиря торчит. Не пытайся вытащить, все пытались.":
+    "I left the pouch by the stone. The one with a kettlebell stuck in it. Don't try to pull it out, everybody has.",
   "Принеси магнезию: мешочек у камня справа":
     "Bring the chalk: the pouch is by the stone on the right",
-  "Магнезия у камня с гантелью. Направо до упора. Я пока постою в планке.":
-    "The chalk's by the stone with the dumbbell. All the way to the right. I'll hold a plank till you're back.",
+  "Магнезия у камня с гирей. Направо до упора. Я пока постою в планке.":
+    "The chalk's by the stone with the kettlebell. All the way to the right. I'll hold a plank till you're back.",
   "О, моя. Мелкий помол, горный сбор, послевкусие турника.":
     "Oh, that's mine. Fine grind, mountain-grown, with a finish of pull-up bar.",
   "Но за спасибо я в цепь не встаю. Ты приседаешь, я считаю.":
@@ -338,4 +338,13 @@ export default {
     "I'll take the lot of you. Climb down, we need a picture for the poster.",
   "Тянули-потянули — и вытянули Репку. На областные.":
     "They pulled and they pulled, and they pulled the turnip all the way to the regionals.",
+
+  // the entrances
+  "Категория: тяжелее избы": "Weight class: heavier than the hut",
+  "Третий курс, пятый подход": "Third year, fifth set",
+  "Сто десять кило верности": "A hundred and ten kilos of loyalty",
+  "Гуляет сама по себе. С весом": "Walks by herself. Weighted",
+  "Вес мухи, хват медвежий": "Flyweight, bear grip",
+  "Сосед снизу": "The downstairs neighbour",
+  "Тридцать тонн. Ботва натуральная": "Thirty tonnes. Natty down to the leaves",
 };

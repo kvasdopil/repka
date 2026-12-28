@@ -1,5 +1,6 @@
 // The last picture: the family in front, the champion behind, the neighbour on the side.
 import * as P from "../game/poses.js";
+import { SHAPE } from "../game/travel.js";
 import { v } from "../kit/random.js";
 
 const ROW = [
@@ -23,6 +24,10 @@ const ROW = [
     ["krot", -3.7, -1.0],
     ["repka", 0.1, -3.6],
   ];
+
+/** Seconds from one beat of the music to the next, and the beat of the first common bow. */
+const BEAT = 60 / 76,
+  BOW = 4;
 
 const other = (f) => (r) => P.mirrored(f(r)),
   /** What each of them shows before all of them bow together. The mouse always aims the other way than the turnip. */
@@ -53,12 +58,28 @@ export function lineUp(g, giant) {
     if (n === "repka") a.heading = 0;
     a.group.rotation.set(0, n === "krot" ? (upright ? 0.3 : -0.3) : a.heading, 0);
   }
-  const x = upright ? 0.1 : 1.1;
-  cam.frame([x, 1.0, upright ? 33 : 20], [x, upright ? 4.6 : 4.9, 0], upright ? 44 : 38, {
+  const x = upright ? 0.1 : 1.1,
+    /** All of them, for the moment when they bow together. */
+    wide = () => {
+      cam.frame([x, 1.0, upright ? 33 : 20], [x, upright ? 4.6 : 4.9, 0], upright ? 44 : 38, {
+        cut: true,
+        aperture: 0.12,
+        from: { back: 0.82 },
+        over: 1.4,
+      });
+      Object.assign(cam.shot, { shadow: 15, focus: v(x, 0, 0), key: 0.9 });
+      g.app.cinema.flash = 0.5;
+    };
+  // first along the row, from the knees
+  cam.frame([4.6, 0.8, upright ? 13 : 11], [4.0, 2.1, 2.4], upright ? 50 : 34, {
     cut: true,
-    aperture: 0.12,
+    aperture: 0.4,
+    from: { look: [-7.4, 0.2, 0], roll: 0.05 },
+    over: BOW * BEAT + 0.4,
+    shape: SHAPE.even,
+    roll: -0.04,
   });
-  Object.assign(cam.shot, { shadow: 15, focus: v(x, 0, 0), key: 0.9 });
+  Object.assign(cam.shot, { shadow: 12, focus: v(x, 0, 2), key: 1.2 });
   // the ground answers every beat
   const start = g.t;
   let beat = 0;
@@ -68,9 +89,10 @@ export function lineUp(g, giant) {
     pose = (n, r) => (SHOW[n][shown[n]] ?? P.crab)(r);
   giant.act(() => pose("repka", giant.rp.rig), 8);
   g.tick.add((dt, t) => {
-    const b = Math.floor(((t - start) * 76) / 60);
+    const b = Math.floor((t - start) / BEAT);
     if (b !== beat) {
       beat = b;
+      if (b === BOW) wide();
       const together = turn() === 2;
       cam.shake(together && b % 2 === 0 ? 0.6 : 0.22);
       if (b % 2 === 0) for (const n in SHOW) due[n] = t + Math.random() * (together ? 0.4 : 0.9);

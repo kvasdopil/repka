@@ -86,7 +86,17 @@ export const LOOKS = {
     fuzz: 0,
     eye: [1, 0.25, 0.04],
   },
-  kolobok: { iris: [0.12, 0.06, 0.03], scale: 0.8, sweat: 0.2, fuzz: 0.4, eye: [1, 0.25, 0.04] },
+  kolobok: {
+    paint: "kolobok",
+    neckless: 0.2, // his face slides on the ball
+    face: 1.7, // times what fits a man of his size: he is all face, and the lens keeps away
+    iris: [0.42, 0.18, 0.04],
+    scale: 0.8,
+    sweat: 0.05,
+    fuzz: 0,
+    eye: [1, 0.25, 0.04],
+    pupil: 1.45,
+  },
   gus: {
     paint: "gus",
     contact: 0.45,

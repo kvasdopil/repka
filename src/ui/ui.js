@@ -233,7 +233,7 @@ export class UI {
     $("choices").replaceChildren();
     this.speaker = who;
     this.typing = true;
-    this.onSpeak?.(who, true);
+    this.onSpeak?.(who, true, line, !!choices);
     const L = $("line");
     L.textContent = "";
     for (let k = 0; k < text.length && this.typing && !this.hurry; k++) {

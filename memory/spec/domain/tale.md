@@ -8,6 +8,7 @@ Related documents:
 
 - [Exercises](exercises.md): What happens inside each exercise. Read this for the steps.
 - [Voice](voice.md): How the lines are written. Read this before adding or changing one.
+- [Camera](camera.md): How the scenes are filmed. Read this before cutting one differently.
 - [Saving](saving.md): How progress is kept between scenes. Read this before adding a flag.
 
 ## Order
@@ -24,6 +25,7 @@ Related documents:
 
 ## Rules
 
+- The first time Ded has business with somebody, that person makes an entrance before the first line, with a name and a title in iron letters.
 - After an exercise the person joins the chain and the player pulls: a `mash` that takes two taps more with every new pair of hands (`Chain.haul`). The turnip comes up a little, the count is shouted at the top («И раз!» for Ded alone, «И шесть!» with Мышка), and it slips back in the words of the tale ("дедка за репку…").
 - The sixth pull is the first beat of the finale. Мышка joins, the six of them take hold and pull, and the next shot is Крот: the player does not go to the turnip again. Clicking it with `quest` at `final` starts the same finale, for a record that was left in the yard.
 - Whoever is asked too early says so and points at the right person; whoever has already joined has small talk.
@@ -37,7 +39,7 @@ Related documents:
 3. **The relay.** The refrain is played backwards, from Мышка to Дед: a close-up, one hit and a flame for each, and the strength runs on to the next one.
 4. **Крот against the family**, a tug of war. He loses his ceiling and shouts about his tea.
 5. **The exit.** The grip slips, silence, then the bed swells, cracks and bursts, and the family is thrown over the yard. What they had been pulling all day is the hair of a giant who sat in the ground with his back to them: first the nape comes out, in the next shot two eyes look over the edge, and the turnip stands up twice as tall as the hut and roars the roof off the barn.
-6. **The proposal.** Дед, Крот, the turnip and Бабка say what they think of it. The answer of the player changes words only. The turnip is shown close on her longest line: in the shots from the ground nobody sees that her mouth talks.
+6. **The proposal.** Дед, Крот, the turnip and Бабка say what they think of it. The answer of the player changes words only.
 7. **The battle of poses.** The turnip does not take just anybody on stage, so there is a qualifier. Крот is the judge, because he is equally offended by both sides. Whoever comes out shows an exercise of their own, and the turnip answers with the same at its own size:
    - Бабка presses pancakes with one arm; the turnip curls her hut, dough and all. 1 : 1.
    - Внучка squats with Жучка over her head; the turnip squats, and everybody leaves the ground. 2 : 2.

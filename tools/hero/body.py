@@ -146,7 +146,9 @@ class Part: pass
 def save(P, W, stance, aux, tuck, part, names, meta, dark=1.):
     """`aux`: flesh that swells, roughness, skin. `tuck`: what goes down the throat on demand, or is so thin that the sun shines through. `dark`: how much of the shade stays."""
     from sdf import write
-    N = normals(P); m = np.linalg.norm(facing, axis=1) > .5; N[m] = unit(game(facing[m]) @ stance.A["head"].T); ao = 1 - (1 - shade(P, N)) * dark; aux = np.where(inside[:, None] > 0, (0, 1, 0), aux); ao[inside > 1] = .6; key = np.round(uv * 65535).astype(np.int64)
+    N = normals(P); m = np.linalg.norm(facing, axis=1) > .5
+    if m.any(): N[m] = unit(game(facing[m]) @ stance.A["head"].T)  # a beast has no such stance, and no lips that were cut
+    ao = 1 - (1 - shade(P, N)) * dark; aux = np.where(inside[:, None] > 0, (0, 1, 0), aux); ao[inside > 1] = .6; key = np.round(uv * 65535).astype(np.int64)
     # one point per corner of the picture
     _, first, back = np.unique(np.stack([vi, key[:, 0], key[:, 1]], 1), axis=0, return_index=True, return_inverse=True); own = vi[first]; idx = back.ravel().reshape(-1, 3); most = np.array([np.bincount(part[f], minlength=3).argmax() for f in F])
     def cut(sel):

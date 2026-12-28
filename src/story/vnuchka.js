@@ -1,5 +1,6 @@
 import { attempt } from "./chain.js";
 import { squat } from "../exercises/squat.js";
+import { present } from "./present.js";
 
 export async function vnuchka(g) {
   const { ui } = g,
@@ -7,6 +8,7 @@ export async function vnuchka(g) {
   if (q === "babka" || !q) return ui.say("vnuchka", "Я после Бабки. У нас очередь по весу.");
   if (!g.flags.chalkAsked) {
     await ui.say("ded", "Внучка, пойдём репку тянуть.");
+    await present(g, "vnuchka");
     await ui.say("vnuchka", "Дед, у меня вообще-то сессия. Силовая.");
     await ui.say(
       "vnuchka",
@@ -15,17 +17,14 @@ export async function vnuchka(g) {
     await ui.say("ded", "Где ж я тебе магнезию возьму?");
     await ui.say(
       "vnuchka",
-      "Забыла мешочек у камня. Там, где гантель торчит. Не пытайся вытащить, все пытались.",
+      "Забыла мешочек у камня. Там, где гиря торчит. Не пытайся вытащить, все пытались.",
     );
     g.flags.chalkAsked = true;
     ui.goal("Принеси магнезию: мешочек у камня справа");
     return;
   }
   if (!ui.have.includes("chalk"))
-    return ui.say(
-      "vnuchka",
-      "Магнезия у камня с гантелью. Направо до упора. Я пока постою в планке.",
-    );
+    return ui.say("vnuchka", "Магнезия у камня с гирей. Направо до упора. Я пока постою в планке.");
   ui.take("chalk");
   await ui.say("vnuchka", "О, моя. Мелкий помол, горный сбор, послевкусие турника.");
   await ui.say("vnuchka", "Но за спасибо я в цепь не встаю. Ты приседаешь, я считаю.");

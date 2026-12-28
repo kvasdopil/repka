@@ -259,23 +259,13 @@ export class Actor {
   /** Which way the face points in the yard. */
   gaze() {
     const f = new V3(0, 0, 1).applyQuaternion(
-      this.rig.b[this.faceBone].getWorldQuaternion(new THREE.Quaternion()),
+      this.rig.b.head.getWorldQuaternion(new THREE.Quaternion()),
     );
     return Math.atan2(f.x, f.z);
   }
-  /** A bun wears the face on the chest. */
-  get faceBone() {
-    return this.name === "kolobok" ? "chest" : "head";
-  }
   headAt() {
-    if (this.faceBone === "head") {
-      const h = this.at("head");
-      h.y += 0.06 * this.scale;
-      return h;
-    }
-    const e = this.meta.eyes[0].c,
-      r = this.rig.rest.chest,
-      b = this.rig.b.chest;
-    return b.localToWorld(new V3(0, e[1] - r.y, e[2] - r.z));
+    const h = this.at("head");
+    h.y += 0.06 * this.scale;
+    return h;
   }
 }

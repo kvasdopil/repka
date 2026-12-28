@@ -22,6 +22,7 @@ const BUSTS = {
   myshka: ["medals", 5, 204],
   krot: ["medals2", 0, 197],
   gus: ["medals2", 2, 197],
+  kolobok: ["medals2", 3, 204],
 };
 const SCENE = {
   soil: [1024, 74],
@@ -50,6 +51,23 @@ const SKINS = {
   "repka-normal": [2048, 86],
   "gus-color": [2048, 84],
   "gus-normal": [2048, 86],
+  "kolobok-color": [2048, 84],
+  "kolobok-normal": [2048, 86],
+};
+// things: the same, and how rough and how much of a metal
+const THINGS = {
+  "kreslo-color": [2048, 84],
+  "kreslo-normal": [2048, 86],
+  "kreslo-surface": [1024, 84],
+  "disk-color": [1024, 84],
+  "disk-normal": [1024, 86],
+  "disk-surface": [512, 84],
+  "girya-color": [1024, 84],
+  "girya-normal": [1024, 86],
+  "girya-surface": [512, 84],
+  "chugun-color": [1024, 84],
+  "chugun-normal": [1024, 86],
+  "chugun-surface": [512, 84],
 };
 const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
 
@@ -200,7 +218,7 @@ export async function packArt(root, dist) {
   ];
   const list = await Promise.all([
     ...Object.entries(SCENE).map(([n, [w, q]]) => uri(n, `tex-${n}`, w, q)),
-    ...Object.entries({ ...VIEWS, ...SKINS }).map(([n, [w, q]]) => uri(n, n, w, q)),
+    ...Object.entries({ ...VIEWS, ...SKINS, ...THINGS }).map(([n, [w, q]]) => uri(n, n, w, q)),
     leafAtlas(find).then((b) => ["leaf", "data:image/jpeg;base64," + b.toString("base64")]),
   ]);
   fs.writeFileSync(
