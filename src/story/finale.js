@@ -244,7 +244,7 @@ export async function finale(g) {
     g.sound.set("workout", 1);
     lineUp(g, it);
   });
-  await g.wait(2.6);
+  await g.wait(4); // the line would cover the bow they do together
   await ui.say("narrator", "Тянули-потянули — и вытянули Репку. На областные.");
   ui.hush();
   await g.wait(0.4);
