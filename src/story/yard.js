@@ -43,6 +43,28 @@ export function yard(g) {
     },
   });
 
+  /** What he bends over, from the grass, and he himself behind it. */
+  const close = (o) => {
+    const p = o.position,
+      h = g.ded.headAt(),
+      d = p.clone().sub(h).setY(0).normalize(),
+      up = g.cam.portrait(),
+      far = up ? 2.6 : 2.1,
+      side = [0.5, -0.5, 1, -1, 1.5, -1.5].find((k) => !g.cam.walls(...spot(k))) ?? 0.5;
+    function spot(k) {
+      const a = Math.atan2(d.x, d.z) + k;
+      return [p.x + Math.sin(a) * far, p.z + Math.cos(a) * far];
+    }
+    const [x, z] = spot(side);
+    g.cam.frame([x, g.h(x, z) + 0.4, z], [p.x, p.y + 0.35, p.z], up ? 58 : 38, {
+      cut: true,
+      aperture: 1,
+      from: { back: 1.5, turn: 0.4 * side, zoom: 1.1 },
+      over: 1.3,
+    });
+    Object.assign(g.cam.shot, { key: 1.2, shadow: 6 });
+  };
+
   // things people ask for
   const item = (id, label, o, go, hint, take, ready, next) =>
     input.add({
@@ -56,6 +78,8 @@ export function yard(g) {
       go,
       act: async () => {
         if (!ready()) return ded(hint);
+        close(o);
+        await g.wait(1.1);
         await take();
         o.visible = false;
         g.sound.whoosh(0.6);

@@ -1,6 +1,6 @@
 # Domain Specs - Index
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-28)
 
 The rules of the game itself, one topic per file.
 
@@ -9,7 +9,8 @@ The rules of the game itself, one topic per file.
 - [Voice](voice.md): How people talk and what a joke has to do. Read this before writing a line.
 - [Languages](languages.md): The switch, the first visit and how gym slang goes into English. Read this before writing or translating a line.
 - [Exercises](exercises.md): Steps of the five exercises and how each mini-game must feel. Read this before changing difficulty.
-- [Movement](movement.md): Walking, running and the camera that follows. Read this before touching the runner.
+- [Movement](movement.md): Walking and running. Read this before touching the runner.
+- [Camera](camera.md): Shots, moves and how a conversation is filmed. Read this before framing anything or adding a scene.
 - [Touch](touch.md): Gestures, thumbs and the two phone layouts. Read this before changing input or a style sheet.
 - [Saving](saving.md): What survives a reload and how to start over. Read this before adding state to a scene.
 - [Easter eggs](easter-eggs.md): The ten eggs and how each is found. Read this before adding or moving one.

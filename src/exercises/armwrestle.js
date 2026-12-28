@@ -93,11 +93,21 @@ export async function armwrestle(g, cheese) {
   g.tick.add(jam);
   st.hell(4);
   ui.shout("97%", "bad");
-  const line = async (who, t) => {
-    g.closeups = true;
+  // from the far side: from anywhere else his arm is in front of her face, or there is only the back of her head
+  const line = async (who, t, fov = 32) => {
+    const h = m.headAt(),
+      up = g.cam.portrait(),
+      a = m.gaze() + 0.9,
+      far = up ? 1.5 : 1.7;
+    g.cam.frame(
+      [h.x + Math.sin(a) * far, h.y + 0.17, h.z + Math.cos(a) * far],
+      [h.x + 0.05, h.y - (up ? 0.12 : 0.08), h.z],
+      up ? fov * 1.6 : fov,
+      { cut: true, aperture: 0.9, from: { zoom: 1.35, back: 1.1 }, over: fov < 30 ? 0.6 : 5 },
+    );
+    Object.assign(g.cam.shot, { key: 1.5, shadow: 6 });
     await ui.say(who, t);
     ui.hush();
-    g.closeups = false;
     st.shot(...VIEW);
   };
   await line(
@@ -108,7 +118,7 @@ export async function armwrestle(g, cheese) {
   );
 
   if (!cheese) {
-    await line("myshka", "Ладно. Моя очередь.");
+    await line("myshka", "Ладно. Моя очередь.", 19);
     stuck = false;
     m.fire = 1.3;
     g.sound.whoosh(1);
@@ -129,8 +139,7 @@ export async function armwrestle(g, cheese) {
     const to = d.group.position.clone();
     to.x += 2.2;
     to.y = g.h(to.x, to.z);
-    st.shot([0.1, 1.75, 7.0], [0.75, 0.95, 0], 42, { cut: false });
-    g.cam.speed = 3;
+    st.shot([0.1, 1.75, 7.0], [0.75, 0.95, 0], 42, { cut: false, from: null, speed: 3 });
     await thrown(g, d, {
       to,
       time: 0.8,
@@ -197,6 +206,7 @@ export async function armwrestle(g, cheese) {
     },
   });
   void slowmo(g, 0.35, 0.8);
+  g.cam.move({ turn: 0.45, back: 0.9 }, 1.6);
   await g.tween(0.2, (k) => {
     w = 1.05 + k * 0.25;
   });

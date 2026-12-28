@@ -36,11 +36,13 @@ export async function mash(
     k = clamp(k - slip * dt * (0.5 + k), 0, cap);
     push = damp(push, 0, 7, dt);
     ui.fill(k);
+    g.cam.effort = k;
     tick(k, push, dt);
     return k >= 0.995 || (cap < 1 && k >= cap - 0.005 && t > 1);
   });
   off();
   ui.widget(null);
+  g.cam.effort = 0;
   g.rep();
 }
 
@@ -85,12 +87,14 @@ export async function timing(
     cool -= dt;
     kick = damp(kick, 0, 4, dt);
     ui.ring(a, from, from + width, of[0] + n, of[1]);
+    g.cam.effort = (n + kick * 0.6) / hits;
     if (ui.auto && cool <= 0 && inside()) g.input.fire();
     tick(n / hits, kick, dt);
     return n >= hits;
   });
   off();
   ui.widget(null);
+  g.cam.effort = 0;
   g.rep();
 }
 
@@ -133,11 +137,13 @@ export async function balance(
     if (inside) k = clamp(k + dt / time);
     slip = damp(slip, 0, 3, dt);
     ui.beam(s.x, zone, k, inside, f);
+    g.cam.effort = k;
     tick(s.x, k, slip);
     return k >= 1;
   });
   taps.delete(stop);
   ui.widget(null);
+  g.cam.effort = 0;
   g.rep();
 }
 
@@ -159,6 +165,7 @@ export async function reps(
     const on = ui.auto ? armed : g.input.pressed;
     k = clamp(k + (on ? up * (1.15 - k * 0.55) : -down) * dt);
     ui.fill(k);
+    g.cam.effort = (n + k) / (count + 1);
     if (armed && k >= 0.99) {
       armed = false;
       n++;
@@ -175,6 +182,7 @@ export async function reps(
   });
   g.input.taps.delete(stop);
   ui.widget(null);
+  g.cam.effort = 0;
   g.rep();
 }
 

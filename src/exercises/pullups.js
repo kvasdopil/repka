@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { ease, OFF } from "../engine/rig.js";
 import { during, flail, leap, reach, settle, tuck } from "../game/leap.js";
 import * as P from "../game/poses.js";
+import { SHAPE } from "../game/travel.js";
 import { SPOT } from "../world/terrain.js";
 import { balance, mash, reps, timing } from "./minigames.js";
 import { slowmo, Stage } from "./stage.js";
@@ -187,7 +188,11 @@ export async function pullups(g) {
   await g.ui.say("koshka", "Дед. Только не отпус…");
   ui.hush();
   g.closeups = false;
-  st.shot([2.0, 1.2, 14], [0, 4.6, 0], 52);
+  st.shot([2.0, 1.2, 14], [0, 4.6, 0], 52, {
+    from: { turn: -0.5, back: 0.75, up: -0.5 },
+    over: 3.2,
+    shape: SHAPE.glide,
+  });
   st.pose = P.lats(r);
   g.sound.whoosh(1);
   g.sound.boom(1);
@@ -232,7 +237,7 @@ export async function pullups(g) {
     [land.x - 0.3, land.y + 0.65, land.z + 6],
     [land.x + (upright ? 0.15 : -0.9), land.y + 1.7, land.z],
     upright ? 58 : 42,
-    { cut: true },
+    { cut: true, from: { back: 1.7, turn: 0.4, zoom: 1.1 }, over: 1.6 },
   );
   await g.wait(2.6); // the shout covers her for the first half
   await g.grow(1800);

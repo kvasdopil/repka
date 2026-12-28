@@ -1,5 +1,6 @@
 import { attempt } from "./chain.js";
 import { pullups } from "../exercises/pullups.js";
+import { present } from "./present.js";
 
 export async function koshka(g) {
   const { ui } = g,
@@ -8,6 +9,7 @@ export async function koshka(g) {
     return ui.say("koshka", "Не сейчас. Я занята. Я стою.");
   if (!g.flags.creamAsked) {
     await ui.say("ded", "Кис-кис-кис.");
+    await present(g, "koshka");
     await ui.say("koshka", "Кто сказал «кис»?");
     await ui.say("ded", "…Ветер.");
     await ui.say(

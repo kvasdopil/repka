@@ -1,5 +1,6 @@
 import { armwrestle } from "../exercises/armwrestle.js";
 import { finale } from "./finale.js";
+import { present } from "./present.js";
 
 export async function myshka(g) {
   const { ui } = g,
@@ -8,6 +9,7 @@ export async function myshka(g) {
     return ui.say("myshka", "Дед. Рано. Последний повтор всегда мой.");
   if (!g.flags.cheeseAsked) {
     await ui.say("ded", "Мышка! Мышка-норушка! Ты где, маленькая?");
+    await present(g, "myshka");
     await ui.say("myshka", "Здесь.");
     await ui.say("ded", "…Это у тебя голос такой?");
     await ui.say("myshka", "Это у меня шея такая.");

@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { clamp, ease } from "../engine/rig.js";
 import * as P from "../game/poses.js";
+import { SHAPE } from "../game/travel.js";
 import { MAT } from "../kit/mats.js";
 import { cyl, mesh, roughCylinder } from "../kit/shapes.js";
 import { v } from "../kit/random.js";
@@ -185,6 +186,7 @@ export async function squat(g) {
   hold(1.0);
   ui.shout("Новоселье!");
   g.fx.impact(st.world(0, 0, 0), 0.9, 1.8);
+  g.cam.move({ turn: 0.4, back: 0.92 }, 1.6);
   await g.wait(0.9);
 
   // 4. pistol, on tiptoe
@@ -217,7 +219,11 @@ export async function squat(g) {
 
   // 5. up she goes
   st.hell(5);
-  st.shot([0.8, 0.9, 13.5], [0, 4.4, 0], 50);
+  st.shot([0.8, 0.9, 13.5], [0, 4.4, 0], 50, {
+    from: { back: 0.72, turn: -0.35, look: [0, -1.6, 0] },
+    over: 3.4,
+    shape: SHAPE.glide,
+  });
   ui.shout("Подкинь!");
   await g.tween(0.45, (k) => {
     depth = k * 0.9;
@@ -259,6 +265,7 @@ export async function squat(g) {
   wob = 0;
   hold(1.0);
   d.snap(st.pose);
+  st.shot([-2.2, 0.5, 8.6], [0, 1.9, 0], 42, { from: { back: 1.3, zoom: 1.15 }, over: 1.4 });
   g.fx.impact(st.world(0, 0, 0), 1.5, 3.0);
   g.sound.crack(1);
   ui.shout("Поймал!");

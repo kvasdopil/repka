@@ -13,6 +13,7 @@ import { Fx } from "./fx.js";
 import { Input } from "./input.js";
 import { Nav } from "./nav.js";
 import { checkpoint, save } from "./save.js";
+import { Talk } from "./talk.js";
 
 export class Game {
   constructor(app) {
@@ -28,11 +29,12 @@ export class Game {
     this.nav = new Nav();
     this.cast = new Cast(this);
     this.cam.people = () => this.cast.list;
+    this.film = new Talk(this);
     this.input = new Input(this, app.renderer.domElement);
     this.tick = new Set();
     this.flags = {};
     this.shadow = 13;
-    this.ui.onSpeak = (who, on) => this.speaks(who, on);
+    this.ui.onSpeak = (who, on, text, asks) => this.speaks(who, on, text, asks);
     app.update = (dt, t) => this.update(dt, t);
   }
 
@@ -82,7 +84,10 @@ export class Game {
   /** Runs a scripted moment with the controls away, then gives them back. `id` is the hotspot that can start it again. */
   async scene(f, keep, id) {
     const was = this.mode;
-    if (was !== "scene") this.at = id ? { id, reps: 0 } : null;
+    if (was !== "scene") {
+      this.at = id ? { id, reps: 0 } : null;
+      this.film.begin();
+    }
     this.mode = "scene";
     if (!keep) this.ui.hud(false);
     if (!keep) this.bars = 1;
@@ -91,6 +96,7 @@ export class Game {
     } finally {
       // whatever happened on stage, the player gets the controls back
       this.ui.hush();
+      this.film.begin();
       this.cam.release();
       this.bars = 0;
       this.ui.hud(true);
@@ -115,16 +121,17 @@ export class Game {
   }
 
   // ---- talking
-  speaks(who, on) {
+  speaks(who, on, text, asks) {
     const a = this.cast[who];
     if (!a?.group) return;
     a.talking = on;
-    if (on && this.closeups !== false && a.group.visible) this.cam.face(a);
+    if (on && this.closeups !== false && a.group.visible) this.film.line(a, text, asks);
   }
   /** Turn two people to each other. */
   meet(a, b) {
     a.look3 = b.headAt();
     b.look3 = a.headAt();
+    this.film.begin(a, b);
   }
   part(...list) {
     for (const a of list) a.look3 = null;
@@ -158,6 +165,7 @@ export class Game {
       s0 = a.group.scale.x;
     this.sound.ding(0.5);
     this.sound.fire();
+    this.cam.move({ turn: 0.28, back: 0.84 }, 2.2); // round him while he grows
     return this.tween(1.4, (k) => {
       this.ui.setTest(Math.round(from + (to - from) * k), k < 1);
       a.pump = p0 + 0.1 * k;

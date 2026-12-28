@@ -5,6 +5,7 @@ import { damp, OFF } from "../engine/rig.js";
 import { balance, mash, timing } from "../exercises/minigames.js";
 import { slowmo } from "../exercises/stage.js";
 import * as P from "../game/poses.js";
+import { SHAPE } from "../game/travel.js";
 import { rnd, v } from "../kit/random.js";
 import { tall } from "./giant.js";
 
@@ -145,12 +146,27 @@ export async function tower(b) {
         {
           upright: [[-0.4, 0.8, 13.5 + 13.5 * k], [-1.0 + 1.1 * k, 3.4 + 2.2 * k, 2], 50 + 5 * k],
           key: 1.6,
+          from: null, // this one is driven by hand
           ...o,
         },
       ),
     all = (f) => {
       for (const a of people) f(a);
     };
+  /** Up the ladder of them, as the words go. */
+  const climb = () => {
+    const h = myshka.headAt(),
+      low = ded.headAt(),
+      far = upright ? 9.5 : 6.8;
+    tall(g, [h.x - 1.4, h.y + 0.5, h.z + far], [h.x, h.y - 0.5, h.z], 44, {
+      upright: [[h.x - 1.0, h.y + 0.5, h.z + far], [h.x, h.y - 0.6, h.z], 52],
+      key: 1.8,
+      aperture: 0.5,
+      from: { look: [low.x - h.x, low.y - h.y - 0.3, 0], up: -0.8, back: 0.85, turn: 0.5 },
+      over: 6.5,
+      shape: SHAPE.glide,
+    });
+  };
   let up = 0,
     t;
   await b.line("repka", "Хорошо. По одному умеете. А вместе?", () => b.duel());
@@ -164,7 +180,7 @@ export async function tower(b) {
       () => R.over(P.lats(R), { hipR: [-0.12 * up, 0, 0], chest: [-0.1 - 0.22 * up, -0.12, 0] }),
       5,
     );
-    shot(1);
+    climb();
   });
   await ui.say(
     "narrator",
@@ -203,12 +219,14 @@ export async function tower(b) {
     wild: 1.0,
     tick: (s, k, slip) => {
       t.lean = s * 1.3;
+      cam.shot.roll = s * 0.07; // the world leans with them
       ded.strain = 0.8 + slip * 0.2;
       ded.jaw = 0.3 + slip * 0.7;
     },
   });
   await g.tween(0.4, (k) => {
     t.lean *= 1 - k;
+    cam.shot.roll *= 1 - k;
   });
   await timing(g, "Все разом!", "Жми в раскалённой дуге: позирует вся семья", {
     hits: 1,
@@ -230,6 +248,7 @@ export async function tower(b) {
   g.fx.impact(foot, 1.8, 4);
   ui.shout("Мааасса!");
   void slowmo(g, 0.4, 2.0);
+  cam.move({ turn: 0.42, back: 0.86 }, 4.6);
   it.act(
     () => R.over(P.lats(R, 0.2), { hipR: [-0.3, 0, 0], chest: [-0.34, -0.12, 0], jaw: 0.7 }),
     9,
@@ -264,11 +283,15 @@ export async function tower(b) {
       tall(g, [mx - 2.4, my + 2.2, mz + 5.2], [hx - 2, 6.6, hz], 46, {
         upright: [[mx + 0.6, my + 3, mz + 9], [hx - 1.95, 7.2, hz], 60],
         key: 1.6,
+        from: { back: 1.3, up: 1.6 },
+        over: 4,
       });
     },
   );
   await b.line("myshka", "Дует.");
   await b.line("krot", "Ничья. Потолок чините вместе.");
-  await b.line("repka", "Беру всех. Слезайте, снимемся на афишу.", () => shot(1));
+  await b.line("repka", "Беру всех. Слезайте, снимемся на афишу.", () =>
+    shot(1, { from: { back: 0.8, turn: -0.2 } }),
+  );
   return t;
 }

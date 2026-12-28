@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { clamp, ease } from "../engine/rig.js";
 import * as P from "../game/poses.js";
+import { SHAPE } from "../game/travel.js";
 import { mesh, cyl } from "../kit/shapes.js";
 import { MAT } from "../kit/mats.js";
 import { v } from "../kit/random.js";
@@ -209,7 +210,8 @@ export async function barbell(g) {
   });
   g.fx.impact(st.world(0, 0, 0), 0.8, 1.5);
   ui.shout("Есть!");
-  await g.wait(0.7);
+  g.cam.move({ turn: 0.5, back: 0.86 }, 1.2);
+  await g.wait(1.0);
 
   // 4. one finger at a time
   st.hell(3);
@@ -259,7 +261,11 @@ export async function barbell(g) {
       return st.add(b);
     });
   for (const b of stools) g.fx.addLoose(b, 0.3);
-  st.shot([-0.3, 0.95, 7.4], [-0.3, 1.5, 0], 37);
+  st.shot([-0.3, 0.95, 7.4], [-0.3, 1.5, 0], 37, {
+    from: { back: 0.62, look: [0, 1.0, 0], up: 0.6 }, // down with him
+    over: 2.4,
+    shape: SHAPE.glide,
+  });
   ui.shout("На шпагат!");
   g.sound.creak();
   await g.tween(1.7, (q) => {
@@ -286,7 +292,11 @@ export async function barbell(g) {
   });
 
   // 6. throw it away
-  st.shot([0.3, 1.1, 8.2], [0, 1.7, 0], 38);
+  st.shot([0.3, 1.1, 8.2], [0, 1.7, 0], 38, {
+    from: { turn: -0.75, back: 0.8, up: -0.6 },
+    over: 2.6,
+    shape: SHAPE.glide,
+  });
   const f0 = bar.g.position.clone();
   st.each = null;
   g.sound.whoosh(1);

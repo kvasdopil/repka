@@ -1,11 +1,13 @@
 import { attempt } from "./chain.js";
 import { barbell } from "../exercises/barbell.js";
+import { present } from "./present.js";
 
 export async function babka(g) {
   const { ui } = g;
   if (g.flags.quest !== "babka")
     return ui.say("babka", "Сначала репку пощупай. Потом приходи с выводами.");
   await ui.say("ded", "Бабка! Репка не идёт. Становись за мной.");
+  await present(g, "babka");
   await ui.say("babka", "За тобой? Дед, за тобой только сквозняк стоит.");
   const k = await ui.say("babka", "Ты когда последний раз базу делал?", [
     "В понедельник",

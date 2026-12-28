@@ -111,12 +111,12 @@ export function flex(a, w) {
   const p = a.group.position,
     spot = p.clone(); // where he began the act
   return (dt) => {
-    if (a.busy || ((a.heft || act?.calm) && a.talking)) act = null; // the hands are needed elsewhere, or the mouth
+    if (a.busy || a.still || ((a.heft || act?.calm) && a.talking)) act = null; // the hands are needed elsewhere, or the mouth, or it is not his turn
     if (act && p.distanceTo(spot) > 0.1) act = null; // he was sent somewhere, and it is over
     if (!act) {
       w.pace = undefined;
       rest -= dt;
-      if (rest > 0 || a.busy || a.talking) return w.idle;
+      if (rest > 0 || a.busy || a.still || a.talking) return w.idle;
       act = plan ? plan[done++ % plan.length] : any(acts);
       step = t = 0;
       spot.copy(p);
