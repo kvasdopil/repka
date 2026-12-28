@@ -365,19 +365,27 @@ export class Rig {
     return out;
   }
 
+  /** From the wrist to where the hand holds things, in the rest stance: the middle of the fist, or where two claws meet. */
+  palm(s) {
+    const rh = this.limb["arm" + s].lo.clone().normalize(),
+      up = new V3(0, 0, 1).cross(rh);
+    if (up.y < 0) up.negate();
+    const [along, back, side] = this.meta.hold ?? [
+      0.085 * this.meta.hand,
+      -0.042 * this.meta.hand,
+      0,
+    ];
+    return rh
+      .multiplyScalar(along)
+      .addScaledVector(up, back)
+      .add(new V3(0, 0, side));
+  }
+
   /** Wrist position and hand frame that put the closed fist around `at`, with the bar along `axis` and knuckles towards `dir`. */
   grip(pose, side, at, axis, dir) {
     const rh = this.limb["arm" + side].lo.clone().normalize(),
-      up = new V3(0, 0, 1).cross(rh);
-    if (up.y < 0) up.negate();
-    const k = this.meta.hand,
-      ax = new V3(...axis),
-      d = new V3(...dir);
-    const q = between(new V3(0, 0, 1), rh, ax, d),
-      o = rh
-        .multiplyScalar(0.085 * k)
-        .addScaledVector(up, -0.042 * k)
-        .applyQuaternion(q);
+      q = between(new V3(0, 0, 1), rh, new V3(...axis), new V3(...dir)),
+      o = this.palm(side).applyQuaternion(q);
     pose.set([at[0] - o.x, at[1] - o.y, at[2] - o.z], OFF["h" + side]);
     pose.set(axis, OFF["g" + side]);
     pose.set(dir, OFF["d" + side]);
@@ -388,14 +396,8 @@ export class Rig {
 
   /** Centre of the closed fist in character space, where a bar would sit. */
   fist(s, out = new V3()) {
-    const rh = this.limb["arm" + s].lo.clone().normalize(),
-      up = new V3(0, 0, 1).cross(rh);
-    if (up.y < 0) up.negate();
-    const k = this.meta.hand;
     return out
-      .copy(rh)
-      .multiplyScalar(0.085 * k)
-      .addScaledVector(up, -0.042 * k)
+      .copy(this.palm(s))
       .applyQuaternion(this.wq["hand" + s])
       .add(this.wp["hand" + s]);
   }

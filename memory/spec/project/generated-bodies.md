@@ -2,7 +2,7 @@
 
 Status: Active (2026-12-28)
 
-How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka and Myshka came this way.
+How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka and Krot came this way.
 
 Related documents:
 
@@ -19,6 +19,7 @@ Related documents:
 - Draw the front face large and even: when the generator blurs it, the game paints the face from this sheet, or from a portrait drawn for that alone (`use: "face"`).
 - Bulk is described as armour, not as roundness: "a chest like two barrels" gave a cat breasts, "flat slabs of armour plate" did not.
 - An animal's head on a person's body has to be described from the skull up: "the head of a mouse" gave a man with round ears and a man's nose, an egg-shaped skull that runs into a short snout did not. Give the build in numbers too, how far the fists reach and how narrow the waist is.
+- A head with no neck, like the mole's, has to be told to stand upright "like a thimble", or the figure comes out hunched with the head pushed forward, and nothing can lift it later.
 - A person with a tail lets it hang straight down, clear of the legs. The scripts lift it.
 - A white figure on a light sheet is cut by empty columns between the views, not by its difference from the background: that ate the head.
 - A strong woman comes out as a man unless the prompt says her age, a feminine face and the shape of her jaw and brows. Make several sheets and choose.
@@ -36,7 +37,7 @@ In Tripo Studio, by hand in a browser or through its MCP server (`https://msapi.
 | Rig        | Mixamo skeleton; people only                                                             | 20      |
 | Export     | GLB, 4K texture, with the skeleton                                                       | free    |
 
-Vnuchka, Zhuchka, Koshka and Myshka were made through the server; Ded and Babka in the browser, and the account behind the server does not hold them. The same steps there:
+Vnuchka, Zhuchka, Koshka, Myshka and Krot were made through the server; Ded and Babka in the browser, and the account behind the server does not hold them. The same steps there:
 
 1. `tripo_create_image_upload_grant` and a PUT for each view, then `tripo_multiview_to_model` (v3.5, 4K, PBR, baked light removed).
 2. `tripo_smart_low_poly_model` (10 000 quads, with baking), then `tripo_rig_model` (biped, Mixamo). An animal skips the rig.
@@ -73,6 +74,14 @@ The generator gives a face about one percent of a 4096 picture, and the game hal
 - Black fur comes out grey and turns brown in a low sun; `paint.py` brings it down to soot. White skin comes out pink; there it goes white with a little blue.
 - What the sun shines through, ears and a tail, is named in `<name>.py` (the `tuck` of `save()`), and `thin` in `looks.js` is the colour of that light.
 - Down on a painted body: `fuzz(…, true)` in `hair.js` shows hairs only round the outline. On skin that faces the lens they look like scratches.
+
+### Claws and a big belly
+
+- Claws as long as a finger do not fit into a fist. `hold` in the last argument of `save()` says where the claws of thumb and index meet, measured from the wrist; with it `src/engine/hands.js` pinches instead of closing (`CLAWS`), and `grip` and `fist` in `src/engine/rig.js` count from that point. The tips of the fingers are the tips of the claws, found by colour in `krot.py`.
+- Another mesh needs the angles of `CLAWS` and `THUMB.claws` again: they were solved for the lengths of his fingers, so that both tips land on one point.
+- The snout is stiff and goes with the head, though it hangs as low as the chest.
+- The belly belongs to the trunk down to the sash, and the thighs begin under it (`waist`, `groin`), or it is pulled apart when he sits.
+- Oiled fur is low roughness in the picture, dry plush on the skull is high; both are set in `krot.py`. Black shows only by its highlights, so his room has a cold lamp of its own (`src/story/lair.js`).
 
 ### An animal
 

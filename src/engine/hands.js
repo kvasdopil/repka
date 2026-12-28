@@ -18,12 +18,24 @@ const FIST = {
     ring: [[2, 6, 10], -0.1],
     pinky: [[6, 12, 16], -0.28],
   },
+  // claws would go through the palm: thumb and index meet at their tips, the others only bend
+  CLAWS = {
+    index: [[19, 60, 90], 0.01],
+    middle: [[42, 98, 150], 0],
+    ring: [[50, 106, 158], -0.02],
+    pinky: [[58, 112, 164], -0.04],
+  },
   // the thumb lies across the closed fingers; [along the forearm, to the back of the hand, to the thumb's side]
   THUMB = {
     fist: [
       [0.72, -0.42, 0.55],
       [0.66, -0.72, -0.2],
       [0.2, -0.6, -0.78],
+    ],
+    claws: [
+      [0.8, -0.19, 0.57],
+      [0.66, -0.64, 0.4],
+      [0.7, -0.7, -0.16],
     ],
     flat: [
       [0.62, -0.25, 0.74],
@@ -75,8 +87,12 @@ export class Hands {
       };
       const [fist, flat] =
         f === "thumb"
-          ? [THUMB.fist, THUMB.flat].map((t) => local(t.map((d) => dir(...d))))
-          : [FIST[f], FLAT[f]].map(([a, lean]) => local(a.map((x) => curl(x, lean))));
+          ? [rig.meta.hold ? THUMB.claws : THUMB.fist, THUMB.flat].map((t) =>
+              local(t.map((d) => dir(...d))),
+            )
+          : [(rig.meta.hold ? CLAWS : FIST)[f], FLAT[f]].map(([a, lean]) =>
+              local(a.map((x) => curl(x, lean))),
+            );
       return { bones: names.map((n) => rig.b[n]), fist, flat, now: 0 };
     });
   }

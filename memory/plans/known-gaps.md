@@ -26,10 +26,11 @@ Related documents:
 - **Ded's hair and pelt** show their large triangles when the camera is within a metre, and next to his face they look soft. A few white dots flicker at the corner of his mouth and under the brows.
 - **Koshka's portrait** next to her lines is still a big ordinary cat with a neck; her tail shows its facets where it bends.
 - **Myshka's portrait** next to her lines is still a cute mouse without the headband and the moustache.
+- **Krot's portrait** next to his lines is still an ordinary mole with a short raised nose and clear glasses.
 - **Myshka's ears** glow through also when the shade of a house or of Ded lies on them: the light in them does not ask the shadow map.
 
 ## Not decided
 
-- **Who gets the next body.** Крот is still sculpted by code and looks plainer next to the others ([how it is done](../spec/project/generated-bodies.md)).
-- **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body and his walk have terms of their own: public, not for commercial use. The terms of Vnuchka's, Zhuchka's, Koshka's and Myshka's bodies depend on the plan of the Tripo account they were made with, and nobody has looked that up ([ADR 0014](../adr/0014-a-generated-hero.md)).
+- **Who gets the next body.** The turnip, the goose and Колобок are still sculpted by code and look plainer next to the others ([how it is done](../spec/project/generated-bodies.md)).
+- **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body and his walk have terms of their own: public, not for commercial use. The terms of Vnuchka's, Zhuchka's, Koshka's, Myshka's and Krot's bodies depend on the plan of the Tripo account they were made with, and nobody has looked that up ([ADR 0014](../adr/0014-a-generated-hero.md)).
 - **The bear on Ded's shoulder.** Its muzzle is a lump: the generator gave it no eyes and no teeth.

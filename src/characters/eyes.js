@@ -209,34 +209,44 @@ export function sinkEyes(actor, fire) {
 
 export function addGlasses(actor) {
   const g = new THREE.Group(),
-    glass = new THREE.MeshPhysicalMaterial({
-      color: 0x16110a,
-      roughness: 0.04,
-      clearcoat: 1,
-      envMapIntensity: 5,
-      emissive: 0x5a2606,
-      emissiveIntensity: 0.9,
-    }),
+    [l, r] = actor.meta.eyes.map((e) => ({ at: new V3(...e.c), r: e.r[0] })),
     wire = new THREE.MeshStandardMaterial({
-      color: 0xe0b050,
+      color: 0xc08a38,
       metalness: 1,
-      roughness: 0.22,
+      roughness: 0.25,
       emissive: 0x6a3a08,
-      emissiveIntensity: 0.6,
-    });
-  for (const e of actor.meta.eyes) {
-    const l = new THREE.Mesh(new THREE.SphereGeometry(0.036, 24, 14).scale(1, 1, 0.35), glass),
-      r = new THREE.Mesh(new THREE.TorusGeometry(0.037, 0.0045, 10, 36), wire);
-    l.position.set(...e.c);
-    l.position.z += 0.012;
-    r.position.copy(l.position);
-    g.add(l, r);
+      emissiveIntensity: 0.4,
+    }),
+    rod = (a, b) => {
+      const m = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.0022, 0.0022, a.distanceTo(b), 8),
+        wire,
+      );
+      m.position.copy(a).lerp(b, 0.5);
+      m.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize());
+      g.add(m);
+    };
+  // black glass; what burns behind it shows only under load
+  const heat = (actor.lens = uniform(0)),
+    glass = new THREE.MeshPhysicalNodeMaterial({ color: 0x020203, roughness: 0.12, clearcoat: 1 }),
+    out = T.positionLocal.xy.length().div(l.r);
+  glass.envMapIntensity = 0.5;
+  glass.emissiveNode = vec3(...actor.look.eye)
+    .mul(smoothstep(0.85, 0.1, out).pow(2))
+    .mul(heat);
+  for (const { at, r: size } of [l, r]) {
+    const side = Math.sign(at.x),
+      disc = new THREE.Mesh(new THREE.SphereGeometry(size, 28, 16).scale(1, 1, 0.3), glass),
+      ring = new THREE.Mesh(new THREE.TorusGeometry(size, 0.0034, 10, 40), wire);
+    for (const m of [disc, ring]) {
+      m.position.copy(at);
+      m.rotation.y = side * 0.22;
+      g.add(m);
+    }
+    const hinge = at.clone().add(new V3(side * size, size * 0.2, -size * 0.2));
+    rod(hinge, hinge.clone().add(new V3(side * 0.012, 0.004, -0.13)));
   }
-  const b = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.0028, 0.0028, 0.03).rotateZ(Math.PI / 2),
-    wire,
-  );
-  b.position.set(0, actor.meta.eyes[0].c[1] + 0.006, actor.meta.eyes[0].c[2] + 0.018);
-  g.add(b);
+  const inner = (e) => e.at.clone().add(new V3(-Math.sign(e.at.x) * e.r * 0.9, e.r * 0.45, 0.004));
+  rod(inner(l), inner(r));
   actor.onBone("head", g);
 }

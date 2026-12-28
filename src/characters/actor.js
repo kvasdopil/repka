@@ -216,6 +216,7 @@ export class Actor {
         -0.02,
       );
     }
+    if (this.lens) this.lens.value = Math.max(0, f) * 1.6;
     if (this.look.drawnEyes) sinkEyes(this, f);
     for (const q of this.glow) {
       q.visible = glow > 0.03;

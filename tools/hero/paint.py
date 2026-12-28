@@ -66,6 +66,14 @@ def myshka():
         if (p := pixels(q, w, h, .05, 1)) is not None: chin[p[0], p[1]] = True
     k = chin * ss(.20, .30, tone) * ss(.17, .08, r - g); rgb *= (1 + k * np.clip(.80 / np.maximum(tone, .05) - 1, 0, 1.6) * .9)[..., None]; tone = rgb.mean(-1); white = np.maximum(white, k[..., None])  # a chin in the shade of black whiskers looks like a tongue
     pale = tone[..., None] * np.array([1.0, 1.0, 1.035]) * 1.06 * .75 + rgb * .27; rgb[:] = np.clip(rgb * (1 - white) + pale * white, 0, 1)
+def krot():
+    """Black fur came out grey. The lips under the snout and the glint in the painted eyes, which the spectacles cover, go black too."""
+    rgb = px[..., :3]; r, g, b = np.moveaxis(rgb, -1, 0); tone = rgb.mean(-1); fur = (ss(.10, .05, r - b) * ss(.36, .26, tone))[..., None]
+    rgb[:] = rgb * (1 - fur) + tone[..., None] * np.array([.62, .64, .74]) * fur; face = np.zeros((h, w), bool)
+    own = (ax < .09) & (y > -.105) & (y < -.03) & ((z > 1.785) & (z < 1.845) & (y > -.092) | (abs(z - 1.915) < .022) & (ax > .037))
+    for q in uv.reshape(-1, 3, 2)[own[vi.reshape(-1, 3)].any(1)]:
+        if (p := pixels(q, w, h, .05, 1)) is not None: face[p[0], p[1]] = True
+    m = face & (tone > .12) & ((abs(r - b) < .06) | (r < .55)); rgb[m] = np.array([.07, .07, .08])
 def store(px, kind):
     o = bpy.data.images.new("o", w, h); o.pixels.foreach_set(px.ravel()); o.filepath_raw = painted(kind); o.file_format = "JPEG"; o.save(filepath=painted(kind), quality=95)
 smooth = globals()[WHO](); store(px, "color")  # it may return pixels without small forms

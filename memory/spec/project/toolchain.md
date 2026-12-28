@@ -14,24 +14,24 @@ Related documents:
 
 ## Commands
 
-| Command                                                             | Does                                                                                                         |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `npm ci`                                                            | installs the pinned tools                                                                                    |
-| `npm run build`                                                     | builds `dist/`                                                                                               |
-| `npm run build -- art`                                              | the same, and repacks the pictures from `art/src`                                                            |
-| `npm run lint`, `npm run format`                                    | oxlint with the check for English lines (`tools/lang.mjs`), and oxfmt; `format:check` is what CI runs        |
-| `node tools/art.mjs [file...]`                                      | makes missing or named pictures from `art/prompts.json` with the `gpt-image` CLI                             |
-| `tools/sculpt-all.sh [name...]`                                     | sculpts bodies in Blender, then packs them into `models/`                                                    |
-| `tools/hero.sh [ded] [babka] [vnuchka] [zhuchka] [koshka] [myshka]` | rebuilds them from `models/source/<name>.glb` into `models/` and `art/src`                                   |
-| `python3 tools/motion.py <posing.bvh> <walk.bvh>`                   | turns two motion capture recordings into `models/ded-moves.bin.gz`, or into a third path given (needs numpy) |
-| `node tools/shot.mjs`                                               | drives the built game in headless Chrome (macOS path)                                                        |
+| Command                                                                    | Does                                                                                                         |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `npm ci`                                                                   | installs the pinned tools                                                                                    |
+| `npm run build`                                                            | builds `dist/`                                                                                               |
+| `npm run build -- art`                                                     | the same, and repacks the pictures from `art/src`                                                            |
+| `npm run lint`, `npm run format`                                           | oxlint with the check for English lines (`tools/lang.mjs`), and oxfmt; `format:check` is what CI runs        |
+| `node tools/art.mjs [file...]`                                             | makes missing or named pictures from `art/prompts.json` with the `gpt-image` CLI                             |
+| `tools/sculpt-all.sh [name...]`                                            | sculpts bodies in Blender, then packs them into `models/`                                                    |
+| `tools/hero.sh [ded] [babka] [vnuchka] [zhuchka] [koshka] [myshka] [krot]` | rebuilds them from `models/source/<name>.glb` into `models/` and `art/src`                                   |
+| `python3 tools/motion.py <posing.bvh> <walk.bvh>`                          | turns two motion capture recordings into `models/ded-moves.bin.gz`, or into a third path given (needs numpy) |
+| `node tools/shot.mjs`                                                      | drives the built game in headless Chrome (macOS path)                                                        |
 
 ## What `dist/` holds
 
 `index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `lang.js` (English lines and the switch), `game.js`, `models.js` (packed bodies and recorded poses), `audio.js` (base64 MP3 clips from `audio/`), `art.js` (pictures that shaders read, as data URIs) and `img/` (pictures the page shows).
 
 - Pictures are repacked only when `art.js` is missing or `art` is named. After editing `art/src`, name it.
-- After Ded's skeleton changes, run `tools/motion.py` too: his recorded poses are made for one body, and so is the spare walk in `models/spare`. `tools/sculpt-all.sh` leaves Ded, Babka, Vnuchka, Zhuchka, Koshka and Myshka out; naming one of them brings the old sculpted body back.
+- After Ded's skeleton changes, run `tools/motion.py` too: his recorded poses are made for one body, and so is the spare walk in `models/spare`. `tools/sculpt-all.sh` leaves Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka and Krot out; naming one of them brings the old sculpted body back.
 - A new style sheet has to be added to the list in `tools/build.mjs`.
 - `three` stays pinned: we use some of its private parts ([ADR 0015](../../adr/0015-the-webgpu-renderer.md)), and another version may not have them.
 

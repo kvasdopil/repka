@@ -4,7 +4,7 @@ import bpy, json, struct, numpy as np
 from place import SOURCE, WHO, at
 from skeleton import BID, BONES, THEIRS
 # what stands the mesh on the ground at our height, and how far round a point its colour is looked up, in pixels
-SCALE, SHIFT, SPREAD = {"ded": (2.0874, (.0106, .0134, -.0266), (-8, -3, 0, 3, 8)), "babka": (2 / .98014, (-.004, 0, 0), (-6, -2, 2, 6)), "vnuchka": (2 / .998047, (0, 0, 0), (-4, 0, 4)), "zhuchka": (1.563, (0, 0, 0), (-4, 0, 4)), "koshka": (2, (0, .24, 0), (-4, 0, 4)), "myshka": (2, (-.004, .22, 0), (-4, 0, 4))}[WHO]
+SCALE, SHIFT, SPREAD = {"ded": (2.0874, (.0106, .0134, -.0266), (-8, -3, 0, 3, 8)), "babka": (2 / .98014, (-.004, 0, 0), (-6, -2, 2, 6)), "vnuchka": (2 / .998047, (0, 0, 0), (-4, 0, 4)), "zhuchka": (1.563, (0, 0, 0), (-4, 0, 4)), "koshka": (2, (0, .24, 0), (-4, 0, 4)), "myshka": (2, (-.004, .22, 0), (-4, 0, 4)), "krot": (2.004, (-.004, -.08, 0), (-4, 0, 4))}[WHO]
 raw = open(SOURCE, "rb").read(); size = struct.unpack("<I", raw[12:16])[0]; J = json.loads(raw[20:20 + size]); B = raw[28 + size:]
 def accessor(i):
     A = J["accessors"][i]; v = J["bufferViews"][A["bufferView"]]
@@ -65,6 +65,7 @@ def rounder(sel):
     nuv = np.concatenate([np.stack([u[:, 0], um[:, 0], um[:, 2]], 1), np.stack([u[:, 1], um[:, 1], um[:, 0]], 1), np.stack([u[:, 2], um[:, 2], um[:, 1]], 1), um])
     V = np.concatenate([V, mid]); W = np.concatenate([W, (W[e[:, 0]] + W[e[:, 1]]) / 2]); piece = np.concatenate([piece, piece[e[:, 0]]]); vi = np.concatenate([tri[~sel], new]).ravel(); corner = np.concatenate([uv3[~sel], nuv]).reshape(-1, 2); n = len(V)
 if WHO == "myshka": rounder(((abs(V[:, 0]) > .10) & (abs(V[:, 0]) < .30) & (V[:, 2] > 1.80) & (V[:, 1] > -.12) & (V[:, 1] < .11))[vi.reshape(-1, 3)].all(1))
+if WHO == "krot": rounder(((V[:, 2] > 1.42) & (abs(V[:, 0]) < .56))[vi.reshape(-1, 3)].all(1))
 extra = {"surface": look("surface.png")} if os.path.exists(at("surface.png")) else {}  # green: how rough, blue: how much of a metal
 np.savez(at("points.npz"), V=V, W=W, vi=vi, uv=corner, piece=piece, col=look("color.jpg"), **extra)
 print("SCULPT", WHO, n, "points", len(vi) // 3, "triangles", piece.max() + 1, "pieces")

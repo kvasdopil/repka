@@ -184,8 +184,22 @@ export function addHair(actor) {
         true,
       );
     }
-  } else if (n === "krot") fuzz(9000, 0.022, [0.03, 0.03, 0.04], 0.8, (p) => p.y > 0.2);
-  else if (n === "gus") fuzz(9000, 0.03, [0.12, 0.12, 0.11], 0.5, (p) => p.y > 0.5);
+  } else if (n === "krot") {
+    // plush on the skull, a thin rough edge round the shoulders and the legs, nothing on bare skin, claws and velvet
+    const { acol, aux } = body.attributes;
+    fuzz(
+      26000,
+      0.022,
+      [0.03, 0.032, 0.04],
+      1.1,
+      (p, q, i) =>
+        aux.getZ(i) > 0.9 &&
+        acol.getX(i) < 0.3 &&
+        acol.getX(i) - acol.getZ(i) < 0.06 &&
+        rnd() < (p.y > R.neck.y + 0.05 ? 1 : p.z > 0 ? 0 : 0.3),
+      true,
+    );
+  } else if (n === "gus") fuzz(9000, 0.03, [0.12, 0.12, 0.11], 0.5, (p) => p.y > 0.5);
   else if (n === "repka") actor.leaves(new V3(0, R.hips.y + 0.9, 0), "chest", 1.0);
 }
 
