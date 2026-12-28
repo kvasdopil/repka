@@ -38,8 +38,40 @@ const SKINS = {
   "myshka-normal": [2048, 86],
   "krot-color": [2048, 84],
   "krot-normal": [2048, 86],
+  "repka-color": [2048, 84],
+  "repka-normal": [2048, 86],
 };
 const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
+
+/** Two leaves side by side in colour, then the same two as white shapes on black: a JPEG has no transparency of its own. */
+async function leafAtlas(find) {
+  const W = 512,
+    H = 1024;
+  const parts = await Promise.all(
+    ["leaf", "leaf2"].map(async (n, i) => {
+      const leaf = await sharp(await sharp(find(n)).trim().toBuffer())
+        .resize(W - 16, H - 16, { fit: "fill" })
+        .extend({ top: 8, bottom: 8, left: 8, right: 8, background: "#0000" })
+        .png()
+        .toBuffer();
+      // the green runs on past the edge, or the edge would shine white from afar
+      const under = await sharp(leaf).blur(14).flatten({ background: "#3d5f22" }).png().toBuffer();
+      return [
+        { input: under, left: i * W, top: 0 },
+        { input: leaf, left: i * W, top: 0 },
+        {
+          input: await sharp(leaf).extractChannel("alpha").toColourspace("srgb").png().toBuffer(),
+          left: (i + 2) * W,
+          top: 0,
+        },
+      ];
+    }),
+  );
+  return sharp({ create: { width: 4 * W, height: H, channels: 3, background: "#000" } })
+    .composite(parts.flat())
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toBuffer();
+}
 
 /** Pieces cut out of the generated sheets: a rivet, a nine-slice plate without rivets, pointer cursors. */
 async function cutouts(find, img) {
@@ -125,6 +157,7 @@ export async function packArt(root, dist) {
   const list = await Promise.all([
     ...Object.entries(SCENE).map(([n, [w, q]]) => uri(n, `tex-${n}`, w, q)),
     ...Object.entries({ ...VIEWS, ...SKINS }).map(([n, [w, q]]) => uri(n, n, w, q)),
+    leafAtlas(find).then((b) => ["leaf", "data:image/jpeg;base64," + b.toString("base64")]),
   ]);
   fs.writeFileSync(
     path.join(dist, "art.js"),

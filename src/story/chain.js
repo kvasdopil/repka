@@ -4,6 +4,7 @@ import { damp } from "../engine/rig.js";
 import { mash } from "../exercises/minigames.js";
 import { SLOT, SLOT_FACE, SLOT_Z } from "../game/cast.js";
 import * as P from "../game/poses.js";
+import { APART, ROPE, Stalks } from "./stalks.js";
 
 const V3 = THREE.Vector3;
 
@@ -40,10 +41,28 @@ export class Chain {
     this.tick = (dt) => {
       this.names.forEach((n, i) => this.pose(n, 9 - i * 0.6, dt));
       this.turnip();
+      this.hold();
     };
     g.tick.add(this.tick);
     g.closeups = false;
+    this.stalks = g.stalks ??= new Stalks(g);
+    this.stalks.show(true);
+    this.hold();
     return this;
+  }
+
+  /** The stalks go where his fists are. */
+  hold() {
+    const { group, rig } = this.g.cast[this.names[0]],
+      [low, high] = ["L", "R"].map((s) => group.localToWorld(rig.fist(s)));
+    this.g.W.turnip.updateMatrixWorld(true);
+    this.stalks.update(low, high, new V3(0, 0, 1).transformDirection(group.matrixWorld));
+  }
+
+  /** Ded lets go. */
+  release() {
+    this.g.tick.delete(this.tick);
+    this.stalks.show(false);
   }
 
   /** Every hand is on the waist in front; Ded has the leaves. */
@@ -68,13 +87,20 @@ export class Chain {
         Math.min(h.y + 0.06, r.rest.armL.y * s * 0.86 + a.group.position.y),
         h.z,
       );
-    } else hold = new V3(g.W.turnip.position.x + 0.1, g.W.turnip.position.y + 0.86, SLOT_Z);
+    } else {
+      // on the line from the turnip to his shoulders; when he leans back, the arms go straight and the stalks taut
+      const root = g.W.leaves.getWorldPosition(new V3()),
+        { l1, l2 } = r.limb.armL;
+      hold = a.at("armL").add(a.at("armR")).multiplyScalar(0.5).sub(root);
+      hold.setLength(Math.max(ROPE - 0.35, hold.length() - (l1 + l2) * s * 0.9)).add(root);
+    }
     const q = a.group.worldToLocal(hold),
       z = Math.max(0.3, Math.min(0.78, q.z));
     a.to(
       P.heave(r, k, {
-        at: [front ? 0.17 * (front.scale / s) : 0.1, q.y, z],
-        axis: front ? [0.15, 0.6, 0.6] : [0, 1, 0.25],
+        at: [front ? 0.17 * (front.scale / s) : 0, q.y, z],
+        axis: front ? [0.15, 0.6, 0.6] : [0, 1, -0.45],
+        apart: front ? 0 : APART / s,
       }),
       speed,
       dt,
@@ -146,7 +172,7 @@ export class Chain {
     const { g } = this;
     this.k = 0;
     this.turnip();
-    g.tick.delete(this.tick);
+    this.release();
     g.closeups = true;
     for (const n of this.names) {
       const a = g.cast[n],

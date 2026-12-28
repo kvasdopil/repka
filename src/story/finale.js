@@ -147,7 +147,7 @@ export async function finale(g) {
   g.sound.creak();
   ui.shout("Иииии!");
   await g.wait(1.1);
-  g.tick.delete(c.tick);
+  c.release();
   g.sound.boom(1.5);
   g.app.cinema.flash = 1;
   g.fx.impact(spot, 1.6, 3.4);
@@ -186,7 +186,7 @@ export async function finale(g) {
   rp.fire = 1;
   g.fx.impact(far, 1.8, 4.2);
   for (let i = 0; i < 5; i++) g.particles.dust(far, 26, 1.6);
-  g.cam.frame([far.x + 0.9, far.y + 0.7, far.z + 6.6], [far.x, far.y + 1.5, far.z], 38, {
+  g.cam.frame([far.x + 0.9, far.y + 0.8, far.z + 8.2], [far.x, far.y + 1.95, far.z], 38, {
     cut: true,
   });
   g.fx.rage(0.6);

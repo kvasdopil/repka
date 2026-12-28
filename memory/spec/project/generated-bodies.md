@@ -2,7 +2,7 @@
 
 Status: Active (2026-12-28)
 
-How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka and Krot came this way.
+How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot and Repka came this way.
 
 Related documents:
 
@@ -37,7 +37,7 @@ In Tripo Studio, by hand in a browser or through its MCP server (`https://msapi.
 | Rig        | Mixamo skeleton; people only                                                             | 20      |
 | Export     | GLB, 4K texture, with the skeleton                                                       | free    |
 
-Vnuchka, Zhuchka, Koshka, Myshka and Krot were made through the server; Ded and Babka in the browser, and the account behind the server does not hold them. The same steps there:
+Vnuchka, Zhuchka, Koshka, Myshka, Krot and Repka were made through the server; Ded and Babka in the browser, and the account behind the server does not hold them. The same steps there:
 
 1. `tripo_create_image_upload_grant` and a PUT for each view, then `tripo_multiview_to_model` (v3.5, 4K, PBR, baked light removed).
 2. `tripo_smart_low_poly_model` (10 000 quads, with baking), then `tripo_rig_model` (biped, Mixamo). An animal skips the rig.
@@ -51,7 +51,7 @@ The GLB goes to `models/source/<name>.glb` and is committed, 5 to 20 MB each: wi
 
 1. `tools/hero/unpack.py`: a line with the scale and the shift. The body becomes 2 m high, soles at zero, middle at `x = 0`.
 2. The face, see [below](#a-sharp-face).
-3. `tools/hero/<name>.py`: which bone moves what, and the numbers of the stance. Start from `babka.py`; `body.py`, `skeleton.py` and `tail.py` are shared.
+3. `tools/hero/<name>.py`: which bone moves what, and the numbers of the stance. Start from `babka.py`; `body.py`, `skeleton.py` and `tail.py` are shared. A person whose mouth was modelled shut gets a line in `tools/hero/slit.py`: it cuts the mesh along both lips, so that the jaw opens a dark mouth and does not pull the upper lip down to the chin.
 4. `tools/hero/paint.py`: a function with the person's name, also when the picture needs no repair.
 5. `tools/pack-art.mjs`: both pictures in `SKINS`.
 6. `src/characters/looks.js`: `paint`, `fuzz: 0`, and the size of the pupil. `drawnEyes` when the painted eyes look better than the balls. Strands that `src/characters/hair.js` grew on the sculpted body go away.
@@ -96,7 +96,8 @@ The generator gives a face about one percent of a 4096 picture, and the game hal
 In the studio (`index.html#view-<name>`), then in the yard, in that character's exercise and in the chain at the turnip:
 
 - Eyes: deep enough that the lids cut them, and visible when calm.
-- Neck and collar: not a black hole under the chin. What stands round the face goes into the `head` part, where the shade is weaker.
+- Neck and collar: not a black hole under the chin. What stands round the face goes into the `head` part, where the shade is weaker. A face that grows out of the body, like Repka's, stays in the `body` part, or its material ends in a jagged rim.
+- Mouth: wide open (`VIEW.list[0].jaw = 1`), from the front and from the side.
 - Arms up: shoulders do not sink, nothing stiff goes through the head, no tear at the armpit.
 - Bent forward: trousers do not come through what lies over them.
 - The splits and a deep squat, also for people who never do them: the belt stays as wide as it was. The generator hangs belt and belly on the thighs, and then the waist is pulled into a point; `groin` in `limbs()` says where the legs end.

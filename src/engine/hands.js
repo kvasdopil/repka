@@ -28,9 +28,9 @@ const FIST = {
   // the thumb lies across the closed fingers; [along the forearm, to the back of the hand, to the thumb's side]
   THUMB = {
     fist: [
-      [0.72, -0.42, 0.55],
-      [0.66, -0.72, -0.2],
-      [0.2, -0.6, -0.78],
+      [0.8, -0.5, 0.3],
+      [0.6, -0.4, -0.7],
+      [0.1, 0.05, -0.99],
     ],
     claws: [
       [0.8, -0.19, 0.57],

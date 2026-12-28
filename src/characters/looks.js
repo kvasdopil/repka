@@ -68,7 +68,16 @@ export const LOOKS = {
     ember: 0.45,
   },
   krot: { paint: "krot", scale: 2.3, sweat: 1.0, fuzz: 0, eye: [1, 0.25, 0.04] },
-  repka: { iris: [0.25, 0.1, 0.02], scale: 1.9, sweat: 0.5, fuzz: 0.6, eye: [1, 0.25, 0.04] },
+  repka: {
+    paint: "repka",
+    drawnEyes: true,
+    neckless: 0.4, // her face is a part of the bulb and turns only this much of what a pose asks
+    iris: [0.25, 0.1, 0.02],
+    scale: 1.72,
+    sweat: 0.3,
+    fuzz: 0,
+    eye: [1, 0.25, 0.04],
+  },
   kolobok: { iris: [0.12, 0.06, 0.03], scale: 0.8, sweat: 0.2, fuzz: 0.4, eye: [1, 0.25, 0.04] },
   gus: { iris: [0.05, 0.05, 0.06], scale: 0.75, sweat: 0.1, fuzz: 0.8, eye: [1, 0.25, 0.04] },
 };

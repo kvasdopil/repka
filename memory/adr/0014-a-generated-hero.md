@@ -1,14 +1,15 @@
-# ADR 0014 - Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka and Krot are generated, then finished by code
+# ADR 0014 - Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot and Repka are generated, then finished by code
 
 Status: Active (2026-12-28)
 
 ## Decision
 
-- The bodies of Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka and Krot and their paint come from a generator (Tripo), not from `tools/sculpt`. `tools/hero.sh` gives them our bones, our rest stance, shade and eyes, and repairs the picture.
+- The bodies of Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot and Repka and their paint come from a generator (Tripo), not from `tools/sculpt`. `tools/hero.sh` gives them our bones, our rest stance, shade and eyes, and repairs the picture.
 - We take the light mesh that the generator offers, 19 thousand triangles for Ded, 25 for Babka, 27 for Krot, about 20 for each of the others, and not the full one of a million. People come with its skeleton; Zhuchka gets hers from us (`tools/hero/beast.py`).
 - They are the only bodies with pictures of their own (`look.paint`). Everybody else keeps colours in the points and noise in the shader.
 - His hair and beard are sculpted. Strands stand in for the beard only while he hangs by it: the sculpted one goes down his throat for that time.
 - Faces get a strip of their own on the picture. Ded's and Babka's are finished with large portraits (`tools/hero/portrait.py`), Vnuchka's is painted from her character sheet (`tools/hero/face.py`), and her calm eyes are part of that paint. Koshka keeps the generator's own. Myshka has a portrait too, ears included, and her eyes are balls of white fire. Krot needs neither: he has no eyes to speak of, and the game puts black spectacles on him (`addGlasses`).
+- Repka's face is a part of the bulb. It turns with the head bone, but only 0.4 of what a pose asks (`neckless` in `looks.js`), or it would slide over the chest. Her body was drawn without leaves, with cut stalks on the crown; the leaves are the ones of the turnip in the bed.
 - Zhuchka stands in the game as she was drawn. Her weights come from the heat of our own bones in Blender.
 
 How it is done, step by step, is in [Generated bodies](../spec/project/generated-bodies.md).
@@ -26,9 +27,9 @@ How it is done, step by step, is in [Generated bodies](../spec/project/generated
 
 ## Trade-offs
 
-- The numbers in `tools/hero/ded.py`, `babka.py`, `vnuchka.py`, `zhuchka.py`, `koshka.py`, `myshka.py` and `krot.py`, and the marks in `portrait.py`, belong to these seven meshes. Another source needs them measured again; `body.py`, `skeleton.py`, `tail.py` and `beast.py` stay.
-- The source meshes, 78 MB for the seven of them, are in the repository (`models/source`): a body cannot be fitted again without its mesh, and the generator never makes the same one twice. A clone pays for that in size; the built game does not contain them.
-- The arms of Ded, Babka, Vnuchka and Koshka are 5%, 14%, 10% and 4% longer and their hands 16%, 12%, 12% and 8% larger than generated, or a bar would pass through the head. Myshka holds no bar; her hands are 10% larger only because they have to look too big. Krot is as he was generated.
+- The numbers in `tools/hero/ded.py`, `babka.py`, `vnuchka.py`, `zhuchka.py`, `koshka.py`, `myshka.py`, `krot.py` and `repka.py`, and the marks in `portrait.py` and `slit.py`, belong to these eight meshes. Another source needs them measured again; `body.py`, `skeleton.py`, `tail.py` and `beast.py` stay.
+- The source meshes, 89 MB for the eight of them, are in the repository (`models/source`): a body cannot be fitted again without its mesh, and the generator never makes the same one twice. A clone pays for that in size; the built game does not contain them.
+- The arms of Ded, Babka, Vnuchka, Koshka and Repka are 5%, 14%, 10%, 4% and 4% longer and their hands 16%, 12%, 12%, 8% and 8% larger than generated, or a bar would pass through the head. Myshka holds no bar; her hands are 10% larger only because they have to look too big. Krot is as he was generated.
 - Light painted into a picture stays there. An evening sun was on Ded's right arm; `paint.py` takes its broad tones from the left one.
-- Ded was generated on a free plan: his model is public, and it may not be used commercially. Babka was made on a paid one. Vnuchka, Zhuchka, Koshka, Myshka and Krot came through the connector, which does not name the plan of the account, so their terms are not known yet. A game that earns money needs another Ded or a licence for him.
+- Ded was generated on a free plan: his model is public, and it may not be used commercially. Babka was made on a paid one. Vnuchka, Zhuchka, Koshka, Myshka, Krot and Repka came through the connector, which does not name the plan of the account, so their terms are not known yet. A game that earns money needs another Ded or a licence for him.
 - `art.js` carries two pictures for each of them.

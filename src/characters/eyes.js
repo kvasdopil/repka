@@ -176,7 +176,7 @@ export function addEyes(actor) {
   actor.eyeM = eyeMaterial(actor.eyeU, { slit: actor.name === "koshka" });
   actor.balls = [];
   const F = new THREE.PlaneGeometry(3.4, 3.4),
-    hb = actor.name === "repka" || actor.name === "kolobok" ? "chest" : "head";
+    hb = actor.faceBone;
   for (const e of actor.meta.eyes) {
     const m = new THREE.Mesh(geo, actor.eyeM);
     m.scale.set(...e.r);

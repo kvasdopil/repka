@@ -200,7 +200,7 @@ export function addHair(actor) {
       true,
     );
   } else if (n === "gus") fuzz(9000, 0.03, [0.12, 0.12, 0.11], 0.5, (p) => p.y > 0.5);
-  else if (n === "repka") actor.leaves(new V3(0, R.hips.y + 0.9, 0), "chest", 1.0);
+  else if (n === "repka") actor.leaves(new V3(...actor.meta.crown), "chest", 1.0);
 }
 
 /** Torn cloth hanging from a belt line. */

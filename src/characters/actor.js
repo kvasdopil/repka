@@ -172,6 +172,9 @@ export class Actor {
     p[OFF.ex] = Math.max(p[OFF.ex], this.jaw);
     // a pelt behind the neck: the head does not go as far back as a pose asks
     if (this.look.nape) for (const f of [OFF.neck, OFF.head]) if (p[f] < 0) p[f] *= this.look.nape;
+    if (this.look.neckless)
+      for (const f of [OFF.neck, OFF.head])
+        for (let i = 0; i < 3; i++) p[f + i] *= this.look.neckless;
     this.rig.apply(p, dt, t);
     this.hands?.update(p[OFF.curl], p[OFF.curl + 1], this.finger, dt);
     this.U.uPump.value = this.pump + s * 0.35 + br * 0.05;
@@ -241,9 +244,9 @@ export class Actor {
     );
     return Math.atan2(f.x, f.z);
   }
-  /** A turnip and a bun wear the face on the chest. */
+  /** A bun wears the face on the chest. */
   get faceBone() {
-    return this.name === "repka" || this.name === "kolobok" ? "chest" : "head";
+    return this.name === "kolobok" ? "chest" : "head";
   }
   headAt() {
     if (this.faceBone === "head") {
