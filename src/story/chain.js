@@ -18,6 +18,17 @@ const CRY = {
   myshka: ["Тяни вшестером!", "Долби! Решают последние сорок один килограмм", "И шесть!"],
 };
 
+/** Where the next in the chain holds each of them, in the rest stance: how far to the sides, how high and how far behind. */
+const BELT = {
+    ded: [0.17, 0.97, -0.2],
+    babka: [0.15, 1.04, -0.23],
+    vnuchka: [0, 1.0, -0.2],
+    zhuchka: [0.12, 0.92, -0.68],
+    koshka: [0.13, 0.95, -0.15],
+  },
+  /** Koshka stands over a dog and has to go down for its back. */
+  LOW = { koshka: 0.3 };
+
 export class Chain {
   constructor(g, names) {
     this.g = g;
@@ -37,6 +48,7 @@ export class Chain {
       a.script = true;
       a.look3 = null;
       a.busy = true;
+      a.rig.tailAside = n === this.names.at(-1) ? 0 : 1;
       this.pose(n, 0, 0);
     }
     this.tick = (dt) => {
@@ -64,51 +76,56 @@ export class Chain {
   release() {
     this.g.tick.delete(this.tick);
     this.stalks.show(false);
+    for (const n of this.names) this.g.cast[n].rig.tailAside = 0;
   }
 
-  /** Every hand is on the waist in front; Ded has the leaves. */
+  /** How hard the one at place `i` pulls: not much less than the one in front, whose back would be in his face. */
+  pull(i) {
+    const own = this.k + (this.jolt[this.names[i]] ?? 0);
+    return i ? Math.max(own, this.pull(i - 1) - 0.15) : own;
+  }
+
+  /** Everybody holds the belt in front, and Zhuchka does it with her teeth; Ded has the leaves. */
   pose(n, speed, dt) {
     const { g } = this,
-      k = this.k + (this.jolt[n] ?? 0),
       a = g.cast[n],
       i = this.names.indexOf(n),
+      k = this.pull(i),
       r = a.rig;
     a.group.updateMatrixWorld(true);
     if (r.quad) {
-      a.to(P.heaveDog(r, k), speed, dt);
+      a.to(P.heaveDog(r, k, this.belt(this.names[i - 1], a)[0]), speed, dt);
       return;
     }
-    const s = a.scale,
-      front = i ? g.cast[this.names[i - 1]] : null;
     let hold;
-    if (front) {
-      const h = front.at("hips"),
-        reach = 0.24 * front.scale;
-      hold = new V3(
-        h.x + reach,
-        Math.min(h.y + 0.06, r.rest.armL.y * s * 0.86 + a.group.position.y),
-        h.z,
-      );
+    if (i) {
+      const [L, R] = this.belt(this.names[i - 1], a).map((q) => q.toArray());
+      hold = { L, R, axis: [-1, 0, 0], other: [1, 0, 0], low: LOW[n] };
     } else {
       // on the line from the turnip to his shoulders; when he leans back, the arms go straight and the stalks taut
       const root = g.W.leaves.getWorldPosition(new V3()),
-        { l1, l2 } = r.limb.armL;
-      hold = a.at("armL").add(a.at("armR")).multiplyScalar(0.5).sub(root);
-      hold.setLength(Math.max(ROPE - 0.35, hold.length() - (l1 + l2) * s * 0.9)).add(root);
+        { l1, l2 } = r.limb.armL,
+        at = a.at("armL").add(a.at("armR")).multiplyScalar(0.5).sub(root),
+        axis = new V3(0, 1, -0.45);
+      at.setLength(Math.max(ROPE - 0.35, at.length() - (l1 + l2) * a.scale * 0.9)).add(root);
+      const { y, z } = a.group.worldToLocal(at),
+        L = new V3(0, y, Math.max(0.3, Math.min(0.78, z))),
+        R = L.clone().addScaledVector(axis.clone().normalize(), APART / a.scale);
+      hold = { L: L.toArray(), R: R.toArray(), axis: axis.toArray() };
     }
-    const q = a.group.worldToLocal(hold),
-      z = Math.max(0.3, Math.min(0.78, q.z));
-    a.to(
-      P.heave(r, k, {
-        at: [front ? 0.17 * (front.scale / s) : 0, q.y, z],
-        axis: front ? [0.15, 0.6, 0.6] : [0, 1, -0.45],
-        apart: front ? 0 : APART / s,
-      }),
-      speed,
-      dt,
-    );
+    a.to(P.heave(r, k, hold), speed, dt);
     a.strain = k * 0.8;
     a.jaw = k * 0.7;
+  }
+
+  /** Where the left and the right hand of `a` go on the belt of `front`, wherever its hips are now. */
+  belt(front, a) {
+    const { group, rig } = this.g.cast[front],
+      [x, y, z] = BELT[front];
+    group.updateMatrixWorld(true);
+    return [x, -x].map((side) =>
+      a.group.worldToLocal(rig.b.hips.localToWorld(new V3(side, y, z).sub(rig.rest.hips))),
+    );
   }
 
   turnip() {
@@ -195,7 +212,7 @@ export const chainShot = (g, n, { low = 0 } = {}) => {
     mid = (right - 3.8) / 2,
     w = right + 3.8,
     upright = g.cam.portrait(),
-    tall = upright ? 1.9 : 1;
+    tall = upright ? 2.35 : 1;
   g.cam.frame(
     [mid + 0.3, 1.35, SLOT_Z + (5.2 + w * 0.72) * tall + low * 2.4],
     [mid, 1.55 - low, SLOT_Z],
@@ -207,8 +224,8 @@ export const chainShot = (g, n, { low = 0 } = {}) => {
   );
 };
 
-/** The refrain after every new pair of hands: the verse, the player's pull, and the verse again. */
-export async function attempt(g, names, verse, after) {
+/** Everybody takes hold, and the camera steps back for the player's pull. */
+export async function takeHold(g, names) {
   let c;
   await g.cut(() => {
     c = new Chain(g, names).enter();
@@ -216,6 +233,12 @@ export async function attempt(g, names, verse, after) {
     g.fx.at = g.W.turnip.position;
   });
   g.sound.set("pull");
+  return c;
+}
+
+/** The refrain after every new pair of hands: the verse, the player's pull, and the verse again. */
+export async function attempt(g, names, verse, after) {
+  const c = await takeHold(g, names);
   await g.ui.say("narrator", verse);
   g.ui.hush();
   await c.haul();

@@ -63,7 +63,9 @@ export function lineUp(g, giant) {
   const start = g.t;
   let beat = 0;
   const turn = () => Math.floor(beat / 2) % 3, // two beats for each pose
-    pose = (n, r) => (SHOW[n][turn()] ?? P.crab)(r);
+    shown = Object.fromEntries(Object.keys(SHOW).map((n) => [n, 0])),
+    due = {}, // a family is not a guard of honour: each of them changes a little after the beat, every time by another while
+    pose = (n, r) => (SHOW[n][shown[n]] ?? P.crab)(r);
   giant.act(() => pose("repka", giant.rp.rig), 8);
   g.tick.add((dt, t) => {
     const b = Math.floor(((t - start) * 76) / 60);
@@ -71,8 +73,14 @@ export function lineUp(g, giant) {
       beat = b;
       const together = turn() === 2;
       cam.shake(together && b % 2 === 0 ? 0.6 : 0.22);
-      for (const n in SHOW) cast[n].strain = together ? 0.8 : 0.25;
+      if (b % 2 === 0) for (const n in SHOW) due[n] = t + Math.random() * (together ? 0.4 : 0.9);
       if (b % 6 === 1) for (const n of ["ded", "repka", "koshka"]) cast[n].pecT = 0.3;
+    }
+    for (const n in SHOW) {
+      if (!(t >= due[n])) continue;
+      due[n] = Infinity;
+      shown[n] = turn();
+      cast[n].strain = shown[n] === 2 ? 0.8 : 0.25;
     }
     for (const [n] of ROW) {
       if (n === "krot" || n === "repka") continue;

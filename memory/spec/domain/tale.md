@@ -20,19 +20,20 @@ Related documents:
 | `zhuchka` | Жучка, by the kennel             | bring the bone from the bed                       | push-ups      | 5 000              |
 | `koshka`  | Кошка, under the crooked tree    | bring cream from the porch                        | pull-ups      | 6 800              |
 | `myshka`  | Мышка, in the grass by the stump | lose to her once, then bring cheese from the barn | arm wrestling | 9 000              |
-| `final`   | the turnip                       | everybody is here                                 | the finale    | 9 000              |
+| `final`   | nobody: it follows by itself     | none                                              | the finale    | 9 000              |
 
 ## Rules
 
 - After an exercise the person joins the chain and the player pulls: a `mash` that takes two taps more with every new pair of hands (`Chain.haul`). The turnip comes up a little, the count is shouted at the top («И раз!» for Ded alone, «И шесть!» with Мышка), and it slips back in the words of the tale ("дедка за репку…").
+- The sixth pull is the first beat of the finale. Мышка joins, the six of them take hold and pull, and the next shot is Крот: the player does not go to the turnip again. Clicking it with `quest` at `final` starts the same finale, for a record that was left in the yard.
 - Whoever is asked too early says so and points at the right person; whoever has already joined has small talk.
 - An errand item can be seen before it is needed, but Ded takes it only after he was asked for it.
 - The goal line always names the next step and where to find it.
 
 ## The finale
 
-1. **One pull together.** Six hits, and it does not come: somebody is pulling from below.
-2. **Крот**, who holds it by the root with two fingers and drinks tea. He sets the terms.
+1. **The sixth pull**, «И шесть!». It moves and stops: somebody is holding it from below.
+2. **Крот**, who holds it by the tip of the root with two claws and drinks tea. The root is in the ring of those claws in every shot and goes where his hand goes. He sets the terms.
 3. **The relay.** The refrain is played backwards, from Мышка to Дед: a close-up, one hit and a flame for each, and the strength runs on to the next one.
 4. **Крот against the family**, a tug of war. He loses his ceiling and shouts about his tea.
 5. **The exit.** The grip slips, silence, then the bed swells, cracks and bursts, and the family is thrown over the yard. What they had been pulling all day is the hair of a giant who sat in the ground with his back to them: first the nape comes out, in the next shot two eyes look over the edge, and the turnip stands up twice as tall as the hut and roars the roof off the barn.
@@ -42,7 +43,7 @@ Related documents:
    - Внучка squats with Жучка over her head; the turnip squats, and everybody leaves the ground. 2 : 2.
    - The turnip cannot see who is third and steps on Мышка, who holds the boot and throws it off with the turnip attached. 3 : 2.
    - All six stand on each other in the order of the refrain. Дед gets up with them, holds them, and they flex at once. For the first time the turnip has to look up to somebody. A draw, and it takes them all.
-8. **The photograph**, with the turnip behind and Крот at the side. Everybody shows two poses of their own on the beat, the turnip and Мышка as archers who aim opposite ways, and then they all bow over their fists at once. The line waits for that bow. Then the camera leaves, and the credits show the rank by eggs found.
+8. **The photograph**, with the turnip behind and Крот at the side. Everybody shows two poses of their own, each changing at a moment of their own a little after the beat and never the whole row at once, the turnip and Мышка as archers who aim opposite ways, and then they all bow over their fists, almost together. The line waits for that bow. Then the camera leaves, and the credits show the rank by eggs found.
 
 - Nobody is hurt and nobody loses: whoever was thrown gets up for the talk.
-- The finale has fourteen mini-games: the first pull, six in the relay, the tug of war, and six in the battle, one for each of the first three rounds and three for the tower. After the last of them there is nothing left to press but lines.
+- The finale has fourteen mini-games: the sixth pull, six in the relay, the tug of war, and six in the battle, one for each of the first three rounds and three for the tower. After the last of them there is nothing left to press but lines.

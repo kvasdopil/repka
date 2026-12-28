@@ -15,7 +15,7 @@ stance = Stance(JOINTS, TIPS, REST, scale=SCALE, arm=1.14, palm=1.12, nod=0)
 r, g, b = col.T; light = col.mean(1); arm = W0[:, arms].sum(1)
 pan = smooth(((z > 1.55) & (ax > .135) & (light < .30) & (r - b < .10) & (r < .36)).astype(float), 3); pan = np.maximum(pan, ((z > 1.80) & (ax > .20)).astype(float))
 face = ss(1.745, 1.775, z) * ss(.03, .0, y) * ss(.105, .085, ax) * ((r - g < .22) & (z < 1.955))
-skin = smooth(np.maximum(((arm > .5) & (z > 1.245) & (ax > .27) & (z < 1.60) | (ax > .36) & (z < 1.045)).astype(float) * (1 - ss(.3, .6, pan)), face), 1)
+skin = smooth(np.maximum(((arm > .5) & (z > 1.245) & (ax > .27) & (z < 1.60) | (ax > .36) & (z < 1.045)).astype(float) * (1 - ss(.3, .6, pan)), np.maximum(face, cap == 1)) * (cap > -1), 1)
 hair = smooth(((light > .42) & (abs(r - b) < .10) & (z > 1.55) & (y < .10) & (ax > .075) & (ax < .17)).astype(float), 1) * (1 - skin)
 # --- weights
 W, near, rest = limbs(1.30, (ax > .42) & (abs(z - .95) < .03), np.interp(z, [1.30, 1.45, 1.60, 1.70], [.315, .285, .25, .23]), groin=(1.14, .86))
@@ -45,4 +45,4 @@ P = stance.pose(W)
 # --- out
 flesh = skin * np.clip(W[:, arms].sum(1), 0, 1) * (W[:, hand].sum(1) < .5) * (z > 1.25); rough = smooth(np.clip(surface[:, 1], .25, .95) * (1 - skin) + .55 * skin, 1)
 save(P, W, stance, np.stack([flesh, rough, skin], 1), np.zeros(n), np.where(W[:, BID["head"]] + W[:, BID["jaw"]] > .5, 1, 0), ("body", "head"),
-     dict(eyes=eyes(stance, -.0045, .0350, 1.879, .0034, [.0122, .0053, .0066], .12), headc=stance.spot((0, -.02, 1.88)), boot=[.10, .20]))
+     dict(eyes=eyes(stance, -.0045, .0350, 1.879, .0034, [.0122, .0053, .0066], .12), headc=stance.spot((0, -.02, 1.88)), boot=[.10, .20]), dark=1 - np.where(cap < 0, .9, .6) * smooth(cap != 0, 1))

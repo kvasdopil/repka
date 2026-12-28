@@ -19,7 +19,7 @@ bracer = (z > .955) & (z < 1.215) & (ax > .34); arm = W0[:, arms].sum(1)
 bare = (z > 1.235) & (z < 1.75) | (ax > .34) & (z < .955) & (arm > .5) | (ax > .36) & (z > 1.215)
 # his tattoos are as dark as the pelt, so where the pelt lies is measured, not guessed by colour
 cape = (z > 1.27) & (y > np.interp(z, [1.25, 1.41, 1.55, 1.69, 1.80], [.23, .18, .10, .02, -.12])) & ((ax > .16) | (y > .13))
-paws = (ax > .105) & (ax < .285) & (z > 1.335) & (z < 1.70) & (y < -.10); over = (ax > .15) & (z > 1.64) & (z < 1.86)
+paws = (ax > .105) & (ax < .285) & (z > 1.335) & (z < 1.70) & (y < -.10); over = (ax > .15) & (z > 1.64) & (z < 1.86); cape = np.where(cap == 0, cape, cap == -2)
 pelt = smooth(((cape | paws | over) & ~(grey & (ax < .19) & (z > 1.5))).astype(float), 2)
 face = ss(1.80, 1.82, z) * ss(-.09, -.11, y) * ss(.085, .06, ax) * (warm > .16)
 skin = np.maximum(smooth((bare & ~grey & ((z > 1.235) | (green < .69))).astype(float) * (1 - ss(.3, .5, pelt)), 2), face)
@@ -31,6 +31,8 @@ w = W0 / W0.sum(1, keepdims=True); head = np.maximum(w[:, BID["head"]] + w[:, BI
 head = np.maximum(head, ss(1.78, 1.84, z)); head *= ss(.20, .12, y + (1.9 - z) * .3); head *= ss(.24, .15, ax) * (1 - ss(.35, .65, pelt) * ss(1.86, 1.80, z))
 W = trunk(W, rest, near, waist=(.92, 1.08), ribs=(1.12, 1.30), head=head, clav=ss(.10, .30, ax) * ss(1.30, 1.50, z) * .8, neck=ss(1.64, 1.74, z) * ss(.22, .1, ax) * .6)
 jaw(W, beard * ss(1.845, 1.80, z) * ss(1.55, 1.68, z) * .8)  # the mouth is under the moustache: the beard drops when he roars
+# cut off from his arms, the sides of the pelt would stand out like wings when he lifts them: they lie closer to his back
+V[:, 0] -= np.sign(x) * np.maximum(ax - .25, 0) * .65 * ss(0, .16, below) * np.maximum(smooth(pelt, 1), cap == -2) * (1 - near) * ss(.10, .20, y)
 P = stance.pose(W)
 # the scruff of the pelt lay as high as his ears
 P[:, 1] -= .035 * ss(1.60, 1.70, P[:, 1]) * ss(.25, .5, smooth(pelt, 4)) * ss(.06, .12, abs(P[:, 0])) * (1 - W[:, BID["head"]])
@@ -40,4 +42,4 @@ rough = smooth(np.where(pelt > .5, .95, np.where(hair > .5, .8, np.where(bracer,
 part = np.where(W[:, BID["head"]] + W[:, BID["jaw"]] > .5, 1, 0); bear = (x < -.13) & (x > -.37) & (z > 1.56) & (z < 1.90) & (y < -.03); part[(part == 0) & (pelt > .5) & ~bear] = 2
 np.savez(at("masks.npz"), skin=skin, pelt=pelt)
 save(P, W, stance, np.stack([flesh, rough, skin], 1), beard * ss(1.79, 1.74, z), part, ("body", "head", "pelt"),
-     dict(eyes=eyes(stance, .0055, .0305, 1.8785, .0066, [.0128, .0050, .0064], .10), headc=stance.spot((.008, -.03, 1.87)), throat=stance.spot((.008, -.02, 1.74)), boot=[.12, .20]))
+     dict(eyes=eyes(stance, .0055, .0305, 1.8785, .0066, [.0128, .0050, .0064], .10), headc=stance.spot((.008, -.03, 1.87)), throat=stance.spot((.008, -.02, 1.74)), boot=[.12, .20]), dark=1 - .6 * smooth(cap != 0, 1))

@@ -1,6 +1,6 @@
 // A character: skinned sculpt, rig, secondary motion, strain and inner fire.
 import * as THREE from "three";
-import { damp, OFF, poseLerp, Rig } from "../engine/rig.js";
+import { clamp, damp, OFF, poseLerp, Rig } from "../engine/rig.js";
 import { Hands } from "../engine/hands.js";
 import { loadModel } from "../engine/loader.js";
 import { loadMoves } from "../engine/moves.js";
@@ -179,6 +179,15 @@ export class Actor {
       p[OFF.head] += this.lk[1] * 0.8;
     }
     p[OFF.ex] = Math.max(p[OFF.ex], this.jaw);
+    if (this.look.stoop) {
+      // a back that was modelled hollow is bent the other way; whoever bends already needs no more of it
+      const bend = p[OFF.hipR] + p[OFF.spine] + p[OFF.chest],
+        by = this.look.stoop * clamp(1 - bend / 0.4);
+      p[OFF.spine] += by * 0.6;
+      p[OFF.chest] += by * 0.4;
+      p[OFF.head] -= by;
+    }
+    p[OFF.head] += this.look.chin ?? 0;
     // a pelt behind the neck: the head does not go as far back as a pose asks
     if (this.look.nape) for (const f of [OFF.neck, OFF.head]) if (p[f] < 0) p[f] *= this.look.nape;
     if (this.look.neckless)

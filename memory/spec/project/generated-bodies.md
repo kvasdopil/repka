@@ -56,12 +56,13 @@ The GLB goes to `models/source/<name>.glb` and is committed, 5 to 20 MB each: wi
 
 1. `tools/hero/unpack.py`: a line with the scale and the shift. The body becomes 2 m high, soles at zero, middle at `x = 0`.
 2. The face, see [below](#a-sharp-face).
-3. `tools/hero/<name>.py`: which bone moves what, and the numbers of the stance. Start from `babka.py`; `body.py`, `skeleton.py` and `tail.py` are shared. A person whose mouth was modelled shut gets a line in `tools/hero/slit.py`: it cuts the mesh along both lips, so that the jaw opens a dark mouth and does not pull the upper lip down to the chin.
-4. `tools/hero/paint.py`: a function with the person's name, also when the picture needs no repair.
-5. `tools/pack-art.mjs`: both pictures in `SKINS`.
-6. `src/characters/looks.js`: `paint`, `fuzz: 0`, and the size of the pupil. `drawnEyes` when the painted eyes look better than the balls. Strands that `src/characters/hair.js` grew on the sculpted body go away.
-7. `tools/hero.sh <name>`, then `npm run build -- art`.
-8. The round portrait next to the lines, when it no longer looks like the body: a picture with `use: "bust"` and a line in `BUSTS` of `tools/pack-art.mjs`. The head, ears included, has to stay well inside the circle. Whoever has no neck needs a prompt that overrules `bust` in capitals: asked for head and shoulders, the painter set Kolobok's ball on a man's chest.
+3. `tools/hero/armpit.py`, for arms that melted into the body, see [below](#arms-that-melted-into-the-body).
+4. `tools/hero/<name>.py`: which bone moves what, and the numbers of the stance. Start from `babka.py`; `body.py`, `skeleton.py` and `tail.py` are shared. A person whose mouth was modelled shut gets a line in `tools/hero/slit.py`: it cuts the mesh along both lips, so that the jaw opens a dark mouth and does not pull the upper lip down to the chin.
+5. `tools/hero/paint.py`: a function with the person's name, also when the picture needs no repair.
+6. `tools/pack-art.mjs`: both pictures in `SKINS`.
+7. `src/characters/looks.js`: `paint`, `fuzz: 0`, and the size of the pupil. `drawnEyes` when the painted eyes look better than the balls. Strands that `src/characters/hair.js` grew on the sculpted body go away.
+8. `tools/hero.sh <name>`, then `npm run build -- art`.
+9. The round portrait next to the lines, when it no longer looks like the body: a picture with `use: "bust"` and a line in `BUSTS` of `tools/pack-art.mjs`. The head, ears included, has to stay well inside the circle. Whoever has no neck needs a prompt that overrules `bust` in capitals: asked for head and shoulders, the painter set Kolobok's ball on a man's chest.
 
 ### A sharp face
 
@@ -72,6 +73,17 @@ The generator gives a face about one percent of a 4096 picture, and the game hal
 - `ears` in both `FACES` gives the ears places of their own on the strip and marks of their own on the portrait: Myshka's veins come from there.
 - The largest triangles show on what is round and thin. `rounder()` in `unpack.py` cuts the chosen ones into four and bends them.
 - `tools/hero/face.py` is the older way, for Vnuchka alone: it paints from the front view of her sheet.
+
+### Arms that melted into the body
+
+The generator joins a thick arm to the ribs from the elbow up, and Ded's pelt to the back of his arm. There is no surface between them, so no weights help: a raised arm pulls the flank along like a wing.
+
+- `CUTS` in `tools/hero/armpit.py` holds the crease, measured on sections of the mesh. The lump is cut along it, up to a hand below the shoulder, and both sides get a skin of their own. A line there is all that another person needs.
+- The new skin lies next to the face on the picture and is painted from a plain piece of the same skin, shirt or fur (`paint`): no tattoo, strap or seam in it.
+- The cut must not touch a chest that stands out before the crease (`bust`), or a strip of the shirt goes with the arm.
+- Slits that the generator left in the clothes are sewn up first. They gape when an arm moves, and an open one leaves a hole in the new skin.
+- `cap` in `body.py` says which points are new, `below` how far under the end of the cut a point is.
+- What lay on the arm and hangs on its own now, like the sides of the pelt, is drawn in to the back in `<name>.py`, or it stands out like a wing itself.
 
 ### A person with a tail
 
@@ -133,7 +145,7 @@ In the studio (`index.html#view-<name>`), then in the yard, in that character's 
 - Eyes: deep enough that the lids cut them, and visible when calm.
 - Neck and collar: not a black hole under the chin. What stands round the face goes into the `head` part, where the shade is weaker. A face that grows out of the body, like Repka's, stays in the `body` part, or its material ends in a jagged rim.
 - Mouth: wide open (`VIEW.list[0].jaw = 1`), from the front and from the side.
-- Arms up: shoulders do not sink, nothing stiff goes through the head, no tear at the armpit.
+- Arms up: shoulders do not sink, nothing stiff goes through the head, no tear at the armpit, and daylight between the arm and the ribs, also from behind.
 - Bent forward: trousers do not come through what lies over them.
 - Standing calmly, from the front: when the thighs turn outwards and the belly hangs over them like a bag, the knee joint is not in front of the line from hip to foot. A pose turns the thigh by where the knee points at rest, so on thin legs a few centimetres decide it.
 - The splits and a deep squat, also for people who never do them: the belt stays as wide as it was. The generator hangs belt and belly on the thighs, and then the waist is pulled into a point; `groin` in `limbs()` says where the legs end.

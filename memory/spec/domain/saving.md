@@ -11,13 +11,14 @@ Related documents:
 
 ## What is kept
 
-- `localStorage["repka-1"]`: flags, chain, bag, testosterone, goal, eggs, Ded's size and place, items already taken. Written after every scene and when the page is left.
+- `localStorage["repka-1"]`: flags, chain, bag, testosterone, goal, eggs, Ded's size and place, items already taken. Written after every scene, when a scene runs on into the next one, and when the page is left.
 - During a scene, the same record as before the scene plus `at: { id, reps }`: which hotspot started it and how many mini-games are done.
 - `sessionStorage["repka-live"]`: this tab was already playing.
 
 ## Rules
 
 - **Reload in the same tab:** straight back to the yard, no title. In the middle of a scene, straight to the set that was next.
+- **Мышка's scene runs on into the finale** (`Game.next`): from then on the record has all six in the chain and `at` is the turnip, so a reload does not wrestle her again.
 - **A new visit with a record:** the title offers «Продолжить подход» and «Начать сначала».
 - **«Начать заново»** is on the screen while walking. It asks once more and forgets everything on the second press within three seconds.
 - **The end** of the tale forgets the record.

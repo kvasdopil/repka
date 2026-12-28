@@ -1,5 +1,5 @@
-import { attempt } from "./chain.js";
 import { armwrestle } from "../exercises/armwrestle.js";
+import { finale } from "./finale.js";
 
 export async function myshka(g) {
   const { ui } = g,
@@ -37,11 +37,7 @@ export async function myshka(g) {
   ui.hush();
   ui.join("myshka");
   g.flags.quest = "final";
-  await attempt(
-    g,
-    ["ded", "babka", "vnuchka", "zhuchka", "koshka", "myshka"],
-    "Мышка за кошку, кошка за Жучку, Жучка за внучку, внучка за бабку, бабка за дедку, дедка за репку…",
-    "Репка пошла! …И встала. Как будто снизу кто-то держит.",
-  );
   ui.goal("Все в сборе. Подойди к репке — и до победного");
+  g.next("turnip"); // nobody has to be sent there: the sixth pull is the one that wakes Krot
+  await finale(g);
 }

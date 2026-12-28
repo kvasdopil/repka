@@ -1,6 +1,7 @@
 // Idle life: every so often somebody has to flex.
 import { clamp, ease, poseLerp } from "../engine/rig.js";
 import * as P from "./poses.js";
+import { BENDS, TWISTS, YAWN } from "./stretch.js";
 
 /** Everybody else snaps into a pose, holds it and lets go. */
 const PLAIN = [P.doubleBiceps, P.mostMuscular],
@@ -92,30 +93,35 @@ const show = (pose) =>
     ],
   ];
 const any = (list) => list[Math.floor(Math.random() * list.length)];
+const held = (f) => [[2.2, undefined, f]];
+/** Whoever warms up does it in this order, over and over; everybody else does what comes to mind. */
+const WARM_UP = {
+  myshka: [BENDS, held(P.doubleBiceps), YAWN, TWISTS, held(P.mostMuscular)],
+};
 
 /** Returns what the walker asks every idle frame: which pose, and in `w.pace` how fast to get there. */
 export function flex(a, w) {
-  const acts = a.moves
-    ? ACTS(a.moves)
-    : (a.rig.quad ? BEAST : PLAIN).map((f) => [[2.2, undefined, f]]);
+  const acts = a.moves ? ACTS(a.moves) : (a.rig.quad ? BEAST : PLAIN).map(held),
+    plan = WARM_UP[a.name];
   let rest = 4 + Math.random() * 6,
+    done = 0,
     act = null,
     step = 0,
     t = 0;
   const p = a.group.position,
     spot = p.clone(); // where he began the act
   return (dt) => {
-    if (a.busy || (a.heft && a.talking)) act = null; // his hands are needed elsewhere
+    if (a.busy || ((a.heft || act?.calm) && a.talking)) act = null; // the hands are needed elsewhere, or the mouth
     if (act && p.distanceTo(spot) > 0.1) act = null; // he was sent somewhere, and it is over
     if (!act) {
       w.pace = undefined;
       rest -= dt;
       if (rest > 0 || a.busy || a.talking) return w.idle;
-      act = any(acts);
+      act = plan ? plan[done++ % plan.length] : any(acts);
       step = t = 0;
       spot.copy(p);
       rest = 6 + Math.random() * 8;
-      if (!a.heft) a.pecT = 1.2;
+      if (!a.heft && !act.calm) a.pecT = 1.2;
       if (act.front) {
         w.faceLens(); // while he turns nobody asks for a pose, so the act waits
         return w.idle;

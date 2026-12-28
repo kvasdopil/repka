@@ -1,9 +1,9 @@
-// The last rep: six of them above, one below, and a vegetable that was cutting.
-import { timing, mash } from "../exercises/minigames.js";
+// The last rep, from the sixth pull on: six of them above, one below, and a vegetable that was cutting.
+import { mash } from "../exercises/minigames.js";
 import { slowmo } from "../exercises/stage.js";
 import * as P from "../game/poses.js";
 import { battle } from "./battle.js";
-import { Chain, chainShot } from "./chain.js";
+import { Chain, chainShot, takeHold } from "./chain.js";
 import { credits } from "./credits.js";
 import { giant, tall } from "./giant.js";
 import { mole } from "./mole.js";
@@ -25,47 +25,25 @@ export async function finale(g) {
   const { ui, cast } = g,
     T = g.W.turnip,
     spot = T.position.clone();
-  let c;
   const people = ALL.map((n) => cast[n]);
+  let c = await takeHold(g, ALL);
+  await ui.say(
+    "narrator",
+    "Мышка за кошку, кошка за Жучку, Жучка за внучку, внучка за бабку, бабка за дедку, дедка за репку…",
+  );
   await ui.say("ded", "Ну что, семья. Вдох. Выдох. Лопатки вместе.");
   await ui.say("myshka", "На три.");
   ui.hush();
-  await g.cut(() => {
-    c = new Chain(g, ALL).enter();
-    chainShot(g, "myshka");
-    g.fx.at = spot;
-  });
-  const burn = (n) => {
-    g.fx.rage([0, 0.3, 0.6, 0.95, 1.25][n]);
-    for (const a of people) a.fire = [0, 0.5, 0.9, 1.2, 1.5][n];
-    g.sound.set("workout", n / 4);
-    g.sound.fire();
-  };
-  burn(1);
-  ui.shout("Тянем!");
-  await timing(g, "И — раз!", "Жми в раскалённой дуге: вся цепь дышит вместе", {
-    hits: 6,
-    speed: 2.5,
-    width: 0.8,
-    tick: (n, kick, dt) => {
-      c.k += ((kick > 0.15 ? 1 : 0.35) - c.k) * Math.min(1, dt * 9);
-    },
-    onHit: (n) => {
-      c.lift += 0.055;
-      g.fx.impact(spot, 0.45 + n * 0.09, 1 + n * 0.25);
-      if (n === 3) {
-        burn(2);
-        ui.shout("Пошла!");
-      }
-      if (n === 5) burn(3);
-    },
-  });
-  ui.shout("Стоп.", "bad");
-  c.k = 0.8;
-  g.sound.set("pull");
+  await c.haul();
+  await g.wait(0.15);
+  await ui.say("narrator", "Репка пошла! …И встала. Как будто снизу кто-то держит.");
+  ui.hush();
+  // they lean on it once more, and it does not stir
   g.fx.rage(0.3);
-  for (const a of people) a.fire = 0.4;
-  await g.wait(1.0);
+  await g.tween(0.5, (k) => {
+    c.k = 0.8 * k;
+    for (const a of people) a.fire = 0.4 * k;
+  });
   await ui.say("ded", "Не идёт. Там снизу… кто-то тоже качается.");
   ui.hush();
 

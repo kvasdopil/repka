@@ -19,7 +19,6 @@ Related documents:
 
 ## Seen, not repaired
 
-- **Babka's shirt** tears a little at the armpit from behind when both arms are up.
 - **Babka in the yard** has the sun behind her, so her front is dark. She does not carry a light of her own as Ded does ([ADR 0011](../adr/0011-the-hero-carries-his-light.md)).
 - **Zhuchka on the kennel** stands wider than its roof: from the side her hind paws are in the air. The sculpted body did the same.
 - **Ded's hair and pelt** show their large triangles when the camera is within a metre, and next to his face they look soft. A few white dots flicker at the corner of his mouth and under the brows.

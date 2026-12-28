@@ -28,6 +28,7 @@ Everybody on two legs has the same one (`src/game/gait.js`). The speed decides h
 - In a walk one foot is always down, and the other passes low over the ground. Arms hang from the shoulder and swing like two buckets, hands no higher than the belt. Hands that are busy in the pose somebody stands in (Babka's fists on her belt, the cat's folded arms) stay where they are and ride along with the hips or the chest.
 - Ded's trunk, head and arms in a walk are a recorded giant's (`walk` in `models/ded-moves.bin.gz`): shoulders against hips, all of him over the leg that stands.
 - At a run the elbows bend and the fists go between hip and belly, never up to the chest.
+- No arm ever locks, in a walk or in any other pose: bones that lie in one line show an elbow that has gone through and points forward. An arm that hangs keeps a bend of about 30°, one that holds something may stretch to 20°, where it looks straight (`reach` in `src/engine/rig.js`).
 
 - A standing foot does not slide. It comes down on the heel, lies flat and rolls off over the ball of the foot; while the legs change pace it is lifted, not dragged. When he turns, the sole he stands on stays where it is for as far as an ankle goes.
 - A standing leg is nearly straight, and the hips ride as high as it lets them. At a run he sinks into the step and flies out of it.
@@ -56,6 +57,10 @@ Whoever jumps, falls or is thrown goes through `src/game/leap.js`: Кошка of
 ## Everybody else
 
 They walk (`src/game/walker.js`) with the same gait. Beasts have their own on four legs.
+
+Left alone, they flex now and then (`src/game/flex.js`). Myshka warms up instead, always in the same order (`src/game/stretch.js`): bends to the sides, a double biceps, a stretch with a yawn, turns with the elbows out, a most muscular. A talk ends it at once.
+
+- Shoulders like hers do not let an arm go up. In a stretch the upper arm stays on the line of the shoulders, the trunk leans and turns, and only the forearm goes over the head.
 
 ## Camera
 

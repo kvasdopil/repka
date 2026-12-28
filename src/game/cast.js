@@ -15,14 +15,14 @@ export const HOME = {
   myshka: { x: SPOT.stump.x + 1.0, z: SPOT.stump.z + 0.9, face: 0.9, pose: P.lats },
 };
 
-/** Places in the chain, left to right; everybody faces the turnip. */
+/** Places in the chain, left to right; everybody faces the turnip and stands an arm's length from the belt in front. */
 export const SLOT = {
   ded: -1.95,
-  babka: 0.05,
-  vnuchka: 1.75,
-  zhuchka: 3.55,
-  koshka: 5.5,
-  myshka: 7.05,
+  babka: -0.8,
+  vnuchka: 0.15,
+  zhuchka: 1.5,
+  koshka: 3.1,
+  myshka: 4.15,
 };
 export const SLOT_Z = 1.0,
   SLOT_FACE = -Math.PI / 2;

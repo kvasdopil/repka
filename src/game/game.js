@@ -106,6 +106,14 @@ export class Game {
     if (!this.rewinding) checkpoint(this, this.at);
   }
 
+  /** The scene runs on into the one of another hotspot: what is behind is kept, and a reload starts from the new one. */
+  next(id) {
+    this.rewinding = false; // a scene that was being wound forward ends here
+    save(this);
+    this.at = { id, reps: 0 };
+    checkpoint(this, this.at);
+  }
+
   // ---- talking
   speaks(who, on) {
     const a = this.cast[who];

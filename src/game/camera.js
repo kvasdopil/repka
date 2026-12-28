@@ -72,8 +72,9 @@ export class CameraRig {
     return this.people().every((o) => {
       if (o === actor || !o.group.visible) return true;
       const p = o.group.position,
-        t = clamp(((p.x - head.x) * dx + (p.z - head.z) * dz) / l2, 0, 1);
+        t = Math.min(1, ((p.x - head.x) * dx + (p.z - head.z) * dz) / l2);
       if (Math.hypot(p.x - x, p.z - z) < 1.05 * o.scale) return false; // the lens itself would be under somebody's skin
+      if (t < 0) return true; // however close, he is on the far side of the face
       return Math.hypot(p.x - head.x - dx * t, p.z - head.z - dz * t) > 0.72 * o.scale;
     });
   }

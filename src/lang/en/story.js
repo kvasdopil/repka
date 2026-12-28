@@ -229,12 +229,6 @@ export default {
   "Ну что, семья. Вдох. Выдох. Лопатки вместе.":
     "Right, family. Big breath. Brace. Shoulder blades back and down.",
   "На три.": "On three.",
-  "Тянем!": "Pull!",
-  "И — раз!": "And — one!",
-  "Жми в раскалённой дуге: вся цепь дышит вместе":
-    "Tap in the red-hot arc: the whole chain breathes as one",
-  "Пошла!": "It's moving!",
-  "Стоп.": "Stop.",
   "Не идёт. Там снизу… кто-то тоже качается.": "It's stuck. Somebody down there… is lifting too.",
   "Так. Кто дёргает мою люстру?": "Right. Who's yanking my chandelier?",
   "Я, между прочим, чай пью.": "I happen to be having tea.",

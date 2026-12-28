@@ -13,12 +13,14 @@ export async function rewind(g, at) {
   ui.auto = 1;
   ui.hurry = true;
   app.speed = HURRY;
-  const there = () => g.at?.id === at.id && g.at.reps >= at.reps;
+  // the tale may have run on into the next scene, and that is far enough as well
+  const there = () => !!g.at && (g.at.id !== at.id || g.at.reps >= at.reps);
   await Promise.race([
     g.use(h),
     g.clock.until(() => {
-      if (g.at?.id === at.id) ui.progress(g.at.reps / at.reps);
-      return there();
+      if (there()) return true;
+      if (g.at) ui.progress(g.at.reps / at.reps);
+      return false;
     }),
   ]);
   app.speed = 1;

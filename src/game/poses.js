@@ -169,20 +169,25 @@ export const archer = (r) => {
   });
 };
 
-/** One fist up, the other on the belt: the winner is known. */
+/** One fist up, the other on the belt: the winner is known. For somebody narrow enough to get the fist over the shoulder; the elbow at the belt goes back and not out. */
 export const victory = (r) => {
   const p = r.over(handsOnHips(r), {
-    hip: [0.05, r.rest.hips.y - 0.03, 0],
-    chest: [-0.14, 0, 0.12],
-    spine: [0, 0, 0.05],
-    head: [-0.2, -0.3, 0],
-    fL: [r.rest.footL.x + 0.1, r.rest.footL.y, 0.12],
-  });
+      hip: [0.05, r.rest.hips.y - 0.03, 0],
+      chest: [-0.1, 0, 0.12],
+      spine: [0, 0, 0.05],
+      head: [0.08, -0.3, 0], // to the audience, not to the fist
+      fL: [r.rest.footL.x + 0.1, r.rest.footL.y, 0.12],
+    }),
+    a = r.shoulder(p, "R"),
+    { l1, l2 } = r.limb.armR,
+    arm = l1 + l2;
   return r.over(p, {
-    hR: raised(r, p),
-    eR: [-1, -0.2, 0],
+    hR: [a.x - 0.15 * arm, a.y + 0.87 * arm, 0.04],
+    eR: [-1, -0.1, 0.2],
     gR: [0, 0, -1],
     dR: [0, 1, 0],
+    hL: [r.rest.armL.x + 0.06, r.rest.armL.y - 0.33, 0.05],
+    eL: [0.64, -0.6, -0.6],
   });
 };
 
@@ -530,9 +535,12 @@ export const flat = (r) =>
     kB: [0.5, 1, 0],
   });
 
-/** Heels in, hips back, hands on whatever is in front. With `apart` one fist is that far above the other on the same `axis`. */
-export function heave(r, k, { at = [0.1, 0.92, 0.62], axis = [0, 1, 0.25], apart = 0 } = {}) {
-  const h = r.rest.hips.y;
+/**
+ * Heels in, hips back, a fist on each of the two points in front. `axis` is what the left one closes round, and the right one
+ * too unless it has its own. `low` is how much deeper the knees go for something that is held far down.
+ */
+export function heave(r, k, { L, R, axis, other = axis, low = 0 }) {
+  const h = r.rest.hips.y - low;
   const p = r.over(stand(r), {
     hip: [0, h - 0.13 - 0.07 * k, -0.1 - 0.2 * k],
     hipR: [0.1 - 0.42 * k, 0, 0],
@@ -547,20 +555,29 @@ export function heave(r, k, { at = [0.1, 0.92, 0.62], axis = [0, 1, 0.25], apart
     eB: [1, -0.55, -0.1],
     shrug: 0.5,
   });
-  r.grip(p, "L", at, axis, [-0.35, 0.1, 1]);
-  const [x, y, z] = apart ? axis.map((c) => (c * apart) / Math.hypot(...axis)) : [0, 0.12, 0];
-  r.grip(p, "R", [x - at[0], y + at[1], z + at[2]], axis, [0.35, 0.1, 1]);
-  return p;
+  r.grip(p, "L", L, axis, [-0.35, 0.1, 1]);
+  return r.grip(p, "R", R, other, [0.35, 0.1, 1]);
 }
-export const heaveDog = (r, k) =>
-  r.over(r.base(), {
-    hip: [0, r.rest.hips.y - 0.16 - 0.05 * k, -0.52 - 0.12 * k],
-    hipR: [-0.12 * k, 0, 0],
-    chest: [0.1, 0, 0],
-    neck: [-0.25 * k, 0, 0],
-    head: [-0.3 * k, 0, 0],
-    jaw: 0.3,
-  });
+
+/** The same on four legs, with the teeth in `bite`: the neck finds how high that is, the body how far. */
+export const heaveDog = (r, k, bite) => {
+  const p = r.over(r.base(), {
+      hip: [0, r.rest.hips.y - 0.16 - 0.05 * k, -0.52 - 0.12 * k],
+      hipR: [-0.12 * k, 0, 0],
+      chest: [0.1, 0, 0],
+      neck: [-0.25 * k, 0, 0],
+      head: [-0.3 * k, 0, 0],
+      jaw: 0.3,
+    }),
+    teeth = r.rest.jaw.clone();
+  teeth.y -= 0.03;
+  teeth.z += 0.19;
+  const at = () => r.follow(p, ["spine", "chest", "neck", "head"], teeth),
+    far = teeth.z - r.rest.neck.z;
+  p[OFF.neck] += clamp((at().y - bite.y) / far, -0.5, 0.5);
+  p[OFF.hip + 2] += clamp(bite.z - at().z, -0.25, 0.25);
+  return p;
+};
 
 export const sit = (r, { y = 0.42 } = {}) =>
   r.over(stand(r), {
