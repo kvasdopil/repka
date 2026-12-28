@@ -1,5 +1,5 @@
 // The body language of the yard. Coordinates are in character units: a person is about 1.8 tall before scaling.
-import { clamp, OFF, poseLerp } from "../engine/rig.js";
+import { clamp, ease, OFF, poseLerp } from "../engine/rig.js";
 
 const mix = (a, b, k) => a + (b - a) * k;
 const mix3 = (a, b, k) => a.map((x, i) => mix(x, b[i], k));
@@ -288,7 +288,17 @@ export function press(r, k, { w = 0.5, tilt = 0, dip = 0 } = {}) {
     eB: mix3([0.5, -0.8, 0.25], [1, -0.5, 0.1], k),
     shrug: 0.4 + k * 0.2,
   });
-  return onBar(r, p, [0, mix(racked(r), overhead(r), k), mix(0.26, 0.05, k)], w, { tilt });
+  return onBar(r, p, [0, mix(racked(r), overhead(r), k), before(k)], w, { tilt });
+}
+/** How far in front of him the bar of a press is: it has to get past the face. */
+const before = (k) => mix(0.26, 0.05, k);
+
+/** The same road for a bar that only goes up and down, over z = 0: he stands behind it and leans under it. */
+export function pulldown(r, k, o) {
+  const p = press(r, k, o);
+  for (const f of ["hip", "hL", "hR"]) p[OFF[f] + 2] -= before(k);
+  for (const f of ["fL", "fR"]) p[OFF[f] + 2] -= before(0);
+  return p;
 }
 
 /** The same pose lower in the knees, with whatever the hands hold. */
@@ -372,8 +382,11 @@ export function split(r, k, { by = 0.25, tilt = 0 } = {}) {
   return r.grip(p, "R", raised(r, p), [1, tilt, 0], [0, 1, 0]);
 }
 
-/** Something on the shoulders. depth 0 standing, 1 below parallel. */
-export function squat(r, depth, { one = 0, toes = 0, w = 0.78 } = {}) {
+/**
+ * Something on the shoulders. depth 0 standing, 1 below parallel. What is too thick to lie on the neck lies behind the
+ * head: `thick` is its radius and `behind` its middle, a point of the rest stance that moves with the chest.
+ */
+export function squat(r, depth, { one = 0, toes = 0, w = 0.78, thick = 0, behind } = {}) {
   const h = r.rest.hips.y,
     a = r.rest.armL,
     hy = mix(h - 0.03, h - 0.4, depth) + toes * 0.07,
@@ -392,7 +405,13 @@ export function squat(r, depth, { one = 0, toes = 0, w = 0.78 } = {}) {
     kB: [0.75, 0, 1],
     shrug: 0.8,
   });
-  onBar(r, p, [0, y + 0.06, sh[0] - 0.02], w, { dir: [0, 0.9, -0.4] });
+  let bar = [0, y + 0.06, sh[0] - 0.02];
+  if (thick) {
+    // no fist closes around it: the hands hold it from below, on the side of the face
+    const c = r.follow(p, ["spine", "chest"], behind);
+    bar = [0, c.y - thick * 0.75, c.z + thick * 0.75];
+  }
+  onBar(r, p, bar, w, { dir: [0, 0.9, -0.4] });
   p.set([0.8, -0.6, -0.3], OFF.eL);
   p.set([-0.8, -0.6, -0.3], OFF.eR);
   if (one > 0) {
@@ -444,19 +463,21 @@ export function pushup(r, k, { hands = 2, air = 0, wide = 1 } = {}) {
   return p;
 }
 
-/** Hanging from a bar at height `bar`, elbows never straight; k = 1 brings the chin over it. */
+/** Hanging from a bar at height `bar`, elbows never straight; k = 1 brings the chin over it. The face goes up behind the bar. */
 export function hang(r, k, { bar, w = 0.62, sides = "LR", tuck = 0.5, sway = 0 } = {}) {
   const a = r.rest.armL,
     drop = mix(overhead(r) - a.y, -0.04, k),
     dy = bar - drop - a.y,
     h = r.rest.hips.y,
-    one = sides.length < 2;
+    one = sides.length < 2,
+    back = 0.1 + 0.09 * ease(k / 0.2), // early: he comes late, and the crown is soon as high as the bar
+    swing = sway * (bar - h - dy); // he swings round the bar: where the bar is, the face stays
   const p = r.over(stand(r), {
-    hip: [one ? 0.22 : 0, h + dy, -0.1 - 0.1 * k],
+    hip: [one ? 0.22 : 0, h + dy, -0.1 - 0.1 * k - back - swing],
     hipR: [0.1 + sway, 0, one ? -0.08 : 0],
     chest: [-0.18 * k, 0, 0],
     head: [-0.3 * k, 0, 0],
-    fB: [r.rest.footL.x * 0.6, r.rest.footL.y + dy + 0.1 * tuck, -0.18 * tuck - sway * 0.6],
+    fB: [r.rest.footL.x * 0.6, r.rest.footL.y + dy + 0.1 * tuck, -0.18 * tuck - back - sway * 0.6],
     tB: [0.7, 0, 0],
     kB: [0.3, 0, 1],
     eB: [1, -0.5, 0.1],
