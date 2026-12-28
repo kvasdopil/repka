@@ -38,8 +38,8 @@ export class CameraRig {
     if (cut) this.jump();
   }
 
-  /** A close-up of someone, from a low angle, a little off their nose. */
-  face(actor, { side, dist = 2.3, up = -0.1, cut = true, fov = 26, chest = 0.16 } = {}) {
+  /** A close-up of someone, from a low angle, a little off their nose. `stay` never goes round to the other side. */
+  face(actor, { side, stay, dist = 2.3, up = -0.1, cut = true, fov = 26, chest = 0.16 } = {}) {
     const s = actor.scale,
       head = actor.headAt(),
       g = actor.gaze();
@@ -50,6 +50,7 @@ export class CameraRig {
       spot = (a) => [head.x + Math.sin(a) * far, head.z + Math.cos(a) * far];
     const angle =
         [0.5, -0.5, 0.72, -0.72, 0.95, -0.95, 1.2, -1.2, 1.6, -1.6, 2.1, -2.1]
+          .filter((k) => !stay || k > 0)
           .map((k) => g + k * side)
           .find((a) => this.clear(actor, head, ...spot(a))) ?? g + side * 0.5,
       [x, z] = spot(angle);
@@ -112,6 +113,10 @@ export class CameraRig {
     this.pos.copy(this.goalPos);
     this.at.copy(this.goalAt);
     this.fov = this.goalFov;
+    // the focus is there already: a line of one word is over before a lens would find it
+    const L = this.app.cinema.look;
+    L.focus = this.pos.distanceTo(this.at);
+    L.aperture = this.shot?.aperture ?? this.aperture;
   }
 
   solve() {

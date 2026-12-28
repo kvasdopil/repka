@@ -83,7 +83,7 @@ function armchair() {
 }
 
 /** Porcelain with a gilded rim and roses. It is held by the ear, which is where its zero is. */
-function teacup() {
+export function teacup() {
   const g = new THREE.Group(),
     china = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(0.78, 0.72, 0.62),
@@ -255,6 +255,7 @@ export class Lair {
       sit = P.sit(r, { y: 0.9 / s + 0.1 });
     this.sip = Math.max(0, Math.sin(t * 0.6)) ** 6 * (this.calm === false ? 0 : 1);
     const root = this.pull * 0.55 + Math.sin(t * 37) * 0.012 * this.pull;
+    k.group.position.y = AT.y + Math.max(0, root - 1.3); // he does not let go, so he leaves with it
     this.root.position.y = root;
     this.light.intensity = 26 + Math.sin(t * 11) * 2 + Math.sin(t * 17) * 1.5;
     const tip = v(ROOT.x, ROOT.y + root, ROOT.z).add(AT);

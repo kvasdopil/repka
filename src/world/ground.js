@@ -92,9 +92,8 @@ export function buildGround(scene) {
   return ground;
 }
 
-/** Clods in the bed, stones in the grass. */
-export function scatterStones(scene) {
-  // clods
+/** A lump of earth or a stone. */
+export function lump() {
   const ico = new THREE.IcosahedronGeometry(1, 1),
     ip = ico.attributes.position;
   for (let i = 0; i < ip.count; i++) {
@@ -105,7 +104,13 @@ export function scatterStones(scene) {
     ip.setXYZ(i, x * k, y * k * 0.8, z * k);
   }
   ico.computeVertexNormals();
-  const cl = new Batch(ico, MAT.clod);
+  return ico;
+}
+
+/** Clods in the bed, stones in the grass. */
+export function scatterStones(scene) {
+  const ico = lump(),
+    cl = new Batch(ico, MAT.clod);
   reseed(3);
   for (let i = 0; i < 9000; i++) {
     const x = rnd(-10, 14),

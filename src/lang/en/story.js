@@ -252,18 +252,37 @@ export default {
     "I noticed. My plaster's coming down. Six of you, and not one neutral spine.",
   "Уговор такой. Вытянете чисто, без рывков, — ваша. Прольёте чай — обижусь.":
     "Here's the deal. One clean pull, no hitching, and it's yours. Spill my tea and I'll take it personally.",
+  "Тянут-потянут…": "They pull and they pull…",
+  "Мышка за кошку!": "Mouse pulls Cat!",
+  "Жми в раскалённой дуге. Сорок один килограмм, и все решают":
+    "Tap in the red-hot arc. Forty-one kilos, and every one counts",
+  "Кошка за Жучку!": "Cat pulls Bug!",
+  "Она не с вами. Она за вас": "She's not with you. She's behind you",
+  "Жучка за внучку!": "Bug pulls Granddaughter!",
+  "Гав. (Перевод: держу зубами, говорить не могу)":
+    "Woof. (Translation: can't talk, holding on with my teeth)",
+  "Внучка за бабку!": "Granddaughter pulls Grandma!",
+  "Поясница нейтральная. Лицо тоже": "Neutral spine. Neutral face",
+  "Бабка за дедку!": "Grandma pulls Grandpa!",
+  "Сковородки звенят — значит, лопатки вместе":
+    "If the pans are rattling, her shoulder blades are back",
+  "Дедка за репку!": "Grandpa pulls the turnip!",
+  "День спины. Последний повтор": "Back day. Last rep",
   "Перетягивай!": "Tug of war!",
   "Крот против семьи": "Mole vs. family",
   "Долби! Он держит двумя когтями. Уже тремя":
     "Mash! He's holding it with two claws. Make that three",
   "Мой чай!": "My tea!",
-  "Иииии!": "Aaaand!",
   "Пошлааа!": "Up she goes!",
   "Репка!!!": "Turnip!!!",
+  "Так. Это мы её, выходит, за чубчик тянули.":
+    "Right. So what we've been pulling all day was its man bun.",
+  "Потолок, между прочим, был несущий.": "That ceiling, by the way, was load-bearing.",
   "Кто. Прервал. Сушку.": "Who. Interrupted. My cut.",
   "…Мы это. На ужин хотели.": "…We, um. We had you down for dinner.",
   "Меня? В суп? Я тридцать лет под землёй. На одном перегное. Без единого читмила.":
     "Me? In a soup? Thirty years underground. On nothing but compost. Not one cheat meal.",
+  "Дед. У нас нет такой кастрюли.": "Old man. We don't own a pot that size.",
   "Предложение, дед. Вам поесть или выступить?":
     "Here's an offer, old man. Do you want to eat or to compete?",
   "Выступать!": "Compete!",
@@ -272,4 +291,57 @@ export default {
     "You could. First the regionals, then a salad of my greens. Greens grow back. Titles don't.",
   "Наш человек. Построились. Животы втянули. У кого есть.":
     "My kind of man. Line up. Everybody hit a vacuum. Whoever still has a stomach.",
+  "Только кого попало я на сцену не вожу. Отбор — здесь. Выходите по одному.":
+    "But I don't share a stage with just anybody. Qualifiers are here. One at a time.",
+  "Сужу я. Я одинаково обижен на обе стороны.":
+    "I'll be the judge. I'm equally offended by both sides.",
+  "Я первая. И быстро: у меня в избе тесто подходит.":
+    "I'll go first. And quickly: I've got dough rising in the hut.",
+  "Раунд первый!": "Round one!",
+  "Жим бабкин, стоя": "Grandma's strict press",
+  "Жми в раскалённой дуге. Тесто ждать не будет": "Tap in the red-hot arc. Dough waits for no one",
+  "Гантелька!": "Cute dumbbell!",
+  "Ровнее держи. Тесто осядет.": "Hold it level. You'll sink my dough.",
+  "Теперь ноги. Жучка, на ручки. Будешь отягощением.":
+    "Legs next. Bug, up you come. You're the load.",
+  "Гав. (Перевод: всю жизнь мечтала быть блином.)":
+    "Woof. (Translation: all my life I've dreamed of being a plate.)",
+  "Раунд второй!": "Round two!",
+  "Присед с собакой": "Dog squat",
+  "Зажми — вверх, отпусти — вниз. Отягощение виляет хвостом":
+    "Hold to go up, let go to go down. The load is wagging its tail",
+  "До земли!": "Below parallel!",
+  "Снизу стучат. А снизу живу я.": "Someone's banging from downstairs. Downstairs is me.",
+  "Кто третий? Не вижу.": "Who's third? I don't see anybody.",
+  "Под ноги смотри.": "Watch your step.",
+  "Раунд третий!": "Round three!",
+  "Репка 30 тонн : 41 кг Мышка": "Turnip 30 tonnes : 41 kg Mouse",
+  "Жим с Репкой": "Turnip press",
+  "Долби! Сорок один килограмм держит весь урожай":
+    "Mash! Forty-one kilos holding up the whole harvest",
+  "Полетела!": "Off she goes!",
+  "…Чем вы её кормите?": "…What do you feed her?",
+  "Сыром.": "Cheese.",
+  "Я её однажды ловила. С тех пор на сухом корме.":
+    "I tried to catch her once. I've been on dry food ever since.",
+  "Хорошо. По одному умеете. А вместе?": "Fine. One at a time you can do. How about together?",
+  "Как тянули, так и встанем. Только вверх.": "We'll line up the way we pulled. Only upwards.",
+  "Бабка на дедке, внучка на бабке, Жучка на внучке, кошка на Жучке, мышка на кошке. Встают-встают — встать не могут.":
+    "Grandma on Grandpa, Granddaughter on Grandma, Bug on Granddaughter, Cat on Bug, Mouse on Cat. They rise and they rise, and they can't rise up.",
+  "Вставай, дед!": "Stand up, Grandpa!",
+  "Долби! На тебе вся семья": "Mash! The whole family is on you",
+  "Встал!": "He's up!",
+  "Держи семью!": "Hold the family!",
+  "Левая или правая сторона экрана. Наверху мышь, не урони":
+    "Left or right side of the screen. There's a mouse on top, don't drop her",
+  "Все разом!": "All at once!",
+  "Жми в раскалённой дуге: позирует вся семья": "Tap in the red-hot arc: the whole family flexes",
+  "Тридцать лет на всех смотрела снизу вверх. Но чтобы вот так — впервые.":
+    "Thirty years I've looked up at everybody. But never like this.",
+  "Дует.": "Draughty.",
+  "Ничья. Потолок чините вместе.": "It's a draw. You're fixing my ceiling together.",
+  "Беру всех. Слезайте, снимемся на афишу.":
+    "I'll take the lot of you. Climb down, we need a picture for the poster.",
+  "Тянули-потянули — и вытянули Репку. На областные.":
+    "They pulled and they pulled, and they pulled the turnip all the way to the regionals.",
 };

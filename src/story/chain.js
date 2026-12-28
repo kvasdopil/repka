@@ -24,6 +24,7 @@ export class Chain {
     this.names = names;
     this.k = 0;
     this.lift = 0;
+    this.jolt = {}; // what one of them adds of his own to the common pull
     this.rest = g.W.turnip.position.y;
     this.base = g.W.turnip.rotation.z;
   }
@@ -67,7 +68,8 @@ export class Chain {
 
   /** Every hand is on the waist in front; Ded has the leaves. */
   pose(n, speed, dt) {
-    const { g, k } = this,
+    const { g } = this,
+      k = this.k + (this.jolt[n] ?? 0),
       a = g.cast[n],
       i = this.names.indexOf(n),
       r = a.rig;

@@ -1,6 +1,6 @@
 # Exercises
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-28)
 
 Five exercises, each a ladder from ordinary to absurd, built from five mini-games in `src/exercises/minigames.js`.
 
@@ -22,7 +22,7 @@ Related documents:
 ## Mini-games
 
 - **mash:** hammer the button. The weight slips back, but slower than two taps a second, and stops slipping after ten seconds. The six pulls at the turnip use it too ([the tale](tale.md)).
-- **timing:** tap when the hand crosses the glowing arc. The arc narrows with every hit.
+- **timing:** tap when the hand crosses the glowing arc. The arc narrows with every hit. The relay of [the finale](tale.md) is six of these with one hit each, and the gauge counts them as one row.
 - **reps:** hold to push up, release to breathe. Bodyweight push-ups and pull-ups show the rep count on screen. A three-rep weighted set gets «Ещё!!!» (“One more!!!”) after the second rep.
 - **picking:** click things in the yard until the set is complete.
 - **balance:** hold left or right to keep the fist in the zone.

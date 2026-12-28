@@ -1,0 +1,472 @@
+// Before the regionals there is a qualifier: the family comes out one by one, and the turnip answers.
+import * as THREE from "three";
+import { ease } from "../engine/rig.js";
+import { mash, reps, timing } from "../exercises/minigames.js";
+import { slowmo } from "../exercises/stage.js";
+import * as P from "../game/poses.js";
+import { rnd, v } from "../kit/random.js";
+import { barbell } from "../world/iron.js";
+import { blinPlate } from "../world/props.js";
+import { skip, tall } from "./giant.js";
+import { tower } from "./tower.js";
+
+/** Where the family watches from. Whoever is on steps out to `MARK`. */
+const WATCH = {
+    ded: [6.0, 0.4],
+    babka: [7.4, 2.8],
+    vnuchka: [4.7, -1.8],
+    zhuchka: [8.5, 1.0],
+    koshka: [7.8, -1.6],
+    myshka: [5.4, 3.2],
+  },
+  AWAY = -0.35, // half to the lens and half to the opponent
+  /** How long the turnip's step is, in its own units: its legs are short. */
+  AHEAD = 0.42;
+
+/** Somebody does as told until the returned function lets him go. */
+function direct(g, a, pose, k = 13) {
+  const tick = (dt) => a.to(pose(), k, dt);
+  a.script = true;
+  a.look3 = null;
+  a.snap(pose());
+  g.tick.add(tick);
+  return () => {
+    g.tick.delete(tick);
+    a.script = false;
+    a.strain = a.jaw = a.fire = 0;
+  };
+}
+
+class Battle {
+  constructor(g, it, people) {
+    const upright = g.cam.portrait();
+    Object.assign(this, { g, it, people, rp: it.rp });
+    this.facing = 0.32;
+    this.home = upright ? [-1.9, -0.4] : [-3.4, 0.2];
+    this.mark = upright ? [1.0, 5.2] : [3.3, 6.3];
+  }
+
+  /** The turnip on its place, the family in a half circle, and whoever is `on` at the mark. */
+  places(...on) {
+    const { g, rp, people } = this,
+      [x, z] = this.home;
+    rp.group.rotation.set(0, this.facing, 0);
+    rp.heading = this.facing;
+    rp.group.position.set(x, g.h(x, z), z);
+    rp.strain = rp.jaw = 0;
+    rp.fire = 0.9;
+    for (const a of people) {
+      const w = g.cast.w[a.name],
+        [px, pz] = WATCH[a.name];
+      a.group.rotation.set(0, 0, 0);
+      if (on.includes(a.name)) w.place(...this.mark, AWAY);
+      else w.place(px, pz, -0.75);
+      a.look3 = on.includes(a.name) ? null : v(x, 4.8, z);
+    }
+    g.fx.at = v(0, 0, 2);
+  }
+
+  duel(o) {
+    const [x, z] = this.home;
+    tall(this.g, [2.2, 1.0, 14.4], [-0.3, 3.7, 1], 46, {
+      upright: [[1.2, 1.2, 17.6], [0.1, 3.6, 1], 56],
+      key: 1.5,
+      ...o,
+    });
+    this.g.cam.shot.focus = v(x + 3.4, 0, z + 1);
+  }
+  /** The turnip alone, from under its boots. */
+  giant(o) {
+    const [x, z] = this.home;
+    tall(this.g, [x + 4.2, 0.7, z + 14.6], [x + 0.4, 4.9, z], 50, {
+      upright: [[x + 2.4, 0.8, z + 19], [x + 0.2, 5.0, z], 58],
+      key: 0.9,
+      ...o,
+    });
+  }
+
+  async line(who, text, shot) {
+    const { g } = this;
+    if (shot) shot();
+    else if (who === "repka") this.giant();
+    else g.cam.face(g.cast[who]);
+    await g.ui.say(who, text);
+    g.ui.hush();
+  }
+
+  async round(text) {
+    this.duel();
+    this.g.ui.shout(text);
+    await this.g.wait(1.9);
+  }
+
+  /** Everybody who stands on the ground leaves it for a moment. */
+  quake(k, except = []) {
+    const { g, rp, people } = this;
+    g.fx.impact(rp.group.position.clone(), 1.2 + k * 0.4, 3.6);
+    g.sound.boom(1.4);
+    g.cam.shake(0.6 * k);
+    for (const a of people) if (!except.includes(a.name)) void skip(g, a, rnd(0.6, 0.9) * k);
+  }
+  score(text) {
+    this.g.ui.weight(text);
+    this.g.sound.clank(1, 0.8);
+  }
+
+  /** Grandma presses pancakes, the turnip curls her hut. */
+  async press() {
+    const { g, it, rp } = this,
+      { ui, cast } = g,
+      a = cast.babka,
+      r = a.rig,
+      bar = barbell([], 3.5, 0.042),
+      dir = new THREE.Vector3(),
+      house = g.W.izba,
+      stood = [house.position.clone(), house.rotation.clone()];
+    for (const s of [1, -1])
+      for (const [i, R] of [0.72, 0.6].entries()) {
+        const m = blinPlate(R, 0.07);
+        m.position.x = s * (1.3 + i * 0.15);
+        bar.add(m);
+      }
+    let up = 0,
+      one = 0;
+    await g.cut(() => {
+      this.places("babka");
+      it.act(() => P.lats(rp.rig), 5);
+      g.app.scene.add(bar);
+      this.duel();
+    });
+    const free = direct(g, a, () => (one ? P.oneHand(r, one) : P.press(r, up))),
+      hold = () => {
+        const [L, R] = ["L", "R"].map((s) => a.group.localToWorld(r.fist(s)));
+        dir
+          .set(1, one * 0.05, 0)
+          .applyQuaternion(a.group.quaternion)
+          .normalize();
+        bar.position.copy(R).lerp(L, 0.5 * (1 - one));
+        bar.quaternion.setFromUnitVectors(v(1, 0, 0), dir);
+      };
+    g.tick.add(hold);
+    await this.round("Раунд первый!");
+    await this.line("babka", "Я первая. И быстро: у меня в избе тесто подходит.");
+    this.duel();
+    g.fx.rage(0.5);
+    g.sound.set("workout", 0.7);
+    await timing(g, "Жим бабкин, стоя", "Жми в раскалённой дуге. Тесто ждать не будет", {
+      hits: 3,
+      speed: 2.7,
+      width: 0.8,
+      tick: (n, kick) => {
+        up = Math.min(1, kick * 1.5);
+        a.strain = 0.3 + n * 0.3 + kick * 0.3;
+        a.jaw = kick * 0.6;
+        a.fire = n;
+      },
+      onHit: (n) => g.fx.impact(a.group.position.clone(), 0.4 + n * 0.15, 1.2),
+    });
+    up = 1;
+    ui.shout("А теперь одной!", "low");
+    await g.tween(0.7, (k) => {
+      one = k;
+    });
+    await g.wait(1.0);
+
+    // whatever is at hand
+    let bent = 0;
+    const carry = () => {
+      const f = rp.group.localToWorld(rp.rig.fist("R"));
+      house.position.set(f.x, f.y + 0.35, f.z);
+      house.rotation.set(0, this.facing + 0.1, (1 - bent) * 0.05);
+    };
+    house.traverse((o) => {
+      o.frustumCulled = false;
+    });
+    await g.cut(() => {
+      ui.hush();
+      it.act(() => P.curl(rp.rig, bent), 12);
+      g.tick.add(carry);
+      const [x, z] = this.home;
+      tall(g, [x + 2.4, 0.8, z + 17.5], [x - 0.9, 5.0, z], 50, {
+        upright: [[x + 0.2, 1.0, z + 24], [x - 2.6, 5.8, z], 62],
+        key: 0.9,
+      });
+    });
+    ui.weight("47 тонн");
+    ui.shout("Гантелька!", "low");
+    for (let i = 0; i < 3; i++) {
+      await g.tween(0.5, (k) => {
+        bent = k;
+        rp.strain = 0.3 + k * 0.3;
+        if (Math.random() < 0.4)
+          g.particles.dust(
+            { x: house.position.x + rnd(-2, 2), y: house.position.y, z: house.position.z + 1.8 },
+            2,
+            0.8,
+          );
+      });
+      g.sound.creak();
+      g.cam.shake(0.3);
+      if (i < 2)
+        await g.tween(0.55, (k) => {
+          bent = 1 - k;
+        });
+    }
+    ui.weight(null);
+    await this.line("babka", "Ровнее держи. Тесто осядет.");
+    await g.cut(() => {
+      g.tick.delete(carry);
+      g.tick.delete(hold);
+      free();
+      g.app.scene.remove(bar);
+      house.position.copy(stood[0]);
+      house.rotation.copy(stood[1]);
+    });
+  }
+
+  /** The student squats with a dog, the turnip just squats. */
+  async squat() {
+    const { g, it, rp } = this,
+      { ui, cast } = g,
+      a = cast.vnuchka,
+      dog = cast.zhuchka,
+      r = a.rig;
+    let deep = 0;
+    this.places("vnuchka", "zhuchka");
+    it.act(() => P.lats(rp.rig), 5);
+    rp.strain = 0;
+    const free = direct(g, a, () => P.sink(P.press(r, 1, { w: 0.55 }), deep * 0.42)),
+      loose = direct(g, dog, () =>
+        dog.rig.over(dog.rig.base(), { head: [0, 0.5, 0], jaw: a.strain }),
+      ),
+      across = new THREE.Quaternion().setFromAxisAngle(v(0, 1, 0), Math.PI / 2),
+      carry = () => {
+        const neck = r.wp.armL.clone().add(r.wp.armR).multiplyScalar(0.5),
+          { handL, footL } = dog.rig.rest,
+          o = dog.group;
+        neck.y += 0.4; // on the crown of her head, and her fists see that it stays there
+        o.quaternion.copy(a.group.quaternion).multiply(across);
+        o.position.copy(a.group.localToWorld(neck)).sub(
+          v(0, 0.5, (handL.z + footL.z) / 2)
+            .multiplyScalar(dog.scale)
+            .applyQuaternion(o.quaternion),
+        );
+      };
+    g.tick.add(carry);
+    const both = () => {
+      const [mx, mz] = this.mark;
+      tall(g, [mx - 1.3, 1.1, mz + 5.6], [mx, 2.05, mz], 34, {
+        upright: [[mx - 1.2, 1.1, mz + 7.2], [mx, 1.8, mz], 48],
+        key: 1.7,
+        aperture: 0.7,
+      });
+      g.cam.shot.focus = a.group.position;
+    };
+    this.score("1 : 1");
+    await this.round("Раунд второй!");
+    ui.weight(null);
+    await this.line("vnuchka", "Теперь ноги. Жучка, на ручки. Будешь отягощением.", both);
+    await this.line("zhuchka", "Гав. (Перевод: всю жизнь мечтала быть блином.)", both);
+    this.duel();
+    g.fx.rage(0.7);
+    g.sound.set("workout", 0.85);
+    await reps(g, "Присед с собакой", "Зажми — вверх, отпусти — вниз. Отягощение виляет хвостом", {
+      count: 3,
+      up: 1.0,
+      down: 1.9,
+      tick: (k, on) => {
+        deep = 1 - ease(k);
+        a.strain = 0.4 + on * 0.4;
+        a.jaw = on * 0.5;
+        a.fire = 0.9;
+      },
+      onRep: () => g.sound.whoosh(0.6),
+    });
+    await g.tween(0.4, (k) => {
+      deep *= 1 - k;
+    });
+
+    let low = 0;
+    it.act(() => P.squat(rp.rig, low, { w: 0.9 }), 16);
+    this.duel();
+    g.cam.speed = 0.8;
+    await g.tween(0.9, (k) => {
+      low = -0.1 * k;
+      rp.strain = k * 0.5;
+    });
+    await g.tween(
+      0.28,
+      (k) => {
+        low = -0.1 + 1.1 * k;
+      },
+      (u) => u * u,
+    );
+    ui.shout("До земли!", "low");
+    void slowmo(g, 0.5, 0.9);
+    this.quake(1.5, ["zhuchka"]);
+    await g.wait(1.0);
+    await g.tween(0.9, (k) => {
+      low = 1 - k;
+    });
+    rp.strain = 0;
+    await this.line("krot", "Снизу стучат. А снизу живу я.");
+    this.score("2 : 2");
+    await g.cut(() => {
+      g.tick.delete(carry);
+      free();
+      loose();
+    });
+  }
+
+  /** The turnip does not see the third one, and steps forward. */
+  async boot() {
+    const { g, it, rp } = this,
+      { ui, cast } = g,
+      a = cast.myshka,
+      r = a.rig,
+      R = rp.rig,
+      /** The height of the mouse's fists in the turnip's units: that far the boot gets, and no further. */
+      stop = (P.overhead(r) * a.scale) / rp.scale;
+    let up = 0,
+      out = 0,
+      bend = 0,
+      won = false;
+    /** Its left leg `out` in front of it, the boot `up` over the ground. */
+    const step = () =>
+      R.over(P.lats(R), {
+        hip: [-0.16 * out, R.rest.hips.y - 0.03 - 0.05 * out, 0.04 * out],
+        hipR: [-0.12 * out - up * 0.25, 0, -0.06 * out],
+        chest: [-0.06, 0, 0.08 * out],
+        fL: [R.rest.footL.x + 0.06, R.rest.footL.y + up, AHEAD * out],
+        tL: [-0.1 * Math.min(1, up * 4), 0.1, 0],
+        kL: [0.4, 0.2, 1],
+      });
+    this.places();
+    it.act(step, 14);
+    const under = rp.group.localToWorld(v(R.rest.footL.x + 0.06, 0, AHEAD + 0.07));
+    cast.w.myshka.place(under.x, under.z, 0.1);
+    a.look3 = null;
+    const free = direct(g, a, () => (won ? P.lats(r) : P.sink(P.press(r, 1, { w: 0.62 }), bend)));
+    this.giant();
+    ui.shout("Раунд третий!");
+    await g.wait(1.9);
+    ui.weight(null);
+    await this.line("repka", "Кто третий? Не вижу.");
+    this.giant();
+    g.cam.speed = 1.4;
+    await g.tween(0.9, (k) => {
+      out = k;
+      up = Math.sin(k * Math.PI * 0.62) * 0.42;
+    });
+    const from = up;
+    await g.tween(
+      0.2,
+      (k) => {
+        up = from + (stop - from) * k;
+      },
+      (u) => u * u,
+    );
+    g.sound.clank(1, 0.5);
+    g.sound.boom(1);
+    g.fx.impact(under.clone(), 1.0, 1.8);
+    const near = (o) =>
+      tall(g, [under.x + 1.2, 0.5, under.z + 5.0], [under.x - 0.1, 1.2, under.z], 34, {
+        upright: [[under.x + 1.0, 0.6, under.z + 6.6], [under.x, 1.5, under.z], 50],
+        key: 1.3,
+        ...o,
+      });
+    near();
+    g.cam.shot.focus = under;
+    await g.wait(1.0);
+    await this.line("myshka", "Под ноги смотри.", near);
+    near();
+    g.cam.shot.pos.z += 0.8;
+    g.cam.shot.at.y -= g.cam.portrait() ? 0.5 : 0.65; // so that the gauge covers the ground and not the mouse
+    g.cam.jump();
+    g.fx.rage(0.95);
+    g.sound.set("workout", 1);
+    ui.weight("Репка 30 тонн : 41 кг Мышка");
+    await mash(g, "Жим с Репкой", "Долби! Сорок один килограмм держит весь урожай", {
+      need: 20,
+      decay: 0.12,
+      tick: (k, push) => {
+        bend = 0.3 * (1 - k) - push * 0.03;
+        up = stop - (bend * a.scale) / rp.scale;
+        a.strain = 0.5 + push * 0.5;
+        a.jaw = 0.3 + push * 0.6;
+        a.fire = 0.6 + k;
+        rp.strain = k;
+        if (Math.random() < 0.3) g.particles.dust(under, 1, 0.5);
+      },
+    });
+    ui.weight(null);
+
+    // and up it goes
+    this.duel({ cut: true });
+    void slowmo(g, 0.55, 1.6);
+    g.sound.whoosh(1);
+    ui.shout("Полетела!", "low");
+    const p0 = rp.group.position.clone();
+    let air = 0;
+    it.act(
+      () =>
+        R.over(P.roar(R), {
+          hipR: [-0.5 * Math.sin(air * Math.PI), 0, 0],
+          fB: [R.rest.footL.x + 0.1, R.rest.footL.y + 0.25 * air, 0.45],
+          tB: [-0.6, 0.2, 0],
+          jaw: 0.8,
+        }),
+      12,
+    );
+    bend = 0;
+    await g.tween(
+      1.0,
+      (_, u) => {
+        air = u;
+        rp.group.position.y = p0.y + Math.sin(u * Math.PI) * 1.7 - u * 0.4;
+        rp.group.position.z = p0.z - u * 1.6;
+      },
+      (u) => u,
+    );
+    g.app.timeScale = 1;
+    rp.group.position.y = p0.y;
+    it.act(() => P.sit(R, { y: 0.3 }), 16);
+    rp.fire = 0.2;
+    rp.strain = 0;
+    this.quake(2.2, ["myshka"]);
+    g.app.cinema.flash = 0.5;
+    g.fx.rage(0.4);
+    ui.shout("Бам!", "low");
+    await g.wait(1.5);
+    this.score("3 : 2");
+    won = true;
+    await this.line("repka", "…Чем вы её кормите?", () => this.duel());
+    a.strain = 0;
+    a.jaw = 0;
+    a.fire = 0;
+    await this.line("myshka", "Сыром.");
+    await this.line("koshka", "Я её однажды ловила. С тех пор на сухом корме.");
+    ui.weight(null);
+    free();
+  }
+}
+
+/** Resolves with the function that takes the tower down, for the next cut. */
+export async function battle(g, it, people) {
+  const b = new Battle(g, it, people);
+  await g.cut(() => {
+    it.bed.tidy();
+    b.places();
+    b.giant();
+  });
+  await b.line(
+    "repka",
+    "Только кого попало я на сцену не вожу. Отбор — здесь. Выходите по одному.",
+  );
+  await b.line("krot", "Сужу я. Я одинаково обижен на обе стороны.");
+  await b.press();
+  await b.squat();
+  await b.boot();
+  const t = await tower(b);
+  return () => t.leave();
+}

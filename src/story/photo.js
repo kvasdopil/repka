@@ -1,0 +1,99 @@
+// The last picture: the family in front, the champion behind, the neighbour on the side.
+import * as P from "../game/poses.js";
+import { v } from "../kit/random.js";
+
+const ROW = [
+    ["myshka", -0.6, 4.9],
+    ["vnuchka", -4.0, 1.9],
+    ["babka", -1.6, 2.6],
+    ["ded", 0.9, 2.2],
+    ["zhuchka", 2.9, 4.0],
+    ["koshka", 4.4, 1.6],
+    ["krot", 8.0, 0.2],
+    ["repka", 0.9, -3.4],
+  ],
+  /** Held upright, a phone shows two rows. */
+  TALL = [
+    ["myshka", -2.5, 5.0],
+    ["zhuchka", 3.2, 4.9],
+    ["ded", 0.1, 3.2],
+    ["babka", -1.9, 2.4],
+    ["vnuchka", 1.8, 2.6],
+    ["koshka", 3.9, 0.2],
+    ["krot", -3.7, -1.0],
+    ["repka", 0.1, -3.6],
+  ];
+
+const other = (f) => (r) => P.mirrored(f(r)),
+  /** What each of them shows, two bars of one and two of the other. The mouse always aims the other way than the turnip. */
+  SHOW = {
+    repka: [P.archer, other(P.archer)],
+    myshka: [other(P.archer), P.archer],
+    vnuchka: [P.victory, other(P.victory)],
+    ded: [P.doubleBiceps, P.mostMuscular],
+    babka: [P.handsOnHips, P.mostMuscular],
+    koshka: [P.lats, P.doubleBiceps],
+  };
+
+/** Everybody takes a place. `giant` is what the exit of the turnip returned. */
+export function lineUp(g, giant) {
+  const { cast, cam } = g,
+    upright = cam.portrait();
+  giant.bed.tidy();
+  for (const [n, x, z] of upright ? TALL : ROW) {
+    const a = cast[n];
+    a.script = true;
+    a.look3 = null;
+    a.strain = 0.25;
+    a.jaw = 0;
+    a.fire = 1.1;
+    if (n === "krot") a.fire = 0.4;
+    if (n === "krot" || n === "repka") a.group.position.set(x, g.h(x, z), z);
+    else cast.w[n].place(x, z, a.rig.quad ? -0.35 : 0);
+    if (n === "repka") a.heading = 0;
+    a.group.rotation.set(0, n === "krot" ? (upright ? 0.3 : -0.3) : a.heading, 0);
+  }
+  const x = upright ? 0.1 : 1.1;
+  cam.frame([x, 1.0, upright ? 33 : 18.2], [x, upright ? 4.6 : 4.3, 0], upright ? 44 : 38, {
+    cut: true,
+    aperture: 0.12,
+  });
+  Object.assign(cam.shot, { shadow: 15, focus: v(x, 0, 0), key: 0.9 });
+  // the ground answers every beat
+  const start = g.t;
+  let beat = 0;
+  const pose = (n, r) => SHOW[n][beat % 4 < 2 ? 0 : 1](r);
+  giant.act(() => pose("repka", giant.rp.rig), 8);
+  g.tick.add((dt, t) => {
+    const b = Math.floor(((t - start) * 76) / 60);
+    if (b !== beat) {
+      beat = b;
+      cam.shake(0.22);
+      if (b % 4 === 1) for (const n of ["ded", "repka", "koshka"]) cast[n].pecT = 0.3;
+    }
+    for (const [n] of ROW) {
+      if (n === "krot" || n === "repka") continue;
+      const a = cast[n],
+        r = a.rig;
+      if (r.quad) a.to(r.over(r.base(), { head: [b % 2 ? -0.35 : 0.1, 0, 0], jaw: b % 2 }), 9, dt);
+      else a.to(pose(n, r), 8, dt);
+    }
+  });
+}
+
+/** Away from them, slowly, until the end card has room under their boots, or beside them where a screen is this low. */
+export function farewell(g) {
+  const { cam } = g,
+    { pos, at } = cam.shot;
+  cam.speed = 0.45;
+  if (matchMedia("(max-height: 480px)").matches) {
+    pos.x -= 17;
+    at.x -= 17;
+    pos.z += 18;
+    at.y = 3;
+    return;
+  }
+  pos.z += cam.portrait() ? 8 : 11;
+  pos.y = 1.8;
+  at.y = cam.portrait() ? 1 : -0.5;
+}

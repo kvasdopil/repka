@@ -10,6 +10,7 @@ export function barn(scene, at, yaw) {
   g.position.y = groundH(at.x, at.z) - 0.1;
   g.rotation.y = yaw;
   const B = new Batch(boxGeo(0.03), MAT.old),
+    roof = new Batch(boxGeo(0.03), MAT.old), // apart from the walls: one day it leaves without them
     O = new Batch(roughCylinder(9, 3, 0.1), MAT.old),
     I = new THREE.Quaternion();
   reseed(33);
@@ -34,7 +35,7 @@ export function barn(scene, at, yaw) {
         d = b.clone().sub(a),
         l = d.length();
       if (rnd() < 0.05) continue;
-      B.add(
+      roof.add(
         a.clone().add(b).multiplyScalar(0.5),
         new THREE.Quaternion().setFromUnitVectors(v(0, 0, 1), d.normalize()),
         v(0.235, 0.05, l),
@@ -52,6 +53,7 @@ export function barn(scene, at, yaw) {
   );
   B.build(g);
   O.build(g);
+  g.userData.roof = roof.build(g);
   void I;
   scene.add(g);
   return g;

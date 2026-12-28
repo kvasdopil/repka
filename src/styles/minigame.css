@@ -228,6 +228,12 @@
     0 0 38px #ff2a00;
   animation: shout 1.9s cubic-bezier(0.1, 1.2, 0.3, 1) both;
 }
+/* Under whatever is worth looking at. */
+.shout.low {
+  align-self: end;
+  margin-bottom: 9vh;
+  font-size: clamp(50px, 10vw, 150px);
+}
 .shout.bad {
   color: #b9b1a6;
   text-shadow:

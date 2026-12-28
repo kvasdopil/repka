@@ -44,12 +44,12 @@ export async function mash(
   g.rep();
 }
 
-/** Tap when the hand crosses the glowing arc. */
+/** Tap when the hand crosses the glowing arc. `of` is for one hit out of a longer row: [how many are done, how many there are]. */
 export async function timing(
   g,
   title,
   tip,
-  { hits = 3, speed = 2.6, width = 0.75, tick = () => {}, onHit, onMiss } = {},
+  { hits = 3, speed = 2.6, width = 0.75, of = [0, hits], tick = () => {}, onHit, onMiss } = {},
 ) {
   const ui = g.ui;
   ui.widget("ring", title, tip);
@@ -84,7 +84,7 @@ export async function timing(
     a = (a + dt * speed * (1 + n * 0.1)) % (Math.PI * 2);
     cool -= dt;
     kick = damp(kick, 0, 4, dt);
-    ui.ring(a, from, from + width, n, hits);
+    ui.ring(a, from, from + width, of[0] + n, of[1]);
     if (ui.auto && cool <= 0 && inside()) g.input.fire();
     tick(n / hits, kick, dt);
     return n >= hits;

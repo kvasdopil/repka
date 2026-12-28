@@ -1,8 +1,8 @@
 # Seed Index
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-28)
 
-Starting points for scenarios. Start the game first (`#start`), wait for `GAME.mode === "play"`, then run the snippet.
+Starting points for scenarios. Start the game first (press the button `#start`), wait for `GAME.mode === "play"`, then run the snippet.
 
 Related documents:
 
