@@ -22,6 +22,7 @@ const BUSTS = {
   myshka: ["medals", 5, 204],
   krot: ["medals2", 0, 197],
   gus: ["medals2", 2, 197],
+  kolobok: ["medals2", 3, 204],
 };
 const SCENE = {
   soil: [1024, 74],
@@ -50,6 +51,8 @@ const SKINS = {
   "repka-normal": [2048, 86],
   "gus-color": [2048, 84],
   "gus-normal": [2048, 86],
+  "kolobok-color": [2048, 84],
+  "kolobok-normal": [2048, 86],
 };
 const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
 

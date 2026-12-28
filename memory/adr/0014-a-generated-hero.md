@@ -1,10 +1,10 @@
-# ADR 0014 - Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka and Gus are generated, then finished by code
+# ADR 0014 - Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok are generated, then finished by code
 
 Status: Active (2026-12-28)
 
 ## Decision
 
-- The bodies of Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka and Gus and their paint come from a generator (Tripo), not from `tools/sculpt`. `tools/hero.sh` gives them our bones, our rest stance, shade and eyes, and repairs the picture.
+- The bodies of Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok and their paint come from a generator (Tripo), not from `tools/sculpt`. `tools/hero.sh` gives them our bones, our rest stance, shade and eyes, and repairs the picture.
 - We take the light mesh that the generator offers, 19 thousand triangles for Ded, 25 for Babka, 27 for Krot, about 20 for each of the others, and not the full one of a million. People come with its skeleton; Zhuchka gets hers from us (`tools/hero/beast.py`).
 - They are the only bodies with pictures of their own (`look.paint`). Everybody else keeps colours in the points and noise in the shader.
 - His hair and beard are sculpted. Strands stand in for the beard only while he hangs by it: the sculpted one goes down his throat for that time.
@@ -28,9 +28,9 @@ How it is done, step by step, is in [Generated bodies](../spec/project/generated
 
 ## Trade-offs
 
-- The numbers in `tools/hero/ded.py`, `babka.py`, `vnuchka.py`, `zhuchka.py`, `koshka.py`, `myshka.py`, `krot.py`, `repka.py` and `gus.py`, and the marks in `portrait.py` and `slit.py`, belong to these nine meshes. Another source needs them measured again; `body.py`, `skeleton.py`, `tail.py` and `beast.py` stay.
-- The source meshes, 99 MB for the nine of them, are in the repository (`models/source`): a body cannot be fitted again without its mesh, and the generator never makes the same one twice. A clone pays for that in size; the built game does not contain them.
+- The numbers in `tools/hero/ded.py`, `babka.py`, `vnuchka.py`, `zhuchka.py`, `koshka.py`, `myshka.py`, `krot.py`, `repka.py`, `gus.py` and `kolobok.py`, and the marks in `portrait.py`, `slit.py` and `teeth.py`, belong to these ten meshes. Another source needs them measured again; `body.py`, `skeleton.py`, `tail.py` and `beast.py` stay.
+- The source meshes, 108 MB for the ten of them, are in the repository (`models/source`): a body cannot be fitted again without its mesh, and the generator never makes the same one twice. A clone pays for that in size; the built game does not contain them.
 - The arms of Ded, Babka, Vnuchka, Koshka and Repka are 5%, 14%, 10%, 4% and 4% longer and their hands 16%, 12%, 12%, 8% and 8% larger than generated, or a bar would pass through the head. Myshka holds no bar; her hands are 10% larger only because they have to look too big. Krot and Gus are as they were generated.
 - Light painted into a picture stays there. An evening sun was on Ded's right arm; `paint.py` takes its broad tones from the left one.
-- Ded was generated on a free plan: his model is public, and it may not be used commercially. Babka was made on a paid one. Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka and Gus came through the connector, which does not name the plan of the account, so their terms are not known yet. A game that earns money needs another Ded or a licence for him.
+- Ded was generated on a free plan: his model is public, and it may not be used commercially. Babka was made on a paid one. Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok came through the connector, which does not name the plan of the account, so their terms are not known yet. A game that earns money needs another Ded or a licence for him.
 - `art.js` carries two pictures for each of them.

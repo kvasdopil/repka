@@ -2,7 +2,7 @@
 
 Status: Active (2026-12-28)
 
-How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka and Gus came this way.
+How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok came this way.
 
 Related documents:
 
@@ -22,6 +22,8 @@ Related documents:
 - A head with no neck, like the mole's, has to be told to stand upright "like a thimble", or the figure comes out hunched with the head pushed forward, and nothing can lift it later.
 - What an animal is known for comes out at full length: "a goose" gave a bodybuilder with a neck like a periscope. The prompt has to say the opposite in capitals, a neck "SHORT AND ENORMOUSLY THICK", and what it must not be.
 - A person with a tail lets it hang straight down, clear of the legs. The scripts lift it.
+- Hands are described for each view, palms to the body and thumbs forward. Left to itself the drawing showed palms from the front and the backs of the same hands from the side, and no hand fits both.
+- A ball comes out as an egg, also when the prompt asks for a sphere. "A little wider than high" brings it within a tenth; the rest is for the fitting.
 - A white figure on a light sheet is cut by empty columns between the views, not by its difference from the background: that ate the head.
 - A strong woman comes out as a man unless the prompt says her age, a feminine face and the shape of her jaw and brows. Make several sheets and choose.
 - Nothing hangs free: braids tucked in, no long skirt. What is stiff stays away from the head and the elbows.
@@ -38,7 +40,7 @@ In Tripo Studio, by hand in a browser or through its MCP server (`https://msapi.
 | Rig        | Mixamo skeleton; people only                                                             | 20      |
 | Export     | GLB, 4K texture, with the skeleton                                                       | free    |
 
-Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka and Gus were made through the server; Ded and Babka in the browser, and the account behind the server does not hold them. The same steps there:
+Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok were made through the server; Ded and Babka in the browser, and the account behind the server does not hold them. The same steps there:
 
 1. `tripo_create_image_upload_grant` and a PUT for each view, then `tripo_multiview_to_model` (v3.5, 4K, PBR, baked light removed).
 2. `tripo_smart_low_poly_model` (10 000 quads, with baking), then `tripo_rig_model` (biped, Mixamo). An animal skips the rig.
@@ -57,7 +59,7 @@ The GLB goes to `models/source/<name>.glb` and is committed, 5 to 20 MB each: wi
 5. `tools/pack-art.mjs`: both pictures in `SKINS`.
 6. `src/characters/looks.js`: `paint`, `fuzz: 0`, and the size of the pupil. `drawnEyes` when the painted eyes look better than the balls. Strands that `src/characters/hair.js` grew on the sculpted body go away.
 7. `tools/hero.sh <name>`, then `npm run build -- art`.
-8. The round portrait next to the lines, when it no longer looks like the body: a picture with `use: "bust"` and a line in `BUSTS` of `tools/pack-art.mjs`. The head, ears included, has to stay well inside the circle.
+8. The round portrait next to the lines, when it no longer looks like the body: a picture with `use: "bust"` and a line in `BUSTS` of `tools/pack-art.mjs`. The head, ears included, has to stay well inside the circle. Whoever has no neck needs a prompt that overrules `bust` in capitals: asked for head and shoulders, the painter set Kolobok's ball on a man's chest.
 
 ### A sharp face
 
@@ -100,6 +102,15 @@ The generator gives a face about one percent of a 4096 picture, and the game hal
 - What the heat does not know is named by hand: the head ends inside the collar, the collar is one stiff ring, whatever hangs on it is a loose piece of the mesh (`piece`), and the lower jaw takes the tongue and the lower fangs along.
 - A white coat shows every shadow as soot. `dark` in `save()` weakens the baked shade, `contact` in `looks.js` the one the screen adds.
 - In the studio `VIEW.fn = (r, t) => POSES.quadruped(r, r.base(), t % 1)` walks it.
+
+### A ball with arms
+
+- The rig step knows people only, and he has no legs, so it is skipped. `kolobok.py` measures the joints of one arm with its fingers on the mesh, mirrors them and lets `heat` in `beast.py` spread the weights. The legs are bones without skin: the poses ask where they are.
+- The ball is stiff and hangs on `chest`. The joints of hips, spine and chest lie in its middle, so no pose moves it off the ground. The face is a mask on `head` that slides over the crust, and `neckless` in `looks.js` keeps that slide small.
+- He rolls round the joint of the hips at the height of the ball's radius (`src/eggs/kolobok.js`). A pose that lowers the hips, as `stand` does by two centimetres, makes him hop, and so does a clod: the ground under him is a mean over 80 cm.
+- An egg is pressed into a ball at the end (`FLAT`): the arms are not squeezed, they come down with their shoulders.
+- The simplified mesh tears teeth as small as his. `teeth.py` pushes what is left of them back into the throat, paints that dark and sets two new rows in front, the lower one on `jaw`. Their enamel lies on a free spot of the picture.
+- The generator bakes bread as smooth as leather. `kolobok()` in `paint.py` lays grain into the colour and the relief, and flour on whatever looks up. Red-brown looks like raw meat in the evening: the crust goes towards yellow, and most of what `save()` calls skin is taken away.
 
 ## Look
 

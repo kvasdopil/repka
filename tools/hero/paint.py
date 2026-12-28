@@ -95,8 +95,35 @@ def gus():
     for q in uv.reshape(-1, 3, 2)[((z > 1.76) & (y < -.10))[vi.reshape(-1, 3)].all(1)]:
         if (p := pixels(q, w, h, .05, 1)) is not None: bill[p[0], p[1]] = True
     k = (bill * ss(.25, .40, r - b))[..., None]; rgb[:] = np.clip(rgb * (1 + k * np.array([.22, .34, .30])), 0, 1)  # an evening makes orange brown
+def kolobok():
+    """A crust that came out as smooth as leather gets its grain back, in the colour and in the relief, and the flour it lost lies again on whatever looks up. All of it is laid out in space, so the seams of the picture do not show."""
+    from raster import load
+    d = np.load(at("points.npz")); T = vi.reshape(-1, 3); quiet = d["throat"] | (piece != np.bincount(piece).argmax()); W_, H_ = w // 2, h // 2  # the game shows half of the pixels anyway
+    f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); N = np.zeros((n, 3)); [np.add.at(N, T[:, k], f) for k in range(3)]; up = (N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9))[:, 2]
+    r, g, b = col.T; cloth = (r - g > .22) & (g < .16) & (z > .27) & (z < .46) & (ax > .5); wrist = ss(.36, .44, z) + (ax < .5); face = ss(.30, .20, abs(x - .03)) * ss(.50, .56, z) * ss(.92, .86, z) * (y < -.2); eye = ss(.09, .06, np.hypot(abs(x - .017) - .103, (z - .77) * 1.6)) * (y < -.2)
+    grain = (1 - .6 * ss(.42, .55, g)) * (1 - .45 * face) * (1 - eye) * (.35 + .65 * wrist.clip(0, 1)) * ~cloth * ~quiet
+    dust = np.maximum(ss(.86, .98, z) * ss(.55, .85, up), .75 * ss(.74, .88, z) * ss(.70, .92, up) * ss(.30, .36, ax)) * (1 - face) * ~cloth * ~quiet
+    here = np.zeros((H_, W_, 6), np.float32); mine = np.zeros((H_, W_), bool); brown = ss(.52, .40, g) * (1 - eye) * ~cloth * ~quiet; data = np.concatenate([V, np.stack([grain, dust, brown], 1)], 1)
+    for q, t in zip(uv.reshape(-1, 3, 2), T):
+        if (p := pixels(q, W_, H_, .3, 2)) is None: continue
+        in_ = np.minimum(np.minimum(p[2], p[3]), 1 - p[2] - p[3])[:, 0] >= 0; k = in_ | ~mine[p[0], p[1]]; i, j, u, v = (a[k] for a in p); here[i, j] = data[t[0]] * (1 - u - v) + data[t[1]] * u + data[t[2]] * v; mine[i, j] = True
+    Y, X = np.nonzero(mine); P, much, flour = here[Y, X, :3], here[Y, X, 3], here[Y, X, 4]; table = np.random.default_rng(5).random((64, 64, 64), np.float32)
+    def noise(size, shift=0):
+        q = P / size + 40 + shift; i = np.floor(q).astype(int); t = q - i; t = t * t * (3 - 2 * t); out = 0
+        for a in range(8): e = np.array([a & 1, a >> 1 & 1, a >> 2]); j = (i + e) & 63; out = out + table[j[:, 0], j[:, 1], j[:, 2]] * np.prod(np.where(e, t, 1 - t), 1)
+        return out
+    wide, mid, fine, dot = noise(.085), noise(.026, 7), noise(.0105, 3), noise(.0048, 11); ridge = 1 - abs(2 * mid - 1); pits = ss(.70, .86, fine) * ss(.35, .6, wide)
+    rise = (.0016 * ridge * (.5 + wide) + .0011 * fine + .0004 * dot - .0016 * pits) * much; field = np.zeros((H_, W_), np.float32); field[Y, X] = rise
+    tone = 1 + much * (.34 * (ridge - .55) + .30 * (fine - .5) + .14 * (dot - .5) - .42 * pits + .30 * (wide - .5)); white = flour * ss(.34, .60, .5 * wide + .3 * mid + .2 * dot + .35 * (flour - .5)) * (.55 + .45 * ss(.3, .6, fine))
+    k = np.ones((H_, W_, 4), np.float32); k[..., 3] = 0; k[Y, X, 0] = k[Y, X, 1] = k[Y, X, 2] = tone; k[Y, X, 3] = white; k = k.repeat(2, 0).repeat(2, 1); rgb = px[..., :3]; crust = np.zeros((H_, W_, 1), np.float32); crust[Y, X, 0] = here[Y, X, 5]; crust = crust.repeat(2, 0).repeat(2, 1); rgb *= 1 + crust * np.array([.10, .34, .16])  # an evening makes red-brown raw meat
+    rgb[:] = np.clip(rgb * k[..., :3], 0, 1) * (1 - k[..., 3:]) + np.array([.80, .75, .67]) * k[..., 3:]
+    # the relief: how steep it is from pixel to pixel, laid over what the generator baked
+    edge = np.sqrt(np.linalg.norm(f, axis=1).sum() / 2 / mine.sum()); step = [np.where(mine & np.roll(mine, 1, a) & np.roll(mine, -1, a), np.roll(field, -1, a) - np.roll(field, 1, a), 0) / (2 * edge) for a in (1, 0)]
+    m = load(at("normal.jpg")) * 2 - 1; q = m.shape[0] // H_; bend = np.stack([m[..., i] / np.maximum(m[..., 2], .2) - step[i].repeat(q, 0).repeat(q, 1) for i in (0, 1)] + [np.ones(m.shape[:2])], -1); bend /= np.linalg.norm(bend, axis=-1, keepdims=True)
+    q = np.ones((*m.shape[:2], 4), np.float32); q[..., :3] = bend * .5 + .5; print("SCULPT kolobok grain", "pixel", round(edge * 1000, 2), "mm, steepest", round(float(np.percentile(abs(step[0][mine]), 98)), 2), "flour", round(float(white.mean()), 3)); store(q, "normal"); return "done"
 def store(px, kind):
     o = bpy.data.images.new("o", w, h); o.pixels.foreach_set(px.ravel()); o.filepath_raw = painted(kind); o.file_format = "JPEG"; o.save(filepath=painted(kind), quality=95)
 smooth = globals()[WHO](); store(px, "color")  # it may return pixels without small forms
-if smooth is None: shutil.copyfile(at("normal.jpg"), painted("normal"))
+if isinstance(smooth, str): pass  # it has laid the relief itself
+elif smooth is None: shutil.copyfile(at("normal.jpg"), painted("normal"))
 else: bpy.data.images.load(at("normal.jpg")).pixels.foreach_get(q := np.empty(w * h * 4, np.float32)); q = q.reshape(h, w, 4); q[smooth, :3] = (.5, .5, 1); store(q, "normal")

@@ -175,8 +175,7 @@ export function addEyes(actor) {
   };
   actor.eyeM = eyeMaterial(actor.eyeU, { slit: actor.name === "koshka" });
   actor.balls = [];
-  const F = new THREE.PlaneGeometry(3.4, 3.4),
-    hb = actor.faceBone;
+  const F = new THREE.PlaneGeometry(3.4, 3.4);
   for (const e of actor.meta.eyes) {
     const m = new THREE.Mesh(geo, actor.eyeM);
     m.scale.set(...e.r);
@@ -192,8 +191,8 @@ export function addEyes(actor) {
     g.visible = false;
     h.add(g);
     actor.glow.push(g);
-    h.position.set(...e.c).sub(actor.rig.rest[hb]);
-    actor.rig.b[hb].add(h);
+    h.position.set(...e.c).sub(actor.rig.rest.head);
+    actor.rig.b.head.add(h);
     actor.balls.push({ h, z: h.position.z });
   }
 }
