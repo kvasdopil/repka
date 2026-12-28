@@ -88,6 +88,13 @@ def repka():
     for q in uv.reshape(-1, 3, 2)[lips[vi.reshape(-1, 3)].all(1)]:
         if (p := pixels(q, w, h, 0, 0)) is not None: G[p[0], p[1]] = .22; flat[p[0], p[1]] = True
     px[..., :3] = np.clip(px[..., :3] * G, 0, 1); return flat
+def gus():
+    """White feathers came out as grey as a wet day: they are lifted and lose their yellow. The belt and what is dark stay, the beak is lit up."""
+    rgb = px[..., :3]; r, g, b = np.moveaxis(rgb, -1, 0); tone = rgb.mean(-1); white = (ss(.38, .60, tone) * ss(.16, .08, r - b))[..., None]
+    rgb[:] = np.clip(rgb * (1 - white) + (tone[..., None] * np.array([1.0, 1.0, 1.02]) * .7 + rgb * .3) * 1.12 * white, 0, 1); bill = np.zeros((h, w), bool)
+    for q in uv.reshape(-1, 3, 2)[((z > 1.76) & (y < -.10))[vi.reshape(-1, 3)].all(1)]:
+        if (p := pixels(q, w, h, .05, 1)) is not None: bill[p[0], p[1]] = True
+    k = (bill * ss(.25, .40, r - b))[..., None]; rgb[:] = np.clip(rgb * (1 + k * np.array([.22, .34, .30])), 0, 1)  # an evening makes orange brown
 def store(px, kind):
     o = bpy.data.images.new("o", w, h); o.pixels.foreach_set(px.ravel()); o.filepath_raw = painted(kind); o.file_format = "JPEG"; o.save(filepath=painted(kind), quality=95)
 smooth = globals()[WHO](); store(px, "color")  # it may return pixels without small forms

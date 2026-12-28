@@ -5,7 +5,7 @@ from place import SOURCE, WHO, at
 from skeleton import BID, BONES, THEIRS
 from slit import LINES, slit
 # what stands the mesh on the ground at our height, and how far round a point its colour is looked up, in pixels
-SCALE, SHIFT, SPREAD = {"ded": (2.0874, (.0106, .0134, -.0266), (-8, -3, 0, 3, 8)), "babka": (2 / .98014, (-.004, 0, 0), (-6, -2, 2, 6)), "vnuchka": (2 / .998047, (0, 0, 0), (-4, 0, 4)), "zhuchka": (1.563, (0, 0, 0), (-4, 0, 4)), "koshka": (2, (0, .24, 0), (-4, 0, 4)), "myshka": (2, (-.004, .22, 0), (-4, 0, 4)), "krot": (2.004, (-.004, -.08, 0), (-4, 0, 4)), "repka": (2 / .998, (0, 0, 0), (-4, 0, 4))}[WHO]
+SCALE, SHIFT, SPREAD = {"ded": (2.0874, (.0106, .0134, -.0266), (-8, -3, 0, 3, 8)), "babka": (2 / .98014, (-.004, 0, 0), (-6, -2, 2, 6)), "vnuchka": (2 / .998047, (0, 0, 0), (-4, 0, 4)), "zhuchka": (1.563, (0, 0, 0), (-4, 0, 4)), "koshka": (2, (0, .24, 0), (-4, 0, 4)), "myshka": (2, (-.004, .22, 0), (-4, 0, 4)), "krot": (2.004, (-.004, -.08, 0), (-4, 0, 4)), "repka": (2 / .998, (0, 0, 0), (-4, 0, 4)), "gus": (2 / .998, (0, 0, 0), (-4, 0, 4))}[WHO]
 raw = open(SOURCE, "rb").read(); size = struct.unpack("<I", raw[12:16])[0]; J = json.loads(raw[20:20 + size]); B = raw[28 + size:]
 def accessor(i):
     A = J["accessors"][i]; v = J["bufferViews"][A["bufferView"]]

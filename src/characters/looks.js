@@ -79,5 +79,14 @@ export const LOOKS = {
     eye: [1, 0.25, 0.04],
   },
   kolobok: { iris: [0.12, 0.06, 0.03], scale: 0.8, sweat: 0.2, fuzz: 0.4, eye: [1, 0.25, 0.04] },
-  gus: { iris: [0.05, 0.05, 0.06], scale: 0.75, sweat: 0.1, fuzz: 0.8, eye: [1, 0.25, 0.04] },
+  gus: {
+    paint: "gus",
+    contact: 0.45,
+    iris: [0.2, 0.07, 0.02],
+    scale: 0.75,
+    sweat: 0.1,
+    fuzz: 0,
+    eye: [1, 0.25, 0.04],
+    pupil: 1.3,
+  },
 };
