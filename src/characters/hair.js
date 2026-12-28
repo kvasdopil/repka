@@ -27,9 +27,6 @@ export function addHair(actor) {
   const solidHead = { c: at(0, 0.03, -0.01), r: new V3(0.086, 0.1, 0.105).multiplyScalar(hs) };
   if (n === "ded" && actor.look.paint) {
     addSpareBeard(actor, BEARD_SWAY);
-    const pelt = actor.meshes.find((m) => m.name === "pelt").geometry;
-    fuzz(20000, 0.045, [0.1, 0.064, 0.038], 0.5, null, pelt);
-    fuzz(9000, 0.016, [0.16, 0.13, 0.11], 0.35);
   } else if (n === "ded") {
     const torso = [
       solidHead,
@@ -132,58 +129,6 @@ export function addHair(actor) {
       0.5,
     );
     fuzz(15000, 0.022, [0.16, 0.13, 0.11], 0.5);
-  } else if (n === "babka") {
-    for (const s of [1, -1]) {
-      const lines = [],
-        root = at(s * 0.072, -0.055, 0.035),
-        solids = [{ c: R.chest.clone().add(new V3(0, 0.12, 0.02)), r: new V3(0.36, 0.26, 0.245) }],
-        spine = strand(root, new V3(s * 0.8, -0.2, 0.9), 0.62, {
-          seg: 22,
-          grav: 0.9,
-          curl: 0,
-          solids,
-          stiff: 0.3,
-          c,
-        }).p;
-      for (let k = 0; k < 420; k++) {
-        const lobe = (k % 3) * 2.094,
-          ox = rnd(-1, 1) * 0.01,
-          oz = rnd(-1, 1) * 0.01;
-        const p = spine.map((q, i) => {
-          const f = i * 0.85 + lobe,
-            r = 0.017 * (1 - 0.35 * (i / 22));
-          return q.clone().add(new V3(Math.sin(f) * r + ox, 0, Math.sin(f * 2) * r * 0.55 + oz));
-        });
-        lines.push({
-          p,
-          n: p.map((q, i) =>
-            q
-              .clone()
-              .sub(spine[i])
-              .add(new V3(0, 0, 0.012))
-              .normalize(),
-          ),
-        });
-      }
-      actor.addStrands(lines, {
-        color: lin(0.62, 0.55, 0.52),
-        tip: lin(0.88, 0.81, 0.78),
-        width: 0.0026,
-        sway: 0.8,
-      });
-    }
-    addTatters(
-      actor,
-      "hips",
-      20,
-      0.2,
-      R.hips.y - 0.1,
-      [0.3, 0.24],
-      lin(0.1, 0.07, 0.07),
-      0.02,
-      0.16,
-    );
-    fuzz(5000, 0.014, [0.08, 0.065, 0.07], 0.35);
   } else if (n === "vnuchka") {
     const solids = [
         solidHead,

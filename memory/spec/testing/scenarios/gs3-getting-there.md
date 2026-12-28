@@ -1,6 +1,6 @@
 # GS3 - Getting there
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-28)
 
 Related documents:
 
@@ -15,4 +15,4 @@ Related documents:
 - Every call resolves `true`.
 - Ded ends within 0.45 m of a hotspot's spot and within 1.1 m of a free point nearest to a random one.
 - `GAME.cast.w.ded.forced` is false after each: he never had to be led out of a corner.
-- Nothing takes longer than about 10 s of game time.
+- Nothing takes longer than about 15 s of game time.

@@ -80,6 +80,21 @@ export const armsCrossed = (r) => {
     fist: 0.4,
   });
 };
+/** Arms folded by somebody who has fingers: each palm lies on the other arm instead of closing on air. */
+export const armsFolded = (r) => {
+  const a = r.rest.armL;
+  return r.over(lats(r), {
+    hL: [-0.15, a.y - 0.22, 0.42],
+    hR: [0.17, a.y - 0.36, 0.33],
+    eB: [1, -0.35, 0.15],
+    gB: [0, 1, 0],
+    dL: [-1, 0.1, -0.45],
+    dR: [1, 0.1, -0.5],
+    grip: 1,
+    fist: 0.3,
+    shrug: 0.1,
+  });
+};
 export const scratch = (r) => {
   const h = r.rest.head;
   return r.over(lats(r), {

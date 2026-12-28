@@ -63,8 +63,12 @@ export function addSpareBeard(actor, sway) {
         },
       ),
   );
-  const o = { color: lin(0.52, 0.45, 0.39), tip: lin(0.8, 0.73, 0.66), width: 0.0012, back: 0.95 };
+  // wound round the bar the tips lie closer together than the roots
+  for (const { p } of beard)
+    p.forEach((q, i) => (q.x += (c.x - q.x) * 0.55 * (i / (p.length - 1))));
+  const o = { color: lin(0.52, 0.45, 0.39), tip: lin(0.8, 0.73, 0.66), width: 0.002, back: 0.95 };
   actor.addStrands(beard, { ...o, sway, hang: "beard" });
   actor.beardSpare = true;
+  actor.U.uThroat.value.set(...actor.meta.throat);
   actor.beardTip = beard.reduce((s, l) => s.add(l.p.at(-1)), new V3()).divideScalar(beard.length);
 }

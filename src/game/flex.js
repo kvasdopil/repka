@@ -52,31 +52,31 @@ const ROUTINE = [
     [0.08, 0.62],
     [0.6, 1],
   ],
-  WEIGHT = 1.25; // he weighs three times as much as the man in the suit
+  WEIGHT = 1.7; // he weighs three times as much as the man in the suit
 const recorded = (move, from, to) => [
-  [0.35, 7, () => move.at(from)],
+  [0.6, 4.5, () => move.at(from)],
   [move.sec * (to - from) * WEIGHT, 15, (r, u) => move.at(from + (to - from) * u)],
-  [0.6, 4.5, P.lats],
+  [0.9, 3.2, P.lats],
 ];
 const squeeze = (pose) => (r, u) =>
   poseLerp(P.lats(r), pose(r), 1 + 0.07 * Math.max(0, Math.sin(u * Math.PI * 4)));
 const show = (pose) => [
-    [0.45, 7, gather],
-    [2.1, 11, squeeze(pose)],
-    [0.7, 4.5, P.lats],
+    [0.7, 4.5, gather],
+    [2.6, 6.5, squeeze(pose)],
+    [0.9, 3.2, P.lats],
   ],
   ACTS = (moves) => [
     ...ROUTINE.map((part) => recorded(moves.flex, ...part)),
     show(P.doubleBiceps),
     show(P.mostMuscular),
     [
-      [0.55, 8, (r) => tilt(r, 1)],
-      [0.35, 5, P.lats],
-      [0.55, 8, (r) => tilt(r, -1)],
-      [0.5, 5, P.lats],
+      [0.8, 5, (r) => tilt(r, 1)],
+      [0.5, 3.5, P.lats],
+      [0.8, 5, (r) => tilt(r, -1)],
+      [0.7, 3.5, P.lats],
     ],
     [
-      [2.2, 9, (r, u) => shoulders(r, u * Math.PI * 4)],
+      [3.2, 7, (r, u) => shoulders(r, u * Math.PI * 4)],
       [0.4, 5, P.lats],
     ],
     [

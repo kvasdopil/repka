@@ -8,7 +8,7 @@ import { Walker } from "./walker.js";
 
 export const HOME = {
   ded: { x: -1.2, z: 2.6, face: -0.5 },
-  babka: { x: SPOT.press.x, z: SPOT.press.z, face: 0.45, pose: P.armsCrossed },
+  babka: { x: SPOT.press.x, z: SPOT.press.z, face: 0.45, pose: P.armsFolded },
   vnuchka: { x: 9.4, z: -3.6, face: -0.3, pose: P.lats },
   zhuchka: { x: 15.4, z: -2.0, face: -0.7 },
   koshka: { x: 1.4, z: -6.9, face: 0.1, pose: P.armsCrossed },

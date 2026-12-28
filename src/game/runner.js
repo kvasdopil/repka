@@ -1,16 +1,18 @@
-// Two hundred and eighty kilos that go where they are told: a short push, a short stop, a heavy step.
+// Two hundred and eighty kilos that go where they are told: they look first, turn after it and step slowly.
 import { clamp, damp, OFF, poseLerp } from "../engine/rig.js";
 import { groundH } from "../world/terrain.js";
 import { brake, coil } from "./sprint.js";
 import { angle, Walker } from "./walker.js";
 
-const TOP = 3.3, // metres a second at a walk
-  CHARGE = 5.8, // and at a run, after a double click
-  PUSH = 17, // how fast he gains speed
-  GRIP = 24, // how hard the heels can hold
-  TURN = 8, // radians a second: about face in under half a second
-  STOP = 15, // the braking he plans for
+const TOP = 2.3, // metres a second at a walk: less than two steps a second, which is what legs this long do
+  CHARGE = 5.4, // and at a run, after a double click
+  PUSH = 8, // how fast he gains speed
+  GRIP = 15, // how hard the heels can hold
+  TURN = 3.5, // radians a second: about face in a second
+  TWIST = 20, // how fast a turn gets going and dies down
+  STOP = 9, // the braking he plans for
   SLIDE = 0.1; // how far past a spot on the grass he is carried
+const mix = (a, b, t) => a + (b - a) * t;
 
 export class Runner extends Walker {
   constructor(game, actor, o) {
@@ -20,7 +22,7 @@ export class Runner extends Walker {
 
   reset() {
     Object.assign(this, { vx: 0, vz: 0, wind: 0, skid: 0, stuck: 0, furrow: 0, forced: false });
-    Object.assign(this, { lean: 0, leanV: 0, tip: 0, tipV: 0, fast: 0 });
+    Object.assign(this, { lean: 0, leanV: 0, tip: 0, tipV: 0, fast: 0, spin: 0, look: 0 });
   }
   place(x, z, heading) {
     this.reset();
@@ -74,6 +76,14 @@ export class Runner extends Walker {
     this.done = null;
   }
 
+  /** Turns him by what is left of `off`: so much flesh does not turn at once, nor stop at once. */
+  swing(off, dt) {
+    const want = clamp(off * 5.5, -TURN, TURN);
+    this.spin += clamp(want - this.spin, -TWIST * dt, TWIST * dt);
+    this.a.heading += this.spin * dt;
+    this.look = off;
+  }
+
   /** One small step of physics: what he wants, what his mass allows. */
   move(dt) {
     const { a, g } = this,
@@ -103,7 +113,7 @@ export class Runner extends Walker {
         dir = Math.atan2(x - p.x, z - p.z),
         carried = this.face === null ? SLIDE : 0,
         left = this.left(p);
-      const off = Math.abs(angle(dir - (v > 0.8 ? Math.atan2(this.vx, this.vz) : a.heading)));
+      const off = Math.abs(angle(dir - a.heading));
       if (left < 0.09 + v * dt) {
         if (!carried) {
           p.x = x;
@@ -114,14 +124,15 @@ export class Runner extends Walker {
       } else {
         const want =
           Math.min(this.runs ? CHARGE : TOP, Math.sqrt(2 * STOP * (left + carried))) *
-          clamp(1.35 - off * 0.6, 0.25, 1);
+          clamp(1.3 - off * 0.75, 0.1, 1);
         wx = Math.sin(dir) * want;
         wz = Math.cos(dir) * want;
         if (want > v) hold = PUSH;
-        a.heading += clamp(angle(dir - a.heading) * 9, -TURN, TURN) * dt;
+        this.swing(angle(dir - a.heading), dt);
       }
       // wedged between a well and a grandmother: walk the route on rails
-      this.stuck = v < 0.3 ? this.stuck + dt : 0;
+      // (somebody who is still turning round is slow as well, and not stuck)
+      this.stuck = v < 0.3 && off < 0.8 ? this.stuck + dt : 0;
       if (this.stuck > 0.35) this.forced = true;
     } else if (v > 0.05) hold = STOP;
 
@@ -145,7 +156,7 @@ export class Runner extends Walker {
     this.lean += this.leanV * dt;
     this.tipV += ((clamp(-across * 0.012, -0.12, 0.12) - this.tip) * 90 - this.tipV * 12) * dt;
     this.tip += this.tipV * dt;
-    const braking = this.runs && along < -8 && v > 1.6; // only a charge ends in a skid
+    const braking = this.runs && along < -5.5 && v > 1.6; // only a charge ends in a skid
     if (braking && this.skid < 0.05 && v > 2.4) g.sound.skid(clamp(v / 6));
     this.skid = damp(this.skid, braking ? 0.7 : 0, braking ? 16 : 10, dt);
     this.fast = damp(this.fast, clamp((v - 1.2) / 3), 9, dt);
@@ -223,7 +234,7 @@ export class Runner extends Walker {
     this.turn = 0;
     if (!this.path.length && this.settle !== null && this.settle !== undefined && this.v < 0.4) {
       const off = angle(this.settle - a.heading);
-      a.heading += clamp(off * 7, -5, 5) * dt;
+      this.swing(off, dt);
       this.turn = Math.abs(off);
       if (this.turn < 0.03) {
         a.heading = this.settle;
@@ -232,7 +243,8 @@ export class Runner extends Walker {
         this.done?.(true);
         this.done = null;
       }
-    }
+    } else if (!this.path.length) this.spin = this.look = 0;
+    this.gaze = damp(this.gaze ?? 0, clamp(this.look, -0.9, 0.9), 7, dt);
     p.y = damp(p.y, groundH(p.x, p.z), 14, dt);
     a.group.rotation.y = a.heading;
     this.g.cam.lead.set(this.vx, 0, this.vz);
@@ -245,7 +257,7 @@ export class Runner extends Walker {
       pose = this.stepping(dt * (1 - this.skid * 0.9));
     } else if (shaken) pose = Float32Array.from(this.idle);
     if (!pose) {
-      this.stand(this.idlePose?.(dt) ?? this.idle, this.pace ?? 6, dt);
+      this.stand(this.idlePose?.(dt) ?? this.idle, this.pace ?? 4.2, dt);
       return;
     }
     if (this.skid > 0.02) pose = poseLerp(pose, brake(r), this.skid);
@@ -254,8 +266,13 @@ export class Runner extends Walker {
     pose[OFF.spine] += this.lean * 0.6;
     pose[OFF.spine + 2] += this.tip * 0.5;
     pose[OFF.head] -= this.lean * 0.9;
+    // the eyes go first, the chest follows them, the feet come last
+    pose[OFF.head + 1] += this.gaze * 0.6;
+    pose[OFF.neck + 1] += this.gaze * 0.25;
+    pose[OFF.chest + 1] += this.gaze * 0.3;
     pose[OFF.hip + 2] += this.lean * 0.12;
-    if (walking) a.to(pose, 20, dt, 60 * this.sure);
-    else this.stand(pose, 11, dt);
+    // arms this heavy come after the legs, not with them
+    if (walking) a.to(pose, mix(10, 20, this.run), dt, 60 * this.sure);
+    else this.stand(pose, 7, dt);
   }
 }

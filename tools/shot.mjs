@@ -11,8 +11,7 @@ const [hash, out, size = "1280x720", ...flags] = process.argv.slice(2),
   steps = JSON.parse(fs.readFileSync(0, "utf8")),
   [W, H] = size.split("x").map(Number);
 fs.mkdirSync(out, { recursive: true });
-const port = 9300 + (process.pid % 500),
-  prof = fs.mkdtempSync(path.join(os.tmpdir(), "repka-"));
+const prof = fs.mkdtempSync(path.join(os.tmpdir(), "repka-"));
 const page =
   "file://" +
   path.resolve(import.meta.dirname, "../dist/index.html") +
@@ -23,7 +22,7 @@ const ch = spawn(
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   [
     "--headless=new",
-    `--remote-debugging-port=${port}`,
+    "--remote-debugging-port=0",
     "--use-angle=metal",
     "--enable-gpu",
     "--ignore-gpu-blocklist",
@@ -59,6 +58,8 @@ setTimeout(() => {
 }, 55000);
 for (let i = 0; i < 60 && !ws; i++) {
   try {
+    // Chrome picks a free port and writes it down: a guessed one may belong to somebody else's Chrome
+    const [port] = fs.readFileSync(path.join(prof, "DevToolsActivePort"), "utf8").split("\n");
     const t = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(
       (x) => x.type === "page",
     );

@@ -3,11 +3,11 @@ import * as THREE from "three";
 import { KEY, KEY_HEAD, KEY_SKIN } from "./keylight.js";
 import { patch } from "./patch.js";
 
-const BODY_V = `attribute vec4 acol, aux; varying vec4 vCol, vAux; varying vec3 vRest, vRestN; uniform float uPump,uHell,uTuck; uniform vec4 uPecs; uniform vec3 uPecC,uJig;`;
-// the last mask of a painted body is not its veins but its sculpted beard, which is out of the way while `uTuck` is 1
+const BODY_V = `attribute vec4 acol, aux; varying vec4 vCol, vAux; varying vec3 vRest, vRestN; uniform float uPump,uHell,uTuck; uniform vec4 uPecs; uniform vec3 uPecC,uJig,uThroat;`;
+// the last mask of a painted body is not its veins but its sculpted beard, which goes down his throat while `uTuck` is 1
 const bodyMove = (paint) => `
  transformed += objectNormal*(aux.x*uPump*.030${paint ? "" : "+aux.w*uHell*.010"});
- ${paint ? "transformed.z -= aux.w*uTuck*.07;" : ""}
+ ${paint ? "transformed = mix(transformed,uThroat,aux.w*uTuck);" : ""}
  { vec3 l=position-uPecC, r=position-uPecC*vec3(-1.,1.,1.); float kl=exp(-dot(l,l)/.018), kr=exp(-dot(r,r)/.018);
    transformed += (objectNormal*.035+vec3(0.,.03,0.))*(uPecs.x*kl+uPecs.y*kr); }`;
 
@@ -24,6 +24,7 @@ export function bodyMaterial(o = {}) {
     uJig: { value: new THREE.Vector3() },
     uShine: { value: o.shine ?? 0 },
     uTuck: { value: 0 },
+    uThroat: { value: new THREE.Vector3() },
     ...KEY,
   };
   const m = new THREE.MeshPhysicalMaterial({

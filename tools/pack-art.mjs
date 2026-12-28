@@ -23,7 +23,12 @@ const SCENE = {
   blin: [768, 78],
 };
 // painted skins: the colour, and the small forms that the mesh has no triangles for
-const SKINS = { "ded-color": [2048, 84], "ded-normal": [2048, 86] };
+const SKINS = {
+  "ded-color": [2048, 84],
+  "ded-normal": [2048, 86],
+  "babka-color": [2048, 84],
+  "babka-normal": [2048, 86],
+};
 const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
 
 /** Pieces cut out of the generated sheets: a rivet, a nine-slice plate without rivets, pointer cursors. */

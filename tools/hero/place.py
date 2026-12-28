@@ -1,13 +1,19 @@
-"""Where the work on the hero lies: build/hero, never committed."""
+"""Where the work on the generated bodies lies: build/hero/<name>, never committed."""
 import os
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-WORK = os.path.join(ROOT, "build", "hero")
-MODEL = os.path.join(ROOT, "build", "models", "ded.bin")
-sys.path.append(os.path.join(ROOT, "tools", "sculpt"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+WHO = sys.argv[sys.argv.index("--") + 1]
+WORK = os.path.join(ROOT, "build", "hero", WHO)
+MODEL = os.path.join(ROOT, "build", "models", WHO + ".bin")
+sys.path[:0] = [HERE, os.path.join(ROOT, "tools", "sculpt")]
 sys.dont_write_bytecode = True
 
 
 def at(name):
     return os.path.join(WORK, name)
+
+
+def painted(kind):
+    return os.path.join(ROOT, "art", "src", f"{WHO}-{kind}.jpg")

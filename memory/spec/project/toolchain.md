@@ -8,7 +8,7 @@ Related documents:
 
 - [ADR 0002](../../adr/0002-runs-straight-from-disk.md): Why everything ships as plain scripts. Read this before adding a `fetch`.
 - [ADR 0003](../../adr/0003-bodies-are-sculpted-by-code.md): Why packed models are committed. Read this before re-sculpting.
-- [ADR 0014](../../adr/0014-a-generated-hero.md): Where Ded's body comes from. Read this before running `tools/hero.sh`.
+- [ADR 0014](../../adr/0014-a-generated-hero.md): Where the bodies of Ded and Babka come from. Read this before running `tools/hero.sh`.
 - [ADR 0004](../../adr/0004-pictures-from-prompts.md): Where the pictures come from. Read this before adding one.
 - [ADR 0008](../../adr/0008-pages-from-actions.md): Why Pages is fed by Actions. Read this before changing the workflow.
 
@@ -22,7 +22,7 @@ Related documents:
 | `npm run lint`, `npm run format`                  | oxlint with the check for English lines (`tools/lang.mjs`), and oxfmt; `format:check` is what CI runs        |
 | `node tools/art.mjs [file...]`                    | makes missing or named pictures from `art/prompts.json` with the `gpt-image` CLI                             |
 | `tools/sculpt-all.sh [name...]`                   | sculpts bodies in Blender, then packs them into `models/`                                                    |
-| `tools/hero.sh [fit]`                             | rebuilds Ded from `build/hero/source.glb` into `models/` and `art/src`; `fit` repeats only the last step     |
+| `tools/hero.sh [ded] [babka]`                     | rebuilds them from `build/hero/<name>/source.glb` into `models/` and `art/src`                               |
 | `python3 tools/motion.py <posing.bvh> <walk.bvh>` | turns two motion capture recordings into `models/ded-moves.bin.gz`, or into a third path given (needs numpy) |
 | `node tools/shot.mjs`                             | drives the built game in headless Chrome (macOS path)                                                        |
 
@@ -31,7 +31,7 @@ Related documents:
 `index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `lang.js` (English lines and the switch), `game.js`, `models.js` (packed bodies and recorded poses), `audio.js` (base64 MP3 clips from `audio/`), `art.js` (pictures that WebGL reads, as data URIs) and `img/` (pictures the page shows).
 
 - Pictures are repacked only when `art.js` is missing or `art` is named. After editing `art/src`, name it.
-- After Ded's skeleton changes, run `tools/motion.py` too: his recorded poses are made for one body, and so is the spare walk in `models/spare`. `tools/sculpt-all.sh ded` would bring the old sculpted Ded back.
+- After Ded's skeleton changes, run `tools/motion.py` too: his recorded poses are made for one body, and so is the spare walk in `models/spare`. `tools/sculpt-all.sh ded` or `babka` would bring the old sculpted bodies back.
 - A new style sheet has to be added to the list in `tools/build.mjs`.
 - `three` stays pinned: the materials patch its shader chunks, and another version may not have the same lines.
 

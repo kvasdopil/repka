@@ -39,9 +39,9 @@ Ded walks like the giant from [Bandai-Namco-Research-Motiondataset-1](https://gi
 
 A second walk from the same set, a hunched one, is kept in reserve: `models/spare/ded-moves-hunched.bin.gz`. To make Ded walk that way, put this file in place of `models/ded-moves.bin.gz` and build the game again.
 
-## Where Ded comes from
+## Where Ded and Babka come from
 
-Ded's body was generated in [Tripo](https://www.tripo3d.ai) on the free plan, so the model is public and for non-commercial use only. The mesh, the face, the beard, the skeleton and the fingers were finished by the scripts in `tools/hero`.
+The bodies of Ded and Babka were generated in [Tripo](https://www.tripo3d.ai). Ded was made on the free plan, so his model is public and for non-commercial use only, Babka on a paid one. The bones, the stance, the eyes, the shade and the pictures were finished by the scripts in `tools/hero`.
 
 ## Try it without hands
 

@@ -17,7 +17,13 @@ Related documents:
 - **Ded's soles on a sharp turn.** The sole he stands on stays put for as far as an ankle goes; when he turns further than that in one go, it slips along for a few frames.
 - **Difficulty by a new player.** It was tuned on a modelled player and on the author's remarks.
 
+## Seen, not repaired
+
+- **Babka's shirt** tears a little at the armpit from behind when both arms are up.
+- **Babka in the yard** has the sun behind her, so her front is dark. She does not carry a light of her own as Ded does ([ADR 0011](../adr/0011-the-hero-carries-his-light.md)).
+- **Ded's hair and pelt** show their large triangles when the camera is within a metre.
+
 ## Not decided
 
-- **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body has terms of its own: public, not for commercial use ([ADR 0014](../adr/0014-a-generated-hero.md)).
+- **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body and his walk have terms of their own: public, not for commercial use ([ADR 0014](../adr/0014-a-generated-hero.md)).
 - **The bear on Ded's shoulder.** Its muzzle is a lump: the generator gave it no eyes and no teeth.
