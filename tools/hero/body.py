@@ -9,6 +9,8 @@ d = np.load(at("points.npz"))
 V, W0, vi, uv, col, piece = (d[k] for k in ("V", "W", "vi", "uv", "col", "piece"))
 surface = d["surface"] if "surface" in d else None
 n = len(V); x, y, z = V.T; ax = abs(x)
+cap = d["cap"] if "cap" in d else np.zeros(n)  # the skin that armpit.py put on its cut: 1 the arm, -1 the trunk, -2 the inside of a pelt
+below = d["below"] if "below" in d else None  # how far under the end of that cut
 F = vi.reshape(-1, 3); E = np.unique(np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0)
 theirs = {k: np.array(v) for k, v in json.load(open(at("joints.json"))).items()}
 limb = [i for i, k in enumerate(BONES) if k[-1] in "LR" and not k.startswith("clav")]
@@ -31,19 +33,20 @@ def smooth(a, times, keep=.4):
 
 
 def limbs(armpit, seed, line, less=0., groin=None):
-    """Arms and legs by the generator's weights; `groin` is where the legs end, from none of them to all. Returns them, what hangs below the armpit together with a hand, and what is left for the trunk."""
+    """Arms and legs by the generator's weights; `groin` is where the legs end, from none of them to all. Where the armpit was cut, the cut says how high it is. Returns them, what hangs below the armpit together with a hand, and what is left for the trunk."""
     W = np.zeros_like(W0); w = W0 / W0.sum(1, keepdims=True); W[:, limb] = w[:, limb]
     # below the armpit an arm is whatever hangs together with the hand; the clothes next to it are not
-    low = z < armpit; near = seed.copy()
+    low = z < armpit if below is None else below > 1e-4; near = seed.copy()
     while True:
         a, b = E.T; m = low[a] & low[b] & (near[a] != near[b])
         if not m.any(): break
         near[a[m]] = near[b[m]] = True
-    W[:, arms] *= (near | ~low)[:, None]; W[np.ix_(near, legs)] = 0
+    W[np.ix_(near, legs)] = 0
     if groin: W[:, legs] *= ss(*groin, z)[:, None]
     W[near] /= np.maximum(W[near][:, arms].sum(1, keepdims=True), 1e-6)
     # above it the arm begins outside a line from the armpit to the top of the shoulder: ribs stay with the trunk
-    W[:, arms] *= np.where(near, 1, ss(-.085, .055, ax - line))[:, None]; W[:, arms] *= (1 - np.broadcast_to(less, n))[:, None]
+    side = ss(-.085, .055, ax - line); own = low if below is None else ss(0, .08, below)  # a cut opens slowly, or its end is a sharp fold
+    W[:, arms] *= np.where(low, near * own + side * (1 - own), side)[:, None]; W[:, arms] *= (1 - np.broadcast_to(less, n))[:, None]
     return W, near, 1 - W.sum(1)
 
 

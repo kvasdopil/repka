@@ -5,7 +5,7 @@ cd "${0:h}/.."; [[ $# == 0 ]] && set -- ded babka vnuchka zhuchka koshka myshka 
 mkdir -p build/models
 make() {
   W=build/hero/$1; mkdir -p $W; [[ -f models/source/$1.glb ]] || { echo "no models/source/$1.glb"; return 1; }
-  for n in unpack face enlarge $1 paint; do
+  for n in unpack face enlarge armpit $1 paint; do
     blender -b --factory-startup -P tools/hero/$n.py -- $1 > $W/$n.log 2>&1
     grep -E "Error|line [0-9]" $W/$n.log && return 1
   done; return 0
