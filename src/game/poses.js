@@ -228,28 +228,28 @@ export function oneHand(r, k = 1, { tilt = 0, dip = 0 } = {}) {
 }
 
 /** How far out the ankle gets when the leg is straight sideways. */
-export const splitReach = (r) => r.rest.thighL.x + (r.limb.legL.l1 + r.limb.legL.l2) * 0.985;
+export const splitReach = (r) => r.rest.thighL.x + r.limb.legL.l1 + r.limb.legL.l2;
 
-/** The splits between two benches whose tops are at `by`, arm still up. */
+/** The splits between two benches whose tops are at `by`, arm still up. The legs end as one level line. */
 export function split(r, k, { by = 0.25, tilt = 0 } = {}) {
-  const leg = (r.limb.legL.l1 + r.limb.legL.l2) * 0.985,
-    x = r.rest.thighL.x + leg,
+  const leg = r.limb.legL.l1 + r.limb.legL.l2,
+    t = r.rest.thighL,
     a = r.rest.armL,
-    hip = mix(r.rest.hips.y - 0.05, by + 0.1, k),
+    foot = by + 0.1,
+    sit = r.rest.hips.y - t.y, // how far the joints of the thighs hang below the hips
+    hip = mix(r.rest.hips.y - 0.05, foot + sit, k),
     drop = r.rest.hips.y - hip;
-  const fx = Math.min(
-    x,
-    r.rest.thighL.x + Math.sqrt(Math.max(0.01, leg * leg - (hip - by - 0.12) ** 2)),
-  );
+  // a little further than he reaches: a leg that is only almost straight throws up its knee when the hips tremble
+  const fx = t.x + Math.sqrt(Math.max(0.01, leg * leg - (hip - sit - foot) ** 2)) * 1.05;
   const p = r.over(stand(r), {
     hip: [0, hip, 0],
     hipR: [0.02, 0, 0],
     spine: [0, 0, -0.1 * k],
     chest: [-0.12, 0, -0.1],
     head: [-0.28, -0.1, 0.14],
-    fB: [mix(r.rest.footL.x + 0.1, fx, k), mix(r.rest.footL.y, by + 0.1, k), 0.02],
+    fB: [mix(r.rest.footL.x + 0.1, fx, k), mix(r.rest.footL.y, foot, k), 0.02],
     tB: [mix(0, -1.3, k), mix(0.2, 1.45, k), 0],
-    kB: [0.2, mix(0, 0.9, k), 1],
+    kB: [mix(0.2, 0, k), k, mix(1, 0.2, k)], // knees look where the toes do
     shrug: 0.4,
   });
   p.set([mix(0.62, 0.52, k), Math.max(0.12, a.y - drop - 0.62), 0.3], OFF.hL);
