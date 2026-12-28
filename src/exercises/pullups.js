@@ -166,7 +166,7 @@ export async function pullups(g) {
         k0 = 0;
         hold();
       } else
-        st.pose = P.press(r, Math.max(0, Math.min(1, (b - chest) / (reach - chest))), {
+        st.pose = P.pulldown(r, Math.max(0, Math.min(1, (b - chest) / (reach - chest))), {
           w: 0.5,
           dip: push * 0.3,
         });

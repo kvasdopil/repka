@@ -20,13 +20,14 @@ function yoke() {
   }
   return g;
 }
+const THICK = 0.42; // radius of the log
 function log() {
   const g = new THREE.Group(),
     m = mesh(
       roughCylinder(16, 6, 0.06),
       MAT.bark,
       [0, 0, 0],
-      [0.42, 5.6, 0.42],
+      [THICK, 5.6, THICK],
       [0, 0, Math.PI / 2],
     );
   g.add(m);
@@ -70,9 +71,16 @@ export async function squat(g) {
     load.rotation.set(0, st.yaw, wob * 0.12);
   };
   st.each = carry;
-  const hold = (w = 0.78) => {
-    st.pose = P.squat(r, depth, { one, toes, w });
+  // on the neck a log this thick would go through the skull, so it lies on the upper back
+  const behind = r.rest.chest.clone().add(v(0, 0.69, -0.394)),
+    onBack = () => {
+      load.position.copy(r.b.chest.localToWorld(behind.clone().sub(r.rest.chest)));
+      load.rotation.set(0, st.yaw, 0);
+    };
+  const hold = (w = 0.78, o = {}) => {
+    st.pose = P.squat(r, depth, { one, toes, w, ...o });
   };
+  const holdLog = () => hold(0.85, { thick: THICK / S, behind });
   hold();
   d.snap(st.pose);
 
@@ -96,7 +104,10 @@ export async function squat(g) {
   await g.cut(() => {
     st.g.app.scene.remove(load);
     load = st.add(log());
-    high = 0.36;
+    st.each = onBack;
+    depth = 1;
+    holdLog();
+    d.snap(st.pose);
     g.fx.impact(st.world(0, 0, 0), 0.7, 1.2);
   });
   st.hell(2);
@@ -111,7 +122,7 @@ export async function squat(g) {
       depth = 1 - ease(k);
       d.strain = 0.55 + on * 0.25;
       d.jaw = 0.2 + on * 0.5;
-      hold(0.85);
+      holdLog();
     },
     onRep: () => g.sound.creak(),
   });
@@ -121,6 +132,8 @@ export async function squat(g) {
     st.g.app.scene.remove(load);
     load = izba;
     high = 0.26;
+    st.each = carry;
+    hold(0.85);
   });
   g.closeups = true;
   await g.ui.say(
