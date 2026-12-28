@@ -48,6 +48,10 @@ Between poses Ded moves like something heavy (`look.heft`):
 
 They walk (`src/game/walker.js`) with the same gait. Beasts have their own on four legs.
 
+Left alone, they flex now and then (`src/game/flex.js`). Myshka warms up instead, always in the same order (`src/game/stretch.js`): bends to the sides, a double biceps, a stretch with a yawn, turns with the elbows out, a most muscular. A talk ends it at once.
+
+- Shoulders like hers do not let an arm go up. In a stretch the upper arm stays on the line of the shoulders, the trunk leans and turns, and only the forearm goes over the head.
+
 ## Camera
 
 It follows Ded, looks slightly ahead of him, and shakes with weight. A step is one soft dip of a few millimetres, under a centimetre at a run, and never swings back: a bigger one that rang on was annoying within a minute of walking. For people who asked for less motion it is a third of that. A close-up picks an angle nobody stands in.
