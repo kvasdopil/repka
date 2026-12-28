@@ -203,6 +203,27 @@ export default {
   "Тяните. Я подстрахую.": "You pull. I'll spot you.",
   "И раз!": "And one!",
   "И два!": "And two!",
+  "И три!": "And three!",
+  "И четыре!": "And four!",
+  "И пять!": "And five!",
+  "И шесть!": "And six!",
+  "Тяни!": "Pull!",
+  "Долби по пробелу или по экрану: чем чаще, тем злее тяга":
+    "Mash Space or the screen: the faster you go, the meaner the pull",
+  "Тяни вдвоём!": "Pull, you two!",
+  "Долби! Бабка держит деда, дед держит репку, ты держи темп":
+    "Mash! Grandma holds Grandpa, Grandpa holds the turnip, you hold the tempo",
+  "Тяни втроём!": "Pull, you three!",
+  "Долби! Внучка следит за техникой, расслабляться нельзя":
+    "Mash! Your granddaughter is watching your form, so stay tight",
+  "Тяни вчетвером!": "Pull, you four!",
+  "Долби! Жучка вцепилась намертво, лямки ей не нужны":
+    "Mash! Bug has a death grip on it. No straps needed",
+  "Тяни впятером!": "Pull, you five!",
+  "Долби! Кошка делает вид, что она не с вами": "Mash! The cat is pretending she's not with you",
+  "Тяни вшестером!": "Pull, all six of you!",
+  "Долби! Решают последние сорок один килограмм":
+    "Mash! It all comes down to the last forty-one kilos",
 
   // the last pull
   "Ну что, семья. Вдох. Выдох. Лопатки вместе.":

@@ -24,7 +24,7 @@ Related documents:
 
 ## Rules
 
-- After an exercise the person joins the chain, everyone pulls, and it fails in the words of the tale ("дедка за репку…").
+- After an exercise the person joins the chain and the player pulls: a `mash` that takes two taps more with every new pair of hands (`Chain.haul`). The turnip comes up a little, the count is shouted at the top («И раз!» for Ded alone, «И шесть!» with Мышка), and it slips back in the words of the tale ("дедка за репку…").
 - Whoever is asked too early says so and points at the right person; whoever has already joined has small talk.
 - An errand item can be seen before it is needed, but Ded takes it only after he was asked for it.
 - The goal line always names the next step and where to find it.

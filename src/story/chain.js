@@ -1,9 +1,21 @@
 // "Grandma behind grandpa, grandpa behind the turnip": the chain, its poses and its failures.
 import * as THREE from "three";
+import { damp } from "../engine/rig.js";
+import { mash } from "../exercises/minigames.js";
 import { SLOT, SLOT_FACE, SLOT_Z } from "../game/cast.js";
 import * as P from "../game/poses.js";
 
 const V3 = THREE.Vector3;
+
+/** What the player reads while pulling, by whoever is the last in the chain, and the count at the top: six pulls are one set. */
+const CRY = {
+  ded: ["Тяни!", "Долби по пробелу или по экрану: чем чаще, тем злее тяга", "И раз!"],
+  babka: ["Тяни вдвоём!", "Долби! Бабка держит деда, дед держит репку, ты держи темп", "И два!"],
+  vnuchka: ["Тяни втроём!", "Долби! Внучка следит за техникой, расслабляться нельзя", "И три!"],
+  zhuchka: ["Тяни вчетвером!", "Долби! Жучка вцепилась намертво, лямки ей не нужны", "И четыре!"],
+  koshka: ["Тяни впятером!", "Долби! Кошка делает вид, что она не с вами", "И пять!"],
+  myshka: ["Тяни вшестером!", "Долби! Решают последние сорок один килограмм", "И шесть!"],
+};
 
 export class Chain {
   constructor(g, names) {
@@ -78,22 +90,55 @@ export class Chain {
     t.rotation.x = Math.sin(this.g.t * 31) * 0.012 * this.k;
   }
 
-  /** One pull: everybody leans, the ground complains. */
-  async heave(power = 1, hold = 0.35) {
-    const { g } = this,
-      at = g.W.turnip.position;
+  /**
+   * The player pulls. Every tap is a jerk through the whole chain and brings the turnip up by a finger;
+   * the longer the chain, the more of them it takes, so that the sixth pull is not the first one again.
+   */
+  async haul() {
+    const { g, names } = this,
+      at = g.W.turnip.position,
+      up = 0.1 + names.length * 0.03,
+      people = names.map((n) => g.cast[n]),
+      [title, tip, count] = CRY[names.at(-1)];
+    let was = 0,
+      half = false;
     g.sound.creak();
     await g.tween(0.35, (u) => {
-      this.k = u;
+      this.k = 0.25 * u;
     });
-    g.cam.shake(0.45 * power);
+    await mash(g, title, tip, {
+      need: 9 + names.length * 2,
+      tick: (x, push, dt) => {
+        this.k = damp(this.k, 0.25 + x * 0.4 + push * 0.35, 14, dt);
+        this.lift = up * x;
+        for (const a of people) a.fire = x * x * 0.9;
+        if (push > was) g.particles.dust(at, 3 + Math.round(x * 6), 0.5 + x * 0.4);
+        was = push;
+        if (x > 0.5 && !half) {
+          half = true;
+          g.sound.creak();
+          g.fx.hop(at, 0.8);
+        }
+      },
+    });
+    // at the very top it gives up, and so do they
+    g.ui.shout(count);
+    await g.tween(0.25, (u) => {
+      this.k += (1.05 - this.k) * u;
+    });
+    g.sound.creak();
+    g.cam.shake(0.3);
+    await g.wait(0.55);
     g.sound.thud(1);
-    g.particles.dust(at, 14, 0.9 * power);
-    g.fx.hop(at, 1.3 * power);
-    for (const n of this.names) g.particles.dust(g.cast[n].group.position, 5, 0.5);
-    await g.wait(hold);
+    g.cam.shake(0.45 + names.length * 0.1);
+    g.particles.dust(at, 18, 1.1);
+    g.fx.hop(at, 1.2 + names.length * 0.12);
+    for (const a of people) g.particles.dust(a.group.position, 5, 0.5);
+    const from = this.k;
     await g.tween(0.4, (u) => {
-      this.k = 1 - u;
+      this.k = from * (1 - u);
+      this.lift = up * (1 - u);
+      for (const a of people) a.fire = 0.9 * (1 - u);
     });
   }
 
@@ -116,39 +161,37 @@ export class Chain {
   }
 }
 
-export const chainShot = (g, n, cut = true) => {
+/** `low` steps back and lowers the eye line, so that the turnip stands above the gauge while the player pulls. */
+export const chainShot = (g, n, { low = 0 } = {}) => {
   const right = SLOT[n],
     mid = (right - 3.8) / 2,
     w = right + 3.8,
     upright = g.cam.portrait(),
     tall = upright ? 1.9 : 1;
   g.cam.frame(
-    [mid + 0.3, 1.35, SLOT_Z + (5.2 + w * 0.72) * tall],
-    [mid, 1.55, SLOT_Z],
+    [mid + 0.3, 1.35, SLOT_Z + (5.2 + w * 0.72) * tall + low * 2.4],
+    [mid, 1.55 - low, SLOT_Z],
     upright ? 50 : 36,
     {
-      cut,
+      cut: true,
       aperture: 0.4,
     },
   );
 };
 
-/** The refrain after every new pair of hands. */
+/** The refrain after every new pair of hands: the verse, the player's pull, and the verse again. */
 export async function attempt(g, names, verse, after) {
   let c;
   await g.cut(() => {
     c = new Chain(g, names).enter();
-    chainShot(g, names.at(-1));
+    chainShot(g, names.at(-1), { low: g.cam.portrait() ? 0 : 0.6 });
     g.fx.at = g.W.turnip.position;
   });
   g.sound.set("pull");
   await g.ui.say("narrator", verse);
   g.ui.hush();
-  for (let i = 0; i < 2; i++) {
-    g.ui.shout(i ? "И два!" : "И раз!");
-    await c.heave(0.6 + names.length * 0.1);
-    await g.wait(0.15);
-  }
+  await c.haul();
+  await g.wait(0.15);
   await g.ui.say("narrator", after);
   g.ui.hush();
   g.sound.set("calm");
