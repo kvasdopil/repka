@@ -1,4 +1,4 @@
-// The dumbbell in the stone, the golden egg and the sign by the hut.
+// The kettlebell in the stone, the golden egg and the sign by the hut.
 import { SPOT } from "../world/terrain.js";
 
 export function iron(g) {
@@ -8,7 +8,7 @@ export function iron(g) {
   let tries = 0;
   input.add({
     id: "sword",
-    label: "Гантель в камне",
+    label: "Гиря в камне",
     kind: "use",
     at: () => P.stone.position,
     h: 1.3,
@@ -44,7 +44,7 @@ export function iron(g) {
       g.ded.strain = 0;
       g.ded.fire = 0;
       await ui.say("ded", "Ого. Лёгкая. Значит, я теперь законный король этой грядки.");
-      g.egg("sword", "Экскалибур, 60 кг, разборный");
+      g.egg("sword", "Экскалибур, четыре пуда, цельнолитой");
     },
   });
   input.add({

@@ -3,7 +3,6 @@ import * as THREE from "three";
 import { ease } from "../engine/rig.js";
 import { coil, during, leap, settle, vault } from "../game/leap.js";
 import * as P from "../game/poses.js";
-import { MAT } from "../kit/mats.js";
 import { kettlebell } from "../world/iron.js";
 import { balance, mash, reps, timing } from "./minigames.js";
 import { Stage } from "./stage.js";
@@ -102,7 +101,7 @@ export async function pushups(g) {
   dog.to(dog.rig.base(), 0);
   await board(dog.group, 1.02 * 1.0, "+ будка + Жучка", "Гав!", jump);
   const bells = [0, 1].map((i) => {
-    const b = kettlebell(0.26 + i * 0.05, i ? MAT.gold : MAT.iron);
+    const b = kettlebell(0.26 + i * 0.05, i ? "gold" : "iron");
     b.position.set(st.x + 3, st.y, st.z + 2);
     return st.add(b);
   });

@@ -2,7 +2,7 @@
 
 Status: Active (2026-12-28)
 
-How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka and Gus came this way.
+How a person, an animal or [a thing](#a-thing) comes out of Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka and Gus came this way.
 
 Related documents:
 
@@ -25,6 +25,8 @@ Related documents:
 - A white figure on a light sheet is cut by empty columns between the views, not by its difference from the background: that ate the head.
 - A strong woman comes out as a man unless the prompt says her age, a feminine face and the shape of her jaw and brows. Make several sheets and choose.
 - Nothing hangs free: braids tucked in, no long skirt. What is stiff stays away from the head and the elbows.
+- A thing has a preamble of its own, `use: "thing"` (`girya-turn.jpg`). Its proportions go into the prompt as numbers.
+- Every ornament is looked at for signs: "a sun wheel with eight curved rays" came out as a kolovrat, which neo-Nazis wear. The kettlebell got a turnip instead.
 - An animal stands on all four legs in all three views, with its back level, daylight between the legs and a short tail. Its mouth is drawn a little open, or there will be nothing inside to open: tongue and fangs have to be there.
 
 ## Generate
@@ -112,6 +114,18 @@ The generator joins a thick arm to the ribs from the elbow up, and Ded's pelt to
 - What the heat does not know is named by hand: the head ends inside the collar, the collar is one stiff ring, whatever hangs on it is a loose piece of the mesh (`piece`), and the lower jaw takes the tongue and the lower fangs along.
 - A white coat shows every shadow as soot. `dark` in `save()` weakens the baked shade, `contact` in `looks.js` the one the screen adds.
 - In the studio `VIEW.fn = (r, t) => POSES.quadruped(r, r.base(), t % 1)` walks it.
+
+### A thing
+
+The kettlebell in the stone, `girya`, and the plain cast-iron one, `chugun`, that all the others are. A thing has no bones, so only the model is paid for (70 credits), and the full mesh is slimmed here.
+
+1. Draw it with `use: "thing"`, generate it from three views, export the full GLB. As it comes, squeezed (17 MB for two million triangles), it goes to `models/source/<name>.glb`.
+2. A line with the number of triangles in `tools/thing.sh`, then `tools/thing.sh <name>`: `thing.py` cuts the mesh down, lays it out anew and lets Cycles carry over the colour, the small forms, the shade, the roughness and the metal. Under a minute.
+3. The three pictures in `THINGS` of `tools/pack-art.mjs`, then `await thing("<name>", look)` from `src/world/thing.js`: one unit high, on its feet, front to +z.
+
+- Gold comes out as brown as clay. `color` above one and a lower `roughness` in `look` bring the metal back (`src/world/props.js`).
+- One casting serves many bells: `src/world/iron.js` loads `chugun` once (a model can be read only once) and gives it coats of iron, rust and gold. The golden one drops the pictures of colour and metal and keeps the dents.
+- What it stands in is sculpted to fit: the nest in the stone (`kamen` in `tools/sculpt/scenery.py`) has the size of the bell. Change one and look at the other.
 
 ## Look
 
