@@ -28,12 +28,12 @@ Related documents:
 
 ## What `dist/` holds
 
-`index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `lang.js` (English lines and the switch), `game.js`, `models.js` (packed bodies and recorded poses), `audio.js` (base64 MP3 clips from `audio/`), `art.js` (pictures that WebGL reads, as data URIs) and `img/` (pictures the page shows).
+`index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `lang.js` (English lines and the switch), `game.js`, `models.js` (packed bodies and recorded poses), `audio.js` (base64 MP3 clips from `audio/`), `art.js` (pictures that shaders read, as data URIs) and `img/` (pictures the page shows).
 
 - Pictures are repacked only when `art.js` is missing or `art` is named. After editing `art/src`, name it.
 - After Ded's skeleton changes, run `tools/motion.py` too: his recorded poses are made for one body, and so is the spare walk in `models/spare`. `tools/sculpt-all.sh` leaves Ded, Babka, Vnuchka and Zhuchka out; naming one of them brings the old sculpted body back.
 - A new style sheet has to be added to the list in `tools/build.mjs`.
-- `three` stays pinned: the materials patch its shader chunks, and another version may not have the same lines.
+- `three` stays pinned: we use some of its private parts ([ADR 0015](../../adr/0015-the-webgpu-renderer.md)), and another version may not have them.
 
 ## CI
 

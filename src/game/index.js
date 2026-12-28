@@ -84,7 +84,7 @@ export async function startGame(app) {
     });
   };
   g.cam.target = g.ded;
-  warm(g, PEOPLE);
+  await warm(g, PEOPLE);
   app.start();
   $("mute").addEventListener("click", () => {
     put($("mute"), g.sound.toggle() ? "Звук: вкл" : "Звук: выкл");

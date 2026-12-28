@@ -5,6 +5,9 @@ const V3 = THREE.Vector3,
   Q = THREE.Quaternion,
   UP = new V3(0, 1, 0);
 
+/** Up to 1024 matrices three writes into the shader, and every batch would need one of its own. */
+const ROOM = 1025;
+
 /** Collects transforms, then becomes one InstancedMesh. */
 export class Batch {
   constructor(geo, mat, shadow = true) {
@@ -30,8 +33,19 @@ export class Batch {
   }
   build(parent) {
     if (!this.list.length) return null;
-    const m = new THREE.InstancedMesh(this.geo, this.mat, this.list.length);
-    this.list.forEach((x, i) => m.setMatrixAt(i, x));
+    // `own`: the size of each piece and its place in the noise, for the surface shader
+    const own = new Float32Array(this.list.length * 4),
+      geo = this.geo.clone(),
+      m = new THREE.InstancedMesh(geo, this.mat, Math.max(ROOM, this.list.length)),
+      size = new V3();
+    m.count = this.list.length;
+    this.list.forEach((x, i) => {
+      m.setMatrixAt(i, x);
+      const [px, py, pz] = x.elements.slice(12);
+      size.setFromMatrixScale(x).toArray(own, i * 4);
+      own[i * 4 + 3] = (Math.abs(px * 3.17 + py * 5.91 + pz * 7.33) % 1) * 9;
+    });
+    geo.setAttribute("own", new THREE.InstancedBufferAttribute(own, 4));
     m.castShadow = this.shadow;
     m.receiveShadow = true;
     m.computeBoundingSphere();

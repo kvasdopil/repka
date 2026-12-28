@@ -4,12 +4,12 @@ Status: Active (2026-12-27)
 
 ## Decision
 
-`dist/index.html` works when opened as a file. Code, bodies, sound and WebGL pictures ship as plain scripts that set globals (`REPKA_MODELS`, `REPKA_AUDIO`, `REPKA_ART`). No fetch or module scripts are needed.
+`dist/index.html` works when opened as a file. Code, bodies, sound and the pictures shaders read ship as plain scripts that set globals (`REPKA_MODELS`, `REPKA_AUDIO`, `REPKA_ART`). No fetch or module scripts are needed.
 
 ## Why
 
 - Trying the game needs no server, and the same folder works on Pages, in an archive or on a stick.
-- On `file://` a browser refuses `fetch` and module scripts, and a picture loaded from a file taints WebGL.
+- On `file://` a browser refuses `fetch` and module scripts, and a picture loaded from a file may not go to the graphics card.
 
 ## Trade-offs
 

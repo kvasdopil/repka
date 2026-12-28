@@ -1,5 +1,6 @@
-// Tileable noise packed in one texture, plus the GLSL that reads it.
+// Tileable noise packed in one texture, plus the shader functions that read it.
 import * as THREE from "three";
+import { cross, dot, Fn, fract, mix, sin, texture, vec2 } from "three/tsl";
 
 /** The same grain on every visit. */
 function seeded(seed) {
@@ -112,8 +113,45 @@ export function noiseTexture() {
   return noiseTex;
 }
 
-export const GLSL_NOISE = `
-uniform sampler2D tNoise;
-vec4 tri(vec3 p, vec3 n){ vec3 w=pow(abs(n),vec3(4.)); w/=w.x+w.y+w.z; return texture2D(tNoise,p.zy)*w.x+texture2D(tNoise,p.xz)*w.y+texture2D(tNoise,p.xy)*w.z; }
-vec3 bumpN(vec3 N, vec3 P, float h, float k){ vec3 sx=dFdx(P), sy=dFdy(P); vec3 r1=cross(sy,N), r2=cross(N,sx); float det=dot(sx,r1); if(abs(det)<1e-14) return N; vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2); return normalize(abs(det)*N-k*g+N*1e-12); }
-`;
+/** Soft spots, cells, fine grain and wide cells in r, g, b and a. */
+export const noise = (at) => texture(noiseTexture(), at);
+
+/** The weights of three flat pictures on a surface that looks along `n`. */
+export const planes = Fn(([n, sharp]) => {
+  const w = n.abs().pow(sharp).toConst();
+  return w.div(w.x.add(w.y).add(w.z));
+});
+
+/** The noise laid on a surface from three sides. */
+export const tri = Fn(([p, n]) => {
+  const w = planes(n, 4).toConst();
+  return noise(p.zy).mul(w.x).add(noise(p.xz).mul(w.y)).add(noise(p.xy).mul(w.z));
+});
+
+/** Normal `n` at the view position `p`, tilted by the height `h` as it changes across the screen. */
+export const bumpN = Fn(([n, p, h, k]) => {
+  const sx = p.dFdx().toConst(),
+    r1 = cross(p.dFdy(), n).toConst(),
+    r2 = cross(n, sx),
+    det = dot(sx, r1).toConst(),
+    g = det.sign().mul(h.dFdx().mul(r1).add(h.dFdy().mul(r2)));
+  return det
+    .abs()
+    .lessThan(1e-14)
+    .select(n, det.abs().mul(n).sub(g.mul(k)).add(n.mul(1e-12)).normalize());
+});
+
+/** A random number per point of the plane. */
+export const hash2 = Fn(([p]) => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453)));
+
+/** Smooth noise that needs no texture. */
+export const value2 = Fn(([p]) => {
+  const i = p.floor().toConst(),
+    q = p.fract().toConst(),
+    f = q
+      .mul(q)
+      .mul(vec2(3).sub(q.mul(2)))
+      .toConst(),
+    at = (x, y) => hash2(i.add(vec2(x, y)));
+  return mix(mix(at(0, 0), at(1, 0), f.x), mix(at(0, 1), at(1, 1), f.x), f.y);
+});

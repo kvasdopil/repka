@@ -1,4 +1,5 @@
-// node tools/shot.mjs <hash|-> <outdir> [WxH] [touch] <<< '[{"js":"...","wait":500,"shot":"a.png"}]' : drives the built page in headless Chrome on the real GPU.
+// node tools/shot.mjs <hash|-> <outdir> [WxH] [touch] [en] [webgl] <<< '[{"js":"...","wait":500,"shot":"a.png"}]' : drives the built page in headless Chrome on the real GPU.
+// With `webgl` the page draws as in a browser without WebGPU.
 // With `touch` the page sees a phone, and a step may lay fingers on it: {"fingers":"[[x,y],...]"}, an expression; an empty list lifts them all.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -17,6 +18,7 @@ const page =
   path.resolve(import.meta.dirname, "../dist/index.html") +
   "?lang=" +
   lang +
+  (flags.includes("webgl") ? "&webgl" : "") +
   (hash === "-" ? "" : "#" + hash);
 const ch = spawn(
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",

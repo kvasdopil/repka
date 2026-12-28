@@ -1,20 +1,23 @@
 import * as THREE from "three";
+import { vec3 } from "three/tsl";
+import { LitMaterial } from "../materials/lit.js";
 import { rnd } from "./ribbons.js";
 
 export function turnipLeaves(k = 1) {
   const g = new THREE.Group(),
-    m = new THREE.MeshPhysicalMaterial({
+    m = new LitMaterial({
       color: new THREE.Color().setRGB(0.045, 0.16, 0.028),
       roughness: 0.38,
       side: THREE.DoubleSide,
       clearcoat: 0.4,
+      // the sun shines through a leaf
+      lit({ out, L, S, V }) {
+        const b = V.negate().dot(L).max(0);
+        out.directDiffuse.addAssign(
+          S.mul(vec3(0.055, 0.13, 0.012)).mul(b.mul(b).mul(0.8).add(0.1)),
+        );
+      },
     });
-  m.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <lights_fragment_begin>",
-      `#include <lights_fragment_begin>\n#if NUM_DIR_LIGHTS>0\n{ float b=max(dot(-geometryViewDir,directLight.direction),0.); reflectedLight.directDiffuse+=directLight.color*vec3(.055,.13,.012)*(.10+b*b*.8); }\n#endif`,
-    );
-  };
   for (let i = 0; i < 13; i++) {
     const a = i * 2.4,
       L = k * rnd(0.55, 0.95),

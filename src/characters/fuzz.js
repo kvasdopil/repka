@@ -1,5 +1,7 @@
 // Short body hair that catches the backlight.
 import * as THREE from "three";
+import * as T from "three/tsl";
+import { LitMaterial } from "../materials/lit.js";
 import { rnd } from "./ribbons.js";
 
 const V3 = THREE.Vector3;
@@ -66,27 +68,30 @@ export function fuzzGeometry(g, count, len, cond, all = false) {
   return o;
 }
 export function fuzzMaterial(lift, glow) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.6, side: THREE.DoubleSide });
-  m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader
-      .replace(
-        "#include <common>",
-        "#include <common>\nattribute vec3 fcol; attribute float ftip; varying vec4 vF;",
-      )
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=vec4(fcol,ftip);");
-    s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec4 vF;")
-      .replace(
-        "#include <color_fragment>",
-        `diffuseColor.rgb=pow(vF.rgb,vec3(2.2))*${(1).toFixed(1)}+vec3(${lift.map((x) => x.toFixed(4)).join(",")});`,
-      )
-      .replace("#include <normal_fragment_maps>", "normal=normalize(vNormal);")
-      .replace(
-        "#include <lights_fragment_begin>",
-        `#include <lights_fragment_begin>\n#if NUM_DIR_LIGHTS>0\n{ float b=max(dot(-geometryViewDir,directLight.direction),0.); float far=mix(1.,.22,smoothstep(3.,10.,length(vViewPosition))); // from afar a hair is one bright pixel, and a man looks covered in lint
-          reflectedLight.directDiffuse+=far*directLight.color*(diffuseColor.rgb+.06)*(.05+b*b*${glow.toFixed(2)})*(.4+.6*vF.w); }\n#endif`,
+  const { smoothstep, uniform } = T,
+    uLift = uniform(new THREE.Color(...lift)),
+    uGlow = uniform(glow);
+  const m = new LitMaterial({
+    roughness: 0.6,
+    side: THREE.DoubleSide,
+    paint() {
+      T.diffuseColor.rgb.assign(T.attribute("fcol", "vec3").pow(2.2).add(uLift));
+    },
+    lit({ out, L, S, V }) {
+      const b = V.negate().dot(L).max(0),
+        far = smoothstep(3, 10, T.positionView.length()).mul(-0.78).add(1); // from afar a hair is one bright pixel, and a man looks covered in lint
+      out.directDiffuse.addAssign(
+        S.mul(T.diffuseColor.rgb.add(0.06)).mul(
+          b
+            .mul(b)
+            .mul(uGlow)
+            .add(0.05)
+            .mul(T.attribute("ftip", "float").mul(0.6).add(0.4))
+            .mul(far),
+        ),
       );
-  };
-  m.customProgramCacheKey = () => "fuzz" + lift.join() + glow;
+    },
+  });
+  m.normalNode = T.normalViewGeometry;
   return m;
 }

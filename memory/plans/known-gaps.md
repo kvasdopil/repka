@@ -11,7 +11,7 @@ Related documents:
 ## Not checked
 
 - **Real phones and weak machines.** Touch is played through in headless Chrome that pretends to be a phone; a real device, its heat, its frame rate and iOS Safari were not tried.
-- **Browsers other than Chrome.**
+- **Browsers other than Chrome.** WebGPU in Safari and Firefox was not tried, nor on a card that is not Apple's.
 - **English by a native lifter.** The jokes and the slang were written and reread by a machine only.
 - **Sound on phone speakers.** The browser mix was reviewed from a recording. The balance between the bass and effects on real phone speakers still needs a listen.
 - **Ded's soles on a sharp turn.** The sole he stands on stays put for as far as an ankle goes; when he turns further than that in one go, it slips along for a few frames.

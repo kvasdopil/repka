@@ -119,13 +119,13 @@ export class Fx {
     let i = 0;
     for (const a of cast?.list ?? [])
       if (i < 6 && a.group.visible)
-        G.push.value[i++].set(
+        G.push[i++].set(
           a.group.position.x,
           groundH(a.group.position.x, a.group.position.z),
           a.group.position.z,
           0.42 * a.scale,
         );
-    for (; i < 6; i++) G.push.value[i].y = -99;
-    if (this.clearing) G.push.value[5].set(...this.clearing);
+    for (; i < 6; i++) G.push[i].y = -99;
+    if (this.clearing) G.push[5].set(...this.clearing);
   }
 }

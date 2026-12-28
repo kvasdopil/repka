@@ -61,7 +61,6 @@ export class Actor {
       m.name = tag;
       m.castShadow = m.receiveShadow = true;
       m.frustumCulled = false;
-      m.customDepthMaterial = this.mat.userData.depth;
       m.bind(this.rig.skeleton, new THREE.Matrix4());
       this.group.add(m);
       m.userData.actor = this;
@@ -217,8 +216,8 @@ export class Actor {
     if (this.look.drawnEyes) sinkEyes(this, f);
     for (const q of this.glow) {
       q.visible = f > 0.03;
-      q.material.uniforms.uPow.value = Math.min(1.7, f * 1.25);
-      q.material.uniforms.uVel.value.lerp(this.sways.headhair.vel, 0.2);
+      q.material.userData.U.uPow.value = Math.min(1.7, f * 1.25);
+      q.material.userData.U.uVel.value.lerp(this.sways.headhair.vel, 0.2);
     }
   }
 

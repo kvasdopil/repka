@@ -1,37 +1,56 @@
 // Draws every set and every actor once behind the title, so that shaders and buffers are ready before the first cut.
-import * as THREE from "three";
 import { buildPlanet } from "../exercises/planet.js";
 import { Lair } from "../story/lair.js";
 
-export function warm(g, names) {
-  const { scene, camera, cinema, sun } = g.app;
+const LENS = 0.5,
+  PINHOLE = 0;
+
+/** The scene with everything in `all`, wherever the camera looks. */
+function prepare(app, all, aperture) {
+  const culled = [];
+  for (const root of all)
+    root.traverse((o) => {
+      if (o.frustumCulled) culled.push(o);
+    });
+  for (const o of culled) o.frustumCulled = false;
+  app.cinema.look.aperture = aperture;
+  const ready = app.cinema.prepare();
+  for (const o of culled) o.frustumCulled = true;
+  return ready;
+}
+
+export async function warm(g, names) {
+  const { app } = g,
+    { scene, camera } = app;
   const planet = buildPlanet(),
     lair = new Lair(g);
   g.sets = { planet, lair };
   const people = names.map((n) => g.cast[n]),
     shown = people.flatMap((a) => [a.group, ...(a.glow ?? [])]),
     before = shown.map((o) => o.visible),
-    culled = [];
-  const here = new THREE.Vector3();
+    here = lair.group.position.clone();
   g.particles.dust(here, 2);
   g.particles.sparks(here, 2);
   g.particles.update(0);
-  g.decals.put(here.set(0, -40, 0), 0.1, 1, 0.1, 0);
+  g.decals.put(here, 0.1, 1, 0.1, 0);
   for (const o of shown) o.visible = true;
-  // the burrow brings its own lamps, and every material needs a version for that many lights
-  for (const sets of [[planet, lair.group], [planet], []]) {
-    if (sets.length) scene.add(...sets);
-    scene.traverse((o) => {
-      if (o.frustumCulled) {
-        o.frustumCulled = false;
-        culled.push(o);
-      }
-    });
-    cinema.render(scene, camera, sun, 0);
-    for (const s of sets) scene.remove(s);
-  }
-  for (const o of culled) o.frustumCulled = true;
+  scene.add(planet);
+  const yard = prepare(app, [scene], LENS);
+  scene.remove(planet);
+  // the burrow brings lamps of its own, and whoever they shine on needs shaders for that many
+  const { krot } = g.cast,
+    home = krot.group.position.clone(),
+    eye = camera.position.clone();
+  scene.add(lair.group);
+  krot.group.position.copy(here);
+  camera.position.set(here.x, here.y + 2, here.z + 10);
+  camera.updateMatrixWorld();
+  const burrow = prepare(app, [lair.group, krot.group], PINHOLE);
+  scene.remove(lair.group);
+  krot.group.position.copy(home);
+  camera.position.copy(eye);
   shown.forEach((o, i) => {
     o.visible = before[i];
   });
+  await Promise.all([yard, burrow]);
 }

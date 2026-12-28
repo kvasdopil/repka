@@ -1,42 +1,154 @@
 // Ordinary wet eyes that catch fire under load.
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
+import * as T from "three/tsl";
 import { G } from "../materials/globals.js";
-import { KEY, KEY_HEAD } from "../materials/keylight.js";
+import { KEY } from "../materials/keylight.js";
+import { LitMaterial } from "../materials/lit.js";
+import { value2 } from "../materials/noise.js";
 
 const V3 = THREE.Vector3;
 
+const { mix, smoothstep, uniform, vec2, vec3, vec4 } = T;
+
+/** A flame with a halo that stands on the eye and trails behind a moving head. */
 function eyeGlow() {
-  return new THREE.ShaderMaterial({
+  const U = {
+    uCol: uniform(new THREE.Color(1, 0.55, 0.2)),
+    uPow: uniform(1),
+    uS: uniform(1),
+    uVel: uniform(new V3()),
+    uSeed: uniform(Math.random() * 9),
+  };
+  const m = new THREE.NodeMaterial();
+  Object.assign(m, {
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     // adds light but leaves alpha alone: alpha carries the occlusion mask of the hair and face behind
     blending: THREE.CustomBlending,
     blendSrc: THREE.OneFactor,
     blendDst: THREE.OneFactor,
     blendSrcAlpha: THREE.ZeroFactor,
     blendDstAlpha: THREE.OneFactor,
-    uniforms: {
-      uTime: G.time,
-      uCol: { value: new THREE.Color(1, 0.55, 0.2) },
-      uPow: { value: 1 },
-      uS: { value: 1 },
-      uSeed: { value: Math.random() * 9 },
-      uVel: { value: new V3() },
-    },
-    vertexShader: `varying vec2 q; uniform float uS; uniform vec3 uVel; void main(){ q=position.xy; vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.); vec3 up=normalize((viewMatrix*vec4(-uVel*.10+vec3(0.,1.,0.),0.)).xyz); up=normalize(vec3(up.xy,0.)+vec3(0.,1e-4,0.)); vec3 rt=vec3(up.y,-up.x,0.); c.xyz+=(rt*position.x+up*(position.y+.62))*uS; c.z+=uS*.35; gl_Position=projectionMatrix*c; }`,
-    fragmentShader: `varying vec2 q; uniform float uTime,uPow,uSeed; uniform vec3 uCol;
-      float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-      float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
-      void main(){ vec2 p=q+vec2(0.,.62); float t=uTime*2.6+uSeed;
-        float sway=(n(vec2(p.y*2.2-t,uSeed))-.5)*.55*smoothstep(0.,1.4,p.y);
-        float w=mix(.30,.02,smoothstep(-.1,1.55,p.y)); float f=n(vec2(p.x*5.,p.y*2.6-t*1.7))*.6+n(vec2(p.x*11.,p.y*6.-t*3.))*.4;
-        float flame=smoothstep(w,w*.15,abs(p.x+sway)+ (f-.35)*.30*smoothstep(-.05,.7,p.y))*smoothstep(1.6,.3,p.y+f*.7)*smoothstep(-.32,-.02,p.y);
-        float d=length(p*vec2(.62,1.15)); float halo=exp(-d*d*5.)*.55+exp(-d*2.6)*.20; float streak=exp(-abs(p.y)*22.)*exp(-abs(p.x)*1.9)*.5;
-        float edge=smoothstep(1.6,1.0,length(q));
-        vec3 c=mix(uCol,vec3(1.,.60,.18),flame*flame*.75)*flame*2.0+uCol*(halo+streak)*.95;
-        gl_FragColor=vec4(c*uPow*edge,1.); }`,
   });
+  const q = T.positionGeometry.xy;
+  m.vertexNode = T.Fn(() => {
+    const at = T.modelViewMatrix.mul(vec4(0, 0, 0, 1)).toVar(),
+      lift = T.cameraViewMatrix.mul(vec4(U.uVel.mul(-0.1).add(vec3(0, 1, 0)), 0)).xy.toConst(),
+      up = lift.add(vec2(0, 1e-4)).normalize().toConst(),
+      side = vec2(up.y, up.x.negate());
+    at.xy.addAssign(
+      side
+        .mul(q.x)
+        .add(up.mul(q.y.add(0.62)))
+        .mul(U.uS),
+    );
+    at.z.addAssign(U.uS.mul(0.35));
+    return T.cameraProjectionMatrix.mul(at);
+  })();
+  m.fragmentNode = T.Fn(() => {
+    const seed = U.uSeed,
+      p = q.add(vec2(0, 0.62)).toConst(),
+      t = G.time.mul(2.6).add(seed).toConst();
+    const sway = value2(vec2(p.y.mul(2.2).sub(t), seed))
+        .sub(0.5)
+        .mul(0.55)
+        .mul(smoothstep(0, 1.4, p.y)),
+      w = mix(0.3, 0.02, smoothstep(-0.1, 1.55, p.y)).toConst(),
+      f = value2(vec2(p.x.mul(5), p.y.mul(2.6).sub(t.mul(1.7))))
+        .mul(0.6)
+        .add(value2(vec2(p.x.mul(11), p.y.mul(6).sub(t.mul(3)))).mul(0.4))
+        .toConst(),
+      wide = p.x
+        .add(sway)
+        .abs()
+        .add(
+          f
+            .sub(0.35)
+            .mul(0.3)
+            .mul(smoothstep(-0.05, 0.7, p.y)),
+        ),
+      flame = smoothstep(w.mul(0.15), w, wide)
+        .oneMinus()
+        .mul(smoothstep(0.3, 1.6, p.y.add(f.mul(0.7))).oneMinus())
+        .mul(smoothstep(-0.32, -0.02, p.y))
+        .toConst();
+    const d = p.mul(vec2(0.62, 1.15)).length().toConst(),
+      halo = d.mul(d).mul(-5).exp().mul(0.55).add(d.mul(-2.6).exp().mul(0.2)),
+      streak = p.y.abs().mul(-22).exp().mul(p.x.abs().mul(-1.9).exp()).mul(0.5),
+      edge = smoothstep(1, 1.6, q.length()).oneMinus();
+    const c = mix(U.uCol, vec3(1, 0.6, 0.18), flame.mul(flame).mul(0.75))
+      .mul(flame.mul(2))
+      .add(U.uCol.mul(halo.add(streak).mul(0.95)));
+    return vec4(c.mul(U.uPow).mul(edge), 1);
+  })();
+  m.userData.U = U;
+  return m;
+}
+
+/** A wet human eye with drawn iris and veins; `slit` is a cat's pupil. */
+function eyeMaterial(U, { slit }) {
+  const at = T.positionGeometry,
+    white = T.property("vec3", "eyeWhite");
+  const m = new LitMaterial({
+    roughness: 0.12,
+    clearcoat: 1,
+    clearcoatRoughness: 0.05,
+    mask: 0.2, // contact occlusion would fill a deep socket with ink
+    paint() {
+      const e = at.xy.mul(vec2(1.5, 0.85)).sub(U.uLook).div(U.uZoom).toConst(),
+        r = e.length().toConst(),
+        a = T.atan(e.y, e.x).toConst();
+      const vein = smoothstep(
+        0.55,
+        1,
+        a.mul(13).add(r.mul(19).sin().mul(1.6)).sin().mul(0.5).add(0.5),
+      )
+        .mul(smoothstep(0.45, 1.15, r))
+        .mul(0.55);
+      const c = mix(vec3(0.66, 0.6, 0.52), vec3(0.55, 0.05, 0.03), vein).toVar(),
+        fibre = a.mul(31).sin().mul(a.mul(17).add(2).sin()).mul(0.4).add(0.6),
+        ring = U.uIris.mul(
+          fibre
+            .mul(smoothstep(0.1, 0.45, r))
+            .mul(1.2)
+            .add(0.55),
+        );
+      c.assign(mix(ring, c, smoothstep(0.44, 0.5, r)));
+      c.mulAssign(mix(0.25, 1, smoothstep(0, 0.05, r.sub(0.47).abs())));
+      const pupil = slit ? e.mul(vec2(3.4, 0.95)).length() : r.mul(1.25);
+      c.mulAssign(smoothstep(0.2, 0.27, pupil));
+      c.addAssign(
+        smoothstep(0.05, 0.11, e.sub(vec2(-0.15, 0.17)).length())
+          .oneMinus()
+          .mul(0.9),
+      );
+      const lid = U.uLid.mul(1.2);
+      c.mulAssign(
+        smoothstep(lid.negate().add(0.72), lid.negate().add(1.02), at.y)
+          .oneMinus()
+          .mul(0.85)
+          .add(0.15),
+      );
+      white.assign(c);
+      T.diffuseColor.rgb.assign(c.mul(smoothstep(0, 1, U.uFire).oneMinus()));
+    },
+  });
+  const hot = mix(
+    U.uCol.mul(vec3(1, 0.6, 0.4)),
+    mix(U.uCol, vec3(1, 0.62, 0.22), 0.5),
+    smoothstep(0.2, 1, U.uFire),
+  );
+  m.emissiveNode = white
+    .mul(KEY.uKeyC)
+    .mul(U.uShine.mul(0.11)) // the brow would keep the key out
+    .add(
+      hot
+        .mul(U.uFire.mul(7).add(U.uFire.mul(U.uFire).mul(3)))
+        .mul(G.time.mul(31).sin().mul(0.15).add(0.85)),
+    );
+  return m;
 }
 
 /** Ordinary eyes that ignite: uFire 0 is a wet human eye, 1 and up is a furnace. */
@@ -45,53 +157,16 @@ export function addEyes(actor) {
     geo = new THREE.SphereGeometry(1, 28, 20);
   actor.glow = [];
   if (actor.name === "krot") return addGlasses(actor);
-  const iris = actor.look.iris ?? [0.1, 0.22, 0.34],
-    slit = actor.name === "koshka" ? 1 : 0;
   actor.eyeU = {
-    uFire: { value: 0 },
-    uLook: { value: new THREE.Vector2() },
-    uLid: { value: 0 },
-    uCol: { value: new THREE.Color(...c) },
-    uIris: { value: new THREE.Color(...iris) },
-    uSlit: { value: slit },
-    uZoom: { value: actor.look.pupil ?? 1 },
-    uShine: { value: actor.look.shine ?? 0 },
+    uFire: uniform(0),
+    uLook: uniform(new THREE.Vector2()),
+    uLid: uniform(0),
+    uCol: uniform(new THREE.Color(...c)),
+    uIris: uniform(new THREE.Color(...(actor.look.iris ?? [0.1, 0.22, 0.34]))),
+    uZoom: uniform(actor.look.pupil ?? 1),
+    uShine: uniform(actor.look.shine ?? 0),
   };
-  actor.eyeM = new THREE.MeshPhysicalMaterial({
-    roughness: 0.12,
-    clearcoat: 1,
-    clearcoatRoughness: 0.05,
-  });
-  actor.eyeM.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, actor.eyeU, KEY, { uTime: G.time });
-    s.vertexShader = s.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vE;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvE=position;");
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        "#include <common>",
-        `#include <common>\nvarying vec3 vE; uniform float uFire,uLid,uSlit,uTime,uZoom; uniform vec2 uLook; uniform vec3 uCol,uIris; ${KEY_HEAD}`,
-      )
-      .replace(
-        "#include <color_fragment>",
-        `{ vec2 e=(vE.xy*vec2(1.5,.85)-uLook)/uZoom; float r=length(e), a=atan(e.y,e.x);
-        float vein=smoothstep(.55,1.,sin(a*13.+sin(r*19.)*1.6)*.5+.5)*smoothstep(.45,1.15,r)*.55;
-        vec3 c=mix(vec3(.66,.60,.52),vec3(.55,.05,.03),vein);
-        float fib=.6+.4*sin(a*31.)*sin(a*17.+2.); vec3 ir=uIris*(.55+1.2*fib*smoothstep(.1,.45,r)); c=mix(ir,c,smoothstep(.44,.50,r)); c*=mix(.25,1.,smoothstep(.0,.05,abs(r-.47)));
-        float pr=uSlit>.5?length(e*vec2(3.4,.95)):r*1.25; c*=smoothstep(.20,.27,pr); c+=vec3(.9)*smoothstep(.11,.05,length(e-vec2(-.15,.17)));
-        c*=smoothstep(1.02-uLid*1.2,.72-uLid*1.2,vE.y)*.85+.15; diffuseColor.rgb=c; }`,
-      )
-      .replace(
-        "#include <emissivemap_fragment>",
-        `totalEmissiveRadiance+=diffuseColor.rgb*uKeyC*uShine*.11; // the brow would keep the key out
-        { float f=smoothstep(0.,1.,uFire); vec3 hot=mix(uCol*vec3(1.,.6,.4),mix(uCol,vec3(1.,.62,.22),.5),smoothstep(.2,1.,uFire)); diffuseColor.rgb*=1.-f; totalEmissiveRadiance+=hot*(uFire*7.+uFire*uFire*3.)*(.85+.15*sin(uTime*31.)); }`,
-      )
-      .replace(
-        "#include <dithering_fragment>",
-        "#include <dithering_fragment>\ngl_FragColor.a=.2;", // contact occlusion would fill a deep socket with ink
-      );
-  };
-  actor.eyeM.customProgramCacheKey = () => "eye";
+  actor.eyeM = eyeMaterial(actor.eyeU, { slit: actor.name === "koshka" });
   actor.balls = [];
   const F = new THREE.PlaneGeometry(3.4, 3.4),
     hb = actor.name === "repka" || actor.name === "kolobok" ? "chest" : "head";
@@ -102,8 +177,8 @@ export function addEyes(actor) {
     const h = new THREE.Group();
     h.add(m);
     const g = new THREE.Mesh(F, eyeGlow());
-    g.material.uniforms.uCol.value.setRGB(...c);
-    g.material.uniforms.uS.value = e.r[0] * 5.2 * actor.scale;
+    g.material.userData.U.uCol.value.setRGB(...c);
+    g.material.userData.U.uS.value = e.r[0] * 5.2 * actor.scale;
     g.frustumCulled = false;
     g.renderOrder = 5;
     g.position.z = e.r[2];

@@ -1,8 +1,70 @@
 import * as THREE from "three";
+import * as T from "three/tsl";
 import { reseed, rnd } from "../kit/random.js";
 import { G } from "../materials/globals.js";
-import { patch } from "../materials/patch.js";
+import { LitMaterial } from "../materials/lit.js";
 import { fbm2, groundH, path, soil, SPOT, sstep } from "./terrain.js";
+
+/** A blade leans, sways in the wind and lies down under whoever stands on it. */
+function grassMaterial() {
+  const { float, mix, smoothstep, vec2, vec3 } = T,
+    ga = T.attribute("ga", "vec4"), // root and height
+    gb = T.attribute("gb", "vec4"), // yaw, bend, dryness and brightness
+    t = T.positionGeometry.y,
+    push = T.uniformArray(G.push);
+  const m = new LitMaterial({
+    roughness: 0.55,
+    side: THREE.DoubleSide,
+    mask: 0.3, // blades this thin hide each other completely, and the meadow turns black
+    move() {
+      const root = ga.xyz,
+        h = ga.w,
+        d = vec2(gb.x.cos(), gb.x.sin()).toConst(),
+        side = T.positionGeometry.x.mul(0.016).mul(h.mul(1.2).add(1)).toConst(),
+        time = G.time;
+      T.normalLocal.assign(vec3(gb.x.sin().mul(0.5), 1, gb.x.cos().mul(0.5)).normalize());
+      const gust = time
+        .mul(1.5)
+        .add(root.x.mul(0.55))
+        .add(root.z.mul(0.35))
+        .sin()
+        .mul(0.5)
+        .add(time.mul(3.7).add(root.x.mul(1.7)).sub(root.z).sin().mul(0.22));
+      const lean = d
+        .mul(gb.y)
+        .add(vec2(0.8, 0.25).mul(gust).mul(G.wind).mul(0.32))
+        .mul(t.mul(t).mul(h));
+      const flat = vec2(d.y.negate(), d.x).mul(side).add(lean).toVar(),
+        up = t.mul(h).mul(gb.y.mul(t).mul(-0.35).add(1)).toVar();
+      T.Loop(6, ({ i }) => {
+        const p = push.element(i).toConst(),
+          o = root.xz.sub(p.xz).toConst(),
+          l = o.length().toConst(),
+          k = smoothstep(p.w.mul(0.35), p.w, l)
+            .oneMinus()
+            .mul(T.step(p.y.sub(root.y).abs(), 1.5))
+            .toConst();
+        flat.addAssign(o.div(l.add(0.01)).mul(k.mul(t).mul(h).mul(0.9)));
+        up.mulAssign(k.mul(-0.78).add(1));
+      });
+      return root.add(vec3(flat.x, up, flat.y));
+    },
+    paint() {
+      const green = mix(vec3(0.028, 0.06, 0.01), vec3(0.075, 0.105, 0.02), gb.w),
+        dry = mix(vec3(0.17, 0.075, 0.018), vec3(0.3, 0.17, 0.05), gb.w);
+      T.diffuseColor.rgb.assign(mix(green, dry, gb.z).mul(t.mul(0.95).add(0.25)));
+    },
+    lit({ out, L, S, V }) {
+      const bk = V.negate().dot(L).max(0).pow(1.5);
+      out.directDiffuse.addAssign(
+        S.mul(T.diffuseColor.rgb).mul(bk.mul(0.75).add(0.1).mul(float(t))),
+      );
+      out.directSpecular.mulAssign(0.35);
+    },
+  });
+  m.normalNode = T.normalViewGeometry;
+  return m;
+}
 
 export function grass(scene, count) {
   const S = 4,
@@ -58,25 +120,7 @@ export function grass(scene, count) {
   g.setAttribute("ga", new THREE.InstancedBufferAttribute(new Float32Array(A), 4));
   g.setAttribute("gb", new THREE.InstancedBufferAttribute(new Float32Array(B), 4));
   g.instanceCount = n;
-  const U = (G.push = G.push ?? {
-      value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -99, 0, 1)),
-    }),
-    m = new THREE.MeshStandardMaterial({ roughness: 0.55, side: THREE.DoubleSide });
-  patch(m, {
-    key: "grass",
-    uniforms: { uPush: U },
-    vhead: "attribute vec4 ga,gb; uniform vec4 uPush[6]; varying vec2 vG; varying float vT;",
-    vnorm: "objectNormal=normalize(vec3(sin(gb.x)*.5,1.,cos(gb.x)*.5));",
-    vert: `{ float t=position.y; vT=t; vG=gb.zw; vec2 d=vec2(cos(gb.x),sin(gb.x)); float h=ga.w; vec3 q=vec3(-d.y*position.x*.016*(1.+h*1.2),0.,d.x*position.x*.016*(1.+h*1.2));
-      float w=sin(uTime*1.5+ga.x*.55+ga.z*.35)*.5+sin(uTime*3.7+ga.x*1.7-ga.z)*.22; vec2 b=d*gb.y*t*t*h+vec2(.8,.25)*w*uWind*.16*t*t*h*2.; q.xz+=b; q.y=t*h*(1.-.35*gb.y*t);
-      vec3 W=ga.xyz; for(int i=0;i<6;i++){ vec2 o=W.xz-uPush[i].xz; float l=length(o), r=uPush[i].w; float k=smoothstep(r,r*.35,l)*step(abs(uPush[i].y-W.y),1.5); q.xz+=o/(l+.01)*k*t*h*.9; q.y*=1.-k*.78; }
-      transformed=W+q; }`,
-    fhead: "varying vec2 vG; varying float vT;",
-    surf: "diffuseColor.rgb=mix(mix(vec3(.028,.060,.010),vec3(.075,.105,.020),vG.y),mix(vec3(.17,.075,.018),vec3(.30,.17,.050),vG.y),vG.x)*(.25+.95*vT);",
-    norm: "normal=normalize(vNormal);",
-    lit: "float bk=max(dot(-V,L),0.); reflectedLight.directDiffuse += S*diffuseColor.rgb*(.10+.75*pow(bk,1.5))*vT; reflectedLight.directSpecular*=.35;",
-  });
-  const mm = new THREE.Mesh(g, m);
+  const mm = new THREE.Mesh(g, grassMaterial());
   mm.frustumCulled = false;
   mm.receiveShadow = true;
   scene.add(mm);

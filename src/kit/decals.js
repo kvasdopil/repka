@@ -1,9 +1,68 @@
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
+import * as T from "three/tsl";
 import { v } from "./random.js";
 
 const Q = THREE.Quaternion,
   UP = new THREE.Vector3(0, 1, 0),
   M = new THREE.Matrix4();
+
+/** `kind` 0 is a dent, above it a star of cracks with that many more rays. It multiplies the ground under it. */
+function dentMaterial() {
+  const { float, mix, smoothstep, vec3, vec4 } = T,
+    q = T.positionGeometry.xz,
+    kind = T.varying(T.attribute("kind", "float")),
+    roll = (x) => T.fract(T.sin(x.mul(12.9898).add(78.233)).mul(43758.5453)),
+    wander = T.Fn(([x]) =>
+      mix(roll(x.floor()), roll(x.floor().add(1)), smoothstep(0, 1, x.fract())),
+    );
+  const m = new THREE.NodeMaterial();
+  Object.assign(m, {
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4,
+    blending: THREE.MultiplyBlending,
+    premultipliedAlpha: true,
+  });
+  m.fragmentNode = T.Fn(() => {
+    const d = q.length().toConst();
+    d.greaterThan(1).discard();
+    const dent = mix(0.28, 1, smoothstep(0.55, 0.98, d)),
+      a = T.atan(q.y, q.x).toConst(),
+      rays = kind.floor().add(7),
+      c = a
+        .add(
+          wander(d.mul(9).add(kind.mul(7)))
+            .sub(0.5)
+            .mul(0.75)
+            .div(d.add(0.4)),
+        )
+        .div(Math.PI * 2)
+        .mul(rays),
+      gap = float(0.5).sub(c.fract().sub(0.5).abs()),
+      line = smoothstep(
+        0,
+        d.oneMinus().mul(0.1).add(0.004),
+        gap.mul(d.mul(0.9).add(0.08)),
+      ).oneMinus(),
+      ring = smoothstep(
+        0,
+        0.02,
+        d
+          .sub(0.45)
+          .sub(wander(a.mul(5)).sub(0.5).mul(0.12))
+          .abs(),
+      ).oneMinus(),
+      cracks = line
+        .max(ring.mul(0.6))
+        .mul(smoothstep(0.6, 1, d).oneMinus().mul(0.85))
+        .oneMinus()
+        .mul(mix(0.45, 1, smoothstep(0, 0.32, d)));
+    return vec4(vec3(kind.lessThan(0.5).select(dent, cracks).min(1)), 1);
+  })();
+  return m;
+}
 
 /** Dents and cracks pressed into the ground by heavy things. */
 export class Decals {
@@ -13,19 +72,7 @@ export class Decals {
     const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
     this.k = new THREE.InstancedBufferAttribute(new Float32Array(max), 1);
     g.setAttribute("kind", this.k);
-    const m = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -4,
-      polygonOffsetUnits: -4,
-      blending: THREE.MultiplyBlending,
-      premultipliedAlpha: true,
-      vertexShader:
-        "attribute float kind; varying vec2 q; varying float k; void main(){ q=position.xz; k=kind; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }",
-      fragmentShader:
-        "varying vec2 q; varying float k; float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } float n(float x){ float i=floor(x); return mix(h(vec2(i,1.)),h(vec2(i+1.,1.)),smoothstep(0.,1.,fract(x))); } void main(){ float d=length(q); if(d>1.) discard; float s; if(k<.5){ s=mix(.28,1.,smoothstep(.55,.98,d)); s=mix(s,1.25,smoothstep(.72,.86,d)*smoothstep(1.,.88,d)*.0); } else { float a=atan(q.y,q.x); float N=7.+floor(k); float c=(a+ (n(d*9.+k*7.)-.5)*.75/(d+.4))/6.28318*N; float w=abs(fract(c)-.5); float t=.5-w; float line=smoothstep(.10*(1.-d)+.004,.0,t*(d*.9+.08)); float ring=smoothstep(.02,.0,abs(d-.45-(n(a*5.)-.5)*.12)); s=1.-max(line,ring*.6)*.85*smoothstep(1.,.6,d); s*=mix(.45,1.,smoothstep(0.,.32,d)); } gl_FragColor=vec4(vec3(min(s,1.)),1.); }",
-    });
+    const m = dentMaterial();
     this.mesh = new THREE.InstancedMesh(g, m, max);
     this.mesh.count = 0;
     this.mesh.frustumCulled = false;

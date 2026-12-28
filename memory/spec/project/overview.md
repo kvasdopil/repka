@@ -1,6 +1,6 @@
 # Overview
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-28)
 
 «Репка» is a browser point-and-click quest: the Russian folk tale about pulling a turnip, in which the whole family is on a mass-gaining programme.
 
@@ -23,5 +23,5 @@ The idea and the look come from a short video, «Брутальная верси
 
 ## Where it runs
 
-- A desktop or phone browser with WebGL 2, mouse, touch or keyboard.
+- A desktop or phone browser with WebGPU or WebGL 2, mouse, touch or keyboard.
 - From GitHub Pages, and from `dist/index.html` opened straight from disk.

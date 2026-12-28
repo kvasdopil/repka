@@ -13,8 +13,8 @@ Related documents:
 
 | Folder                     | Holds                                                                                            |
 | -------------------------- | ------------------------------------------------------------------------------------------------ |
-| `src/engine`               | renderer, HDR post-processing, skeleton, loading of models and textures, reduced motion          |
-| `src/materials`, `src/kit` | skin, hair, noise; particles, marks on the ground, shapes, random                                |
+| `src/engine`               | renderer, film look, skeleton, loading of models and textures, reduced motion                    |
+| `src/materials`, `src/kit` | our shaders: skin, hair, surfaces, noise; particles, marks on the ground, shapes, random         |
 | `src/characters`           | how each person looks: size, eyes, hair, leaves                                                  |
 | `src/world`                | the yard: ground, grass, hut, barn, fence, iron, sky                                             |
 | `src/game`                 | walking and running, camera, poses, clicks, clock, saving, warm-up of scenes                     |

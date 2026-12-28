@@ -1,6 +1,6 @@
 # Driving the game
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-28)
 
 How to play the built game without hands. Works in any browser console; `tools/shot.mjs` does it headless.
 
@@ -24,10 +24,11 @@ Related documents:
 
 `node tools/shot.mjs - <outdir> 1280x720 < steps.json`, where a step is `{ "js", "until", "wait", "shot" }`: run, wait for a condition (26 s at most), pause, take a picture. One run lasts 55 s at most, so long flows are split and started from seeds.
 
-After the size come flags. The page is Russian unless `en` is among them. With `touch` it sees a phone, and a step may carry `fingers`: an expression that returns the points where fingers are now, `[[x, y, id], ...]`. An empty list lifts them all.
+After the size come flags. The page is Russian unless `en` is among them. With `webgl` it draws as in a browser without WebGPU. With `touch` it sees a phone, and a step may carry `fingers`: an expression that returns the points where fingers are now, `[[x, y, id], ...]`. An empty list lifts them all.
 
 ## Traps
 
 - `auto` set while a line is already waiting does nothing for that line: call `GAME.ui.advance()` once.
+- macOS remembers shaders between runs, so a second start is always fast. To time a first one, change the shaders.
 - Three runs at once are fine for checking logic. Measure frame times alone.
 - The autopilot balances perfectly, so it says nothing about difficulty. For that, press the arrow keys from a delayed, imprecise reading of the needle.

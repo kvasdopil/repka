@@ -1,6 +1,53 @@
-import * as THREE from "three";
-import { G } from "../materials/globals.js";
+import * as THREE from "three/webgpu";
+import * as T from "three/tsl";
+import { value2 } from "../materials/noise.js";
 import { rnd } from "./random.js";
+
+function puffMaterial() {
+  const { float, smoothstep, vec2, vec4 } = T,
+    a = T.attribute("a", "vec4"), // place and size
+    b = T.attribute("b", "vec4"), // colour and strength, with one added for light
+    c = T.attribute("c", "vec4"), // turn, stretch and life
+    q = T.positionGeometry.xy;
+  const m = new THREE.NodeMaterial();
+  Object.assign(m, {
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+  });
+  m.vertexNode = T.Fn(() => {
+    const s = c.x.sin().toConst(),
+      k = c.x.cos().toConst(),
+      turned = vec2(q.x.mul(k).sub(q.y.mul(s)), q.x.mul(s).add(q.y.mul(k))),
+      view = T.cameraViewMatrix.mul(vec4(a.xyz, 1)).toVar();
+    view.xy.addAssign(turned.mul(a.w).mul(vec2(1, c.y)));
+    return T.cameraProjectionMatrix.mul(view);
+  })();
+  m.fragmentNode = T.Fn(() => {
+    const light = b.a.greaterThanEqual(1).toConst(),
+      strength = light.select(b.a.sub(1), b.a),
+      d = q.dot(q).toConst(),
+      seed = c.z.add(c.x.mul(3)).toConst();
+    d.greaterThan(1).discard();
+    const torn = smoothstep(
+        0.18,
+        0.75,
+        value2(q.mul(1.8).add(seed.mul(7)))
+          .mul(0.6)
+          .add(value2(q.mul(4.2).add(seed.mul(3))).mul(0.4))
+          .add(0.12),
+      ),
+      f = light
+        .select(d.oneMinus().max(0).pow(2.2), d.oneMinus().max(0).pow(1.2).mul(torn))
+        .mul(strength)
+        .toConst();
+    return vec4(b.rgb.mul(f), light.select(float(0), f));
+  })();
+  return m;
+}
 
 /** Soft billboards: k = 0 smoke that occludes, 1 light that adds. */
 export class Particles {
@@ -21,19 +68,7 @@ export class Particles {
     g.setAttribute("a", this.a);
     g.setAttribute("b", this.b);
     g.setAttribute("c", this.c);
-    this.m = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.CustomBlending,
-      blendEquation: THREE.AddEquation,
-      blendSrc: THREE.OneFactor,
-      blendDst: THREE.OneMinusSrcAlphaFactor,
-      uniforms: { t: G.time },
-      vertexShader:
-        "attribute vec4 a,b,c; varying vec4 vb; varying vec3 q; void main(){ vb=b; float s=sin(c.x),k=cos(c.x); vec2 p=mat2(k,s,-s,k)*position.xy; vec4 m=viewMatrix*vec4(a.xyz,1.); vec4 vv=viewMatrix*vec4(0.,0.,0.,0.); m.xy+=p*a.w*vec2(1.,c.y); q=vec3(position.xy,c.x); gl_Position=projectionMatrix*m; q.z=c.z+c.x*3.; }",
-      fragmentShader:
-        "varying vec4 vb; varying vec3 q; float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); } void main(){ float add=step(1.,vb.a), al=add>.5?vb.a-1.:vb.a; float d=dot(q.xy,q.xy); if(d>1.) discard; float f=pow(1.-d,add>.5?2.2:1.2); if(add<.5) f*=smoothstep(.18,.75,n(q.xy*1.8+q.z*7.)*.6+n(q.xy*4.2+q.z*3.)*.4+.12); gl_FragColor=vec4(vb.rgb*f*al, add>.5?0.:f*al); }",
-    });
+    this.m = puffMaterial();
     const m = new THREE.Mesh(g, this.m);
     m.frustumCulled = false;
     m.renderOrder = 6;

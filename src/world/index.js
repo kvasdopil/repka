@@ -72,7 +72,6 @@ export async function buildWorld(scene, sunDir) {
   const t = (W.turnip = new THREE.Group()),
     b = new THREE.Mesh(parts[0].g, tm);
   b.castShadow = b.receiveShadow = true;
-  b.customDepthMaterial = tm.userData.depth;
   t.add(b);
   const lv = turnipLeaves(1.05);
   lv.position.y = 0.32;

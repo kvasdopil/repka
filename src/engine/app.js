@@ -1,23 +1,34 @@
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
+import * as T from "three/tsl";
 import { Cinema } from "./cinema.js";
 import { G } from "../materials/globals.js";
 
 /** Renderer, sun and frame loop, shared by the game and the studio. */
 export class App {
-  constructor(canvas) {
-    this.renderer = new THREE.WebGLRenderer({
+  /** The graphics card answers later, so an app is opened and not made. */
+  static async open(canvas) {
+    const renderer = new THREE.WebGPURenderer({
       canvas,
       antialias: false,
+      alpha: false,
       powerPreference: "high-performance",
       stencil: false,
+      // a browser without WebGPU falls back to WebGL 2 by itself; this is for looking at that picture here
+      forceWebGL: /[?&]webgl\b/.test(location.search),
     });
+    await renderer.init();
+    return new App(renderer);
+  }
+
+  constructor(renderer) {
+    this.renderer = renderer;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(35, 1, 0.08, 400);
-    this.cinema = new Cinema(this.renderer);
-    this.sunDir = this.cinema.look.sunDir.set(-0.52, 0.5, -0.7).normalize();
     this.sun = new THREE.DirectionalLight(0xffffff, 1);
+    this.cinema = new Cinema(this.renderer, this.scene, this.camera, this.sun);
+    this.sunDir = this.cinema.look.sunDir.set(-0.52, 0.5, -0.7).normalize();
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(4096, 4096);
     this.sun.shadow.bias = -0.0004;
@@ -54,22 +65,19 @@ export class App {
     this.cinema.look.sunCol.setRGB(...rgb.map((x) => x * 0.42));
   }
 
+  /** What the sky lights and what shines back from wet skin: a dome with a hot spot where the sun is. */
   buildEnv() {
-    const s = new THREE.Scene(),
-      sky = new THREE.Mesh(
-        new THREE.SphereGeometry(10, 32, 16),
-        new THREE.ShaderMaterial({
-          side: THREE.BackSide,
-          uniforms: { d: { value: this.sunDir } },
-          vertexShader:
-            "varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-          fragmentShader:
-            "varying vec3 p; uniform vec3 d; void main(){ vec3 r=normalize(p); float m=max(dot(r,d),0.); vec3 c=mix(vec3(.030,.022,.014),mix(vec3(.19,.17,.15),vec3(.22,.26,.36),smoothstep(0.,.8,r.y)),smoothstep(-.12,.12,r.y)); c+=vec3(1.,.72,.42)*(pow(m,6.)*.55+pow(m,60.)*5.); gl_FragColor=vec4(c,1.); }",
-        }),
-      );
-    s.add(sky);
-    const p = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = p.fromScene(s, 0.03).texture;
+    const { mix, pow, smoothstep, vec3 } = T,
+      r = T.positionGeometry.normalize(),
+      m = r.dot(T.uniform(this.sunDir)).max(0),
+      sky = mix(vec3(0.19, 0.17, 0.15), vec3(0.22, 0.26, 0.36), smoothstep(0, 0.8, r.y)),
+      dome = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide });
+    dome.colorNode = mix(vec3(0.03, 0.022, 0.014), sky, smoothstep(-0.12, 0.12, r.y)).add(
+      vec3(1, 0.72, 0.42).mul(pow(m, 6).mul(0.55).add(pow(m, 60).mul(5))),
+    );
+    const s = new THREE.Scene();
+    s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), dome));
+    this.scene.environment = new THREE.PMREMGenerator(this.renderer).fromScene(s, 0.03).texture;
     this.scene.environmentIntensity = 0.75;
   }
 
@@ -77,8 +85,7 @@ export class App {
     const w = innerWidth,
       h = innerHeight,
       dpr = Math.min(devicePixelRatio || 1, 2),
-      px = Math.min(1, 2100 / (w * dpr));
-    this.cinema.scale = this.quality;
+      px = Math.min(1, 2100 / (w * dpr)) * this.quality;
     this.cinema.setSize(w * dpr * px, h * dpr * px);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -110,12 +117,12 @@ export class App {
     this.update(dt, this.t);
     this.camera.updateMatrixWorld();
     this.fill.position.set(-2.5, 1.5, 0).applyMatrix4(this.camera.matrixWorld);
-    this.cinema.render(this.scene, this.camera, this.sun, this.t);
+    this.cinema.render(this.t);
     this.cpu = (this.cpu ?? 0) * 0.95 + (performance.now() - t0) * 0.05;
   }
 
   /**
-   * One step down for slower machines: fewer pixels first, then cheaper shadows, grass and hair.
+   * One step down for slower machines: fewer pixels first, then less grass, no blur and no shadows of hair.
    * When a step does not help, the display itself is slow (a 30 Hz cap, battery saving), so the picture comes back.
    */
   lighten() {
@@ -131,13 +138,7 @@ export class App {
       return;
     }
     this.quality = [1, 0.8, 0.68, 0.6, 0.52, 0.45][n];
-    if (n === 3) {
-      this.cinema.samples = 2;
-      this.sun.shadow.map?.dispose();
-      this.sun.shadow.map = null;
-      this.sun.shadow.mapSize.set(2048, 2048);
-      this.onLighten?.();
-    }
+    if (n === 3) this.onLighten?.(); // the shadow map keeps its size: three goes on using the old one and the picture turns black
     this.resize();
   }
 

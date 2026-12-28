@@ -1,106 +1,159 @@
 // Skin, fur and cloth of the characters: shadowed sun, reddish terminator, veins that run like lava.
 import * as THREE from "three";
-import { KEY, KEY_HEAD, KEY_SKIN } from "./keylight.js";
-import { patch } from "./patch.js";
+import * as T from "three/tsl";
+import { G } from "./globals.js";
+import { keyOnSkin } from "./keylight.js";
+import { LitMaterial } from "./lit.js";
+import { bumpN, tri } from "./noise.js";
 
-const BODY_V = `attribute vec4 acol, aux; varying vec4 vCol, vAux; varying vec3 vRest, vRestN; uniform float uPump,uHell,uTuck; uniform vec4 uPecs; uniform vec3 uPecC,uJig,uThroat;`;
-// the last mask of a painted body is not its veins but its sculpted beard, which goes down his throat while `uTuck` is 1
-const bodyMove = (paint) => `
- transformed += objectNormal*(aux.x*uPump*.030${paint ? "" : "+aux.w*uHell*.010"});
- ${paint ? "transformed = mix(transformed,uThroat,aux.w*uTuck);" : ""}
- { vec3 l=position-uPecC, r=position-uPecC*vec3(-1.,1.,1.); float kl=exp(-dot(l,l)/.018), kr=exp(-dot(r,r)/.018);
-   transformed += (objectNormal*.035+vec3(0.,.03,0.))*(uPecs.x*kl+uPecs.y*kr); }`;
+const { mix, smoothstep, uniform, vec3 } = T;
+const rest = T.positionGeometry,
+  restN = T.normalGeometry,
+  /** Painted colour and baked occlusion. */
+  acol = T.attribute("acol", "vec4"),
+  /** How much a vertex swells, its roughness, whether it is skin, and its veins. */
+  aux = T.attribute("aux", "vec4");
+// what the paint finds out and the light needs
+const height = T.property("float", "bodyHeight"),
+  wet = T.property("float", "bodyWet"),
+  rough = T.property("float", "bodyRough");
+const skin = aux.z.clamp(),
+  shade = acol.a.clamp(),
+  veins = aux.w.clamp();
+
+/** Muscles swell before the bones move them, and flesh arrives after. */
+const move = (U, paint) => (builder) => {
+  const p = vec3(rest).toVar(),
+    swell = aux.x.mul(U.uPump).mul(0.03);
+  p.addAssign(restN.mul(paint ? swell : swell.add(aux.w.mul(U.uHell).mul(0.01))));
+  // the last mask of a painted body is not its veins but its sculpted beard, which goes down his throat while `uTuck` is 1
+  if (paint) p.assign(mix(p, U.uThroat, aux.w.mul(U.uTuck)));
+  const near = (side) => {
+    const d = rest.sub(U.uPecC.mul(vec3(side, 1, 1))).toConst();
+    return d.dot(d).div(-0.018).exp();
+  };
+  p.addAssign(
+    restN
+      .mul(0.035)
+      .add(vec3(0, 0.03, 0))
+      .mul(U.uPecs.x.mul(near(1)).add(U.uPecs.y.mul(near(-1)))),
+  );
+  T.positionLocal.assign(p);
+  if (builder.object.isSkinnedMesh) {
+    T.normalLocal.assign(restN); // three has bent both already, from where they were without the muscles
+    T.skinning(builder.object);
+  }
+  return T.positionLocal.add(U.uJig.mul(aux.x));
+};
 
 export function bodyMaterial(o = {}) {
   const U = o.U ?? {
-    uPump: { value: 0 },
-    uPecs: { value: new THREE.Vector4() },
-    uPecC: { value: new THREE.Vector3(0.18, 1.35, 0.2) },
-    uSweat: { value: o.sweat ?? 0.35 },
-    uFuzz: { value: o.fuzz ?? 0.5 },
-    uFlush: { value: 0 },
-    uHell: { value: 0 },
-    uInv: { value: o.inv ?? 1 },
-    uJig: { value: new THREE.Vector3() },
-    uShine: { value: o.shine ?? 0 },
-    uTuck: { value: 0 },
-    uThroat: { value: new THREE.Vector3() },
-    ...KEY,
+    uPump: uniform(0),
+    uPecs: uniform(new THREE.Vector4()),
+    uPecC: uniform(new THREE.Vector3(0.18, 1.35, 0.2)),
+    uSweat: uniform(o.sweat ?? 0.35),
+    uFuzz: uniform(o.fuzz ?? 0.5),
+    uFlush: uniform(0),
+    uHell: uniform(0),
+    uJig: uniform(new THREE.Vector3()),
+    uShine: uniform(o.shine ?? 0),
+    uTuck: uniform(0),
+    uThroat: uniform(new THREE.Vector3()),
   };
-  const m = new THREE.MeshPhysicalMaterial({
-    roughness: 1,
+  const cloth = skin.oneMinus(),
+    // faces sit deep between shoulders and hair
+    softer = (k) => (o.face ? mix(shade, 1, k) : shade);
+  const m = new LitMaterial({
     metalness: 0,
-    clearcoat: 1,
     clearcoatRoughness: 0.28,
-    ...(o.paint && { map: o.paint.color, normalMap: o.paint.normal }),
-  });
-  patch(m, {
-    key: `body${o.bump ?? 1}${o.face ? "face" : ""}${o.paint ? "paint" : ""}${o.contact ?? 1}`,
-    end: `gl_FragColor.a=${(o.face ? 0.35 : (o.contact ?? 1)).toFixed(2)};`,
-    uniforms: U,
-    vhead: BODY_V,
-    vert: `vCol=acol; vAux=aux; vRest=position; vRestN=objectNormal; ${bodyMove(o.paint)}`,
-    vproj: "transformed+=uJig*aux.x;", // flesh arrives after the bones
-    fhead: `varying vec4 vCol, vAux; varying vec3 vRest, vRestN; uniform float uSweat,uFuzz,uFlush,uHell,uTuck; ${KEY_HEAD} float hgt, wet; vec4 cC_, cA_;`,
-    surf: `
-      cC_=clamp(vCol,0.,1.); cA_=clamp(vAux,0.,1.);
-      vec4 n1=tri(vRest*2.6,vRestN), n2=tri(vRest*9.,vRestN);
-      float skin=cA_.z, cloth=1.-skin;
-      ${
-        o.paint // a painted skin has its own spots and threads
-          ? `vec3 base=mix(diffuseColor.rgb,vec3(.20,.085,.055),cA_.w*uTuck)*(.86+.28*n1.r);`
-          : `vec3 base=pow(cC_.rgb,vec3(2.2)); base*=mix(.80+.42*n1.r, .62+.75*n2.r, cloth);`
-      }
-      base=mix(base, base*vec3(1.25,.72,.68), uFlush*skin*(.5+n1.r)*.8);
-      base*=mix(vec3(1.),vec3(1.05,.92,.90),skin*(1.-cC_.a)); base=mix(base,base*vec3(.80,.86,1.12),skin*smoothstep(.55,.25,n1.r)*.7);
-      diffuseColor.rgb=base;
-      hgt = mix(n2.b*.5+n2.g*.35*skin+n1.g*.25*skin, n2.b*.9+n2.g*.8+n1.r*.8, cloth);
-      wet = skin*uSweat*smoothstep(.40,.62,n1.r+n2.b*.25);
-      roughnessFactor = clamp(cA_.y*(.86+.35*n2.b)-wet*.18,.08,1.);`,
-    norm: `normal=bumpN(normal,-vViewPosition,hgt,mix(.0026,.0050,cloth)*${(o.bump ?? 1).toFixed(2)});`,
-    lit: `
-      float skin=cA_.z; vec3 alb=diffuseColor.rgb;
-      float wrap=smoothstep(-.55,.25,NL)*(1.-smoothstep(-.05,.55,NL));
-      reflectedLight.directDiffuse += S*alb*vec3(1.,.42,.26)*wrap*.24*skin;
-      float back=max(dot(-V,L),0.);
-      float rim=pow(max(1.-NV,0.),3.2);
-      reflectedLight.directDiffuse += S*(alb*.7+.10)*rim*(.12+.95*back*back)*uFuzz*(.4+.6*skin);
-      reflectedLight.directSpecular *= mix(.55,1.,skin);
-      { float ao=${o.face ? "mix(cC_.a,1.,.6)" : "cC_.a"}; ${KEY_SKIN} }
-      // at full strain the veins run like lava and the creases glow
-      float pulse=.65+.35*sin(uTime*9.-vRest.y*7.); float crack=smoothstep(.16,.02,tri(vRest*1.5+.3,vRestN).a)*(1.-cC_.a*.6);
-      totalEmissiveRadiance += skin*uHell*(vec3(2.6,.42,.05)*${o.paint ? "0." : "pow(cA_.w,1.6)"}*pulse*1.3+vec3(1.5,.16,.02)*pow(1.-cC_.a,2.2)*.8*uHell+vec3(2.2,.30,.03)*crack*max(uHell-.55,0.)*1.6);
-      reflectedLight.directDiffuse += alb*vec3(1.6,.28,.08)*pow(max(1.-NV,0.),2.2)*uHell*1.4;`,
-  });
-  // sun-shadowed occlusion: baked AO dims ambient fully and direct partly
-  const inner = m.onBeforeCompile;
-  m.onBeforeCompile = (s) => {
-    inner(s);
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        "#include <aomap_fragment>",
-        `{ float a=${o.face ? "mix(cC_.a,1.,.45)" : "cC_.a"}; reflectedLight.indirectDiffuse*=a*a; reflectedLight.indirectSpecular*=a*a; reflectedLight.directDiffuse*=mix(.45,1.,a); reflectedLight.directSpecular*=mix(.3,1.,a);\n#ifdef USE_CLEARCOAT\nclearcoatSpecularIndirect*=a*a;\n#endif\n}`,
-      )
-      .replace(
-        "#include <lights_physical_fragment>",
-        `#include <lights_physical_fragment>\nmaterial.clearcoat = saturate(wet*.45+cA_.z*uSweat*.06);`,
+    move: move(U, o.paint),
+    mask: uniform(o.face ? 0.35 : (o.contact ?? 1)),
+    paint() {
+      const n1 = tri(rest.mul(2.6), restN).toConst(),
+        n2 = tri(rest.mul(9), restN).toConst(),
+        c = o.paint // a painted skin has its own spots and threads
+          ? mix(T.texture(o.paint.color).rgb, vec3(0.2, 0.085, 0.055), veins.mul(U.uTuck)).mul(
+              n1.r.mul(0.28).add(0.86),
+            )
+          : acol.rgb
+              .clamp()
+              .pow(2.2)
+              .mul(mix(n1.r.mul(0.42).add(0.8), n2.r.mul(0.75).add(0.62), cloth)),
+        base = c.toVar();
+      base.assign(
+        mix(base, base.mul(vec3(1.25, 0.72, 0.68)), U.uFlush.mul(skin).mul(n1.r.add(0.5)).mul(0.8)),
       );
-  };
+      base.mulAssign(mix(vec3(1), vec3(1.05, 0.92, 0.9), skin.mul(shade.oneMinus())));
+      base.assign(
+        mix(
+          base,
+          base.mul(vec3(0.8, 0.86, 1.12)),
+          skin.mul(smoothstep(0.25, 0.55, n1.r).oneMinus()).mul(0.7),
+        ),
+      );
+      T.diffuseColor.rgb.assign(base);
+      height.assign(
+        mix(
+          n2.b.mul(0.5).add(n2.g.mul(0.35).add(n1.g.mul(0.25)).mul(skin)),
+          n2.b.mul(0.9).add(n2.g.mul(0.8)).add(n1.r.mul(0.8)),
+          cloth,
+        ),
+      );
+      wet.assign(skin.mul(U.uSweat).mul(smoothstep(0.4, 0.62, n1.r.add(n2.b.mul(0.25)))));
+      rough.assign(aux.y.clamp().mul(n2.b.mul(0.35).add(0.86)).sub(wet.mul(0.18)).clamp(0.08, 1));
+    },
+    lit(sun) {
+      const { out, L, S, V, NL, NV } = sun,
+        alb = T.diffuseColor.rgb;
+      const wrap = smoothstep(-0.55, 0.25, NL).mul(smoothstep(-0.05, 0.55, NL).oneMinus());
+      out.directDiffuse.addAssign(
+        S.mul(alb)
+          .mul(vec3(1, 0.42, 0.26))
+          .mul(wrap.mul(0.24).mul(skin)),
+      );
+      const back = V.negate().dot(L).max(0).toConst(),
+        rim = NV.oneMinus().max(0).pow(3.2);
+      out.directDiffuse.addAssign(
+        S.mul(alb.mul(0.7).add(0.1)).mul(
+          rim.mul(back.mul(back).mul(0.95).add(0.12)).mul(U.uFuzz).mul(skin.mul(0.6).add(0.4)),
+        ),
+      );
+      out.directSpecular.mulAssign(mix(0.55, 1, skin));
+      if (o.shine || o.U) keyOnSkin(sun, { shine: U.uShine, skin, ao: softer(0.6) });
+      out.directDiffuse.addAssign(
+        alb.mul(vec3(1.6, 0.28, 0.08)).mul(NV.oneMinus().max(0).pow(2.2).mul(U.uHell).mul(1.4)),
+      );
+    },
+    // baked occlusion dims the sky fully and the lamps partly
+    dim({ out, coat }) {
+      const a = softer(0.45).toConst(),
+        sky = a.mul(a).toConst();
+      out.indirectDiffuse.mulAssign(sky);
+      out.indirectSpecular.mulAssign(sky);
+      out.directDiffuse.mulAssign(mix(0.45, 1, a));
+      out.directSpecular.mulAssign(mix(0.3, 1, a));
+      coat.mulAssign(sky);
+    },
+  });
+  m.roughnessNode = rough;
+  m.clearcoatNode = wet.mul(0.45).add(skin.mul(U.uSweat).mul(0.06)).clamp();
+  m.normalNode = bumpN(
+    o.paint ? T.normalMap(T.texture(o.paint.normal)) : T.normalView,
+    T.positionView,
+    height,
+    mix(0.0026, 0.005, cloth).mul(uniform(o.bump ?? 1)),
+  );
+  // at full strain the veins run like lava and the creases glow
+  const pulse = G.time.mul(9).sub(rest.y.mul(7)).sin().mul(0.35).add(0.65),
+    crack = smoothstep(0.02, 0.16, tri(rest.mul(1.5).add(0.3), restN).a)
+      .oneMinus()
+      .mul(shade.mul(-0.6).add(1)),
+    lava = vec3(1.5, 0.16, 0.02)
+      .mul(shade.oneMinus().pow(2.2).mul(0.8).mul(U.uHell))
+      .add(vec3(2.2, 0.3, 0.03).mul(crack.mul(U.uHell.sub(0.55).max(0)).mul(1.6)));
+  m.emissiveNode = skin
+    .mul(U.uHell)
+    .mul(o.paint ? lava : lava.add(vec3(2.6, 0.42, 0.05).mul(veins.pow(1.6).mul(pulse).mul(1.3))));
   m.userData.U = U;
-  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  d.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader
-      .replace(
-        "#include <common>",
-        `#include <common>\nattribute vec4 aux; uniform float uPump; uniform vec3 uJig;`,
-      )
-      .replace(
-        "#include <begin_vertex>",
-        `#include <begin_vertex>\n transformed += normal*aux.x*uPump*.030;`,
-      )
-      .replace("#include <project_vertex>", "transformed+=uJig*aux.x;\n#include <project_vertex>");
-  };
-  m.userData.depth = d;
   return m;
 }

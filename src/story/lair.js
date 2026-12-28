@@ -1,5 +1,6 @@
 // Under the turnip: roots, candles, tea and somebody who holds the whole thing with two claws.
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
+import * as T from "three/tsl";
 import { texture } from "../engine/textures.js";
 import * as P from "../game/poses.js";
 import { G } from "../materials/globals.js";
@@ -9,22 +10,34 @@ import { v } from "../kit/random.js";
 
 const AT = v(0, -200, 0);
 
+/** The painted wall, mirrored past its edges and fading there, with flames that flicker. */
+function wallMaterial() {
+  const { smoothstep, vec2 } = T,
+    m = new THREE.MeshBasicNodeMaterial();
+  m.colorNode = T.Fn(() => {
+    const q = T.uv().sub(0.5).mul(2).add(0.5).toConst(),
+      mirrored = q.mod(2).oneMinus().abs().oneMinus(),
+      c = T.texture(texture("lair", { repeat: false }), mirrored).rgb.toVar(),
+      e = q.sub(0.5).abs().sub(0.42).max(vec2(0)).toConst();
+    c.mulAssign(e.dot(e).mul(-14).exp());
+    const flame = smoothstep(0.55, 0.95, c.r).mul(T.step(c.b, 0.75)),
+      flicker = G.time
+        .mul(9)
+        .add(q.x.mul(60))
+        .sin()
+        .mul(G.time.mul(5.3).add(q.y.mul(40)).sin());
+    c.mulAssign(flame.mul(flicker.mul(0.35).add(0.5)).add(1));
+    return c.mul(c).mul(0.9).add(c.mul(0.35));
+  })();
+  return m;
+}
+
 export class Lair {
   constructor(g) {
     this.g = g;
     const s = (this.group = new THREE.Group());
     s.position.copy(AT);
-    const tex = texture("lair", { repeat: false });
-    const wall = new THREE.Mesh(
-      new THREE.PlaneGeometry(32.4, 21.6),
-      new THREE.ShaderMaterial({
-        uniforms: { tex: { value: tex }, t: G.time },
-        vertexShader:
-          "varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-        fragmentShader:
-          "varying vec2 u; uniform sampler2D tex; uniform float t; void main(){ vec2 q=(u-.5)*2.+.5, m=1.-abs(1.-mod(q,2.)); vec3 c=texture2D(tex,m).rgb; vec2 e=max(abs(q-.5)-.42,0.); c*=exp(-dot(e,e)*14.); float hot=smoothstep(.55,.95,c.r)*step(c.b,.75); c*=1.+hot*(.5+.35*sin(t*9.+q.x*60.)*sin(t*5.3+q.y*40.)); gl_FragColor=vec4(c*c*.9+c*.35,1.); }",
-      }),
-    );
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(32.4, 21.6), wallMaterial());
     wall.position.set(0, 3.9, -2.4);
     s.add(wall);
     const floor = mesh(
@@ -111,10 +124,9 @@ export class Lair {
     k.script = true;
     k.group.position.set(AT.x, AT.y, AT.z - 0.55);
     k.group.rotation.y = k.heading = 0;
-    this.old = { fog: L.fogDen, dust: L.dust, floor: L.floorY };
+    this.old = { fog: L.fogDen, dust: L.dust };
     L.fogDen = 0.0;
     L.dust = 0.004;
-    L.floorY = AT.y;
     g.fx.sun = 0.35;
     g.focus = k.group.position;
     this.pull = 0;
@@ -178,7 +190,6 @@ export class Lair {
     g.cast.hide("krot");
     L.fogDen = this.old.fog;
     L.dust = this.old.dust;
-    L.floorY = this.old.floor;
     g.fx.sun = 1;
     g.focus = null;
   }

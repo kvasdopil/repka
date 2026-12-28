@@ -1,28 +1,56 @@
 import * as THREE from "three";
+import * as T from "three/tsl";
 import { MAT } from "../kit/mats.js";
 import { reseed, rnd, v } from "../kit/random.js";
 import { Batch } from "../kit/shapes.js";
 import { texture } from "../engine/textures.js";
-import { patch } from "../materials/patch.js";
+import { LitMaterial } from "../materials/lit.js";
+import { bumpN, noise } from "../materials/noise.js";
 import { groundH, hash, path, soil } from "./terrain.js";
 
+/** Turf that turns into dug soil where the `soil` of a vertex says so. */
 function groundMaterial() {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.96 });
-  return patch(m, {
-    key: "ground",
-    uniforms: { tSoil: { value: texture("soil") } },
-    vhead: "attribute float soil; varying vec3 vW; varying float vS;",
-    vert: "vW=(modelMatrix*vec4(position,1.)).xyz; vS=soil;",
-    fhead: "uniform sampler2D tSoil; varying vec3 vW; varying float vS; float hgt;",
-    surf: `vec4 n0=texture2D(tNoise,vW.xz*.035), n1=texture2D(tNoise,vW.xz*.21), n2=texture2D(tNoise,vW.xz*.93), n3=texture2D(tNoise,vW.xz*3.1);
-      vec3 t1=texture2D(tSoil,vW.xz*.42).rgb, t2=texture2D(tSoil,vW.zx*.17+.3).rgb; vec3 tx=mix(t1,t2,smoothstep(.35,.65,n1.r)); float lum=pow(dot(tx,vec3(.33)),.5);
-      vec3 dirt=tx*vec3(1.25,1.0,.82)*(.5+1.0*n1.r+.4*n2.g);
-      vec3 turf=mix(vec3(.030,.040,.010),vec3(.115,.070,.022),smoothstep(.36,.62,n0.r))*(.4+.8*n2.r+.4*n3.b);
-      float s=smoothstep(.35,.65,vS+(n2.r-.5)*.5+(n3.g-.5)*.2);
-      diffuseColor.rgb=mix(turf,dirt,s); hgt=mix((n2.r*.5+n2.g*.45+n3.g*.22+n3.b*.1)*.55,lum*2.6+n2.r*.25,s); roughnessFactor=mix(.95,.72+.25*n2.b,s);`,
-    norm: "normal=bumpN(normal,-vViewPosition,hgt,.085);",
-    lit: "",
+  const { mix, smoothstep, vec3 } = T,
+    height = T.property("float", "groundHeight"),
+    rough = T.property("float", "groundRough"),
+    at = T.positionWorld.xz,
+    clay = (uv) => T.texture(texture("soil"), uv).rgb;
+  const m = new LitMaterial({
+    paint() {
+      const n0 = noise(at.mul(0.035)).toConst(),
+        n1 = noise(at.mul(0.21)).toConst(),
+        n2 = noise(at.mul(0.93)).toConst(),
+        n3 = noise(at.mul(3.1)).toConst();
+      const tx = mix(
+          clay(at.mul(0.42)),
+          clay(at.yx.mul(0.17).add(0.3)),
+          smoothstep(0.35, 0.65, n1.r),
+        ).toConst(),
+        dirt = tx.mul(vec3(1.25, 1.0, 0.82)).mul(n1.r.add(n2.g.mul(0.4)).add(0.5)),
+        turf = mix(
+          vec3(0.03, 0.04, 0.01),
+          vec3(0.115, 0.07, 0.022),
+          smoothstep(0.36, 0.62, n0.r),
+        ).mul(n2.r.mul(0.8).add(n3.b.mul(0.4)).add(0.4));
+      const s = smoothstep(
+        0.35,
+        0.65,
+        T.attribute("soil", "float").add(n2.r.sub(0.5).mul(0.5)).add(n3.g.sub(0.5).mul(0.2)),
+      ).toConst();
+      T.diffuseColor.rgb.assign(mix(turf, dirt, s));
+      height.assign(
+        mix(
+          n2.r.mul(0.5).add(n2.g.mul(0.45)).add(n3.g.mul(0.22)).add(n3.b.mul(0.1)).mul(0.55),
+          tx.dot(vec3(0.33)).max(0).sqrt().mul(2.6).add(n2.r.mul(0.25)),
+          s,
+        ),
+      );
+      rough.assign(mix(0.95, n2.b.mul(0.25).add(0.72), s));
+    },
   });
+  m.roughnessNode = rough;
+  m.normalNode = bumpN(T.normalView, T.positionView, height, 0.085);
+  return m;
 }
 
 export function buildGround(scene) {

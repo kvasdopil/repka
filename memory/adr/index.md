@@ -11,7 +11,7 @@ Related documents:
 
 Decisions:
 
-- [0001 Our own renderer on three.js, no game engine](0001-own-renderer-on-three.md): Plain three.js with our own shaders and post chain; the version is pinned. Read this before adding an engine or a framework, or upgrading three.
+- [0001 Our own renderer on three.js, no game engine](0001-own-renderer-on-three.md): Plain three.js with our own shaders; the version is pinned. Read this before adding an engine or a framework, or upgrading three.
 - [0002 The built game runs straight from disk](0002-runs-straight-from-disk.md): Plain scripts and data URIs, no fetch and no modules. Read this before adding an asset or a loader.
 - [0003 Bodies are sculpted by code, and the packed result is committed](0003-bodies-are-sculpted-by-code.md): Python fields in Blender; `models/` in git, raw sculpts not. Read this before changing a body.
 - [0004 Pictures are generated from prompts kept in the repository](0004-pictures-from-prompts.md): One style preamble, sources committed. Read this before adding a picture.
@@ -25,3 +25,4 @@ Decisions:
 - [0012 Recorded audio in Web Audio](0012-recorded-audio.md) covers the instrumental score and effects. Read this before adding a clip.
 - [0013 The posing and the swagger are recorded, the steps are not](0013-poses-from-a-recording.md): Two motion capture clips, turned into our poses ahead of time. Read this before adding a recorded movement.
 - [0014 Ded, Babka, Vnuchka and Zhuchka are generated, then finished by code](0014-a-generated-hero.md): Tripo meshes, `tools/hero.sh`, pictures, what is stiff and what hangs. Read this before changing one of these bodies.
+- [0015 three's WebGPU renderer, its effects, our materials](0015-the-webgpu-renderer.md): WebGPU with WebGL 2 behind it, shaders in TSL, and what keeps the start fast. Read this before touching a shader, an effect or the warm-up.
