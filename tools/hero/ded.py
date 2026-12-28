@@ -26,7 +26,7 @@ skin = np.maximum(smooth((bare & ~grey & ((z > 1.235) | (green < .69))).astype(f
 hair = smooth(((z > 1.60) & ((ax < .16) & (y < .02) & ((green > .74) | (z < 1.72)) & ~((z > 1.83) & (green < .74)) | (z > 1.88) & (green > .7))).astype(float), 2); skin = skin * (1 - hair)
 beard = ss(-.06, -.10, y) * ss(.17, .12, ax) * ss(1.50, 1.56, z) * (hair > .3)
 # --- weights
-W, near, rest = limbs(1.29, (ax > .5) & (abs(z - .9) < .03), np.interp(z, [1.29, 1.45, 1.60, 1.70], [.345, .315, .27, .24]) + .03 * ss(.3, .7, pelt), less=.25 * ss(.3, .7, pelt))
+W, near, rest = limbs(1.29, (ax > .5) & (abs(z - .9) < .03), np.interp(z, [1.29, 1.45, 1.60, 1.70], [.345, .315, .27, .24]) + .03 * ss(.3, .7, pelt), less=.25 * ss(.3, .7, pelt), groin=(.98, .70))  # the generator hung his belt and belly on the thighs: in the splits they pulled the waist into a point
 w = W0 / W0.sum(1, keepdims=True); head = np.maximum(w[:, BID["head"]] + w[:, BID["neck"]] * .5, beard * (.35 + .65 * ss(1.56, 1.74, z)))
 head = np.maximum(head, ss(1.78, 1.84, z)); head *= ss(.20, .12, y + (1.9 - z) * .3); head *= ss(.24, .15, ax) * (1 - ss(.35, .65, pelt) * ss(1.86, 1.80, z))
 W = trunk(W, rest, near, waist=(.92, 1.08), ribs=(1.12, 1.30), head=head, clav=ss(.10, .30, ax) * ss(1.30, 1.50, z) * .8, neck=ss(1.64, 1.74, z) * ss(.22, .1, ax) * .6)

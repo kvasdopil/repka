@@ -18,7 +18,7 @@ face = ss(1.745, 1.775, z) * ss(.03, .0, y) * ss(.105, .085, ax) * ((r - g < .22
 skin = smooth(np.maximum(((arm > .5) & (z > 1.245) & (ax > .27) & (z < 1.60) | (ax > .36) & (z < 1.045)).astype(float) * (1 - ss(.3, .6, pan)), face), 1)
 hair = smooth(((light > .42) & (abs(r - b) < .10) & (z > 1.55) & (y < .10) & (ax > .075) & (ax < .17)).astype(float), 1) * (1 - skin)
 # --- weights
-W, near, rest = limbs(1.30, (ax > .42) & (abs(z - .95) < .03), np.interp(z, [1.30, 1.45, 1.60, 1.70], [.315, .285, .25, .23]))
+W, near, rest = limbs(1.30, (ax > .42) & (abs(z - .95) < .03), np.interp(z, [1.30, 1.45, 1.60, 1.70], [.315, .285, .25, .23]), groin=(1.14, .86))
 # the head ends at the collar; braids and the tail of the scarf leave it slowly and lie down on the chest
 braid = np.maximum(hair, ss(.07, .12, ax) * ss(.17, .15, ax) * (z < 1.80) * (y < 0)); head = np.where(braid > .3, ss(1.60, 1.84, z), ss(1.735, 1.79, z))
 head = np.where((y > .08) & (z < 1.85), ss(1.66, 1.86, z), head) * (1 - ss(.2, .6, pan))

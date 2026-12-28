@@ -30,8 +30,8 @@ def smooth(a, times, keep=.4):
     return a[:, 0] if flat else a
 
 
-def limbs(armpit, seed, line, less=0.):
-    """Arms and legs by the generator's weights. Returns them, what hangs below the armpit together with a hand, and what is left for the trunk."""
+def limbs(armpit, seed, line, less=0., groin=None):
+    """Arms and legs by the generator's weights; `groin` is where the legs end, from none of them to all. Returns them, what hangs below the armpit together with a hand, and what is left for the trunk."""
     W = np.zeros_like(W0); w = W0 / W0.sum(1, keepdims=True); W[:, limb] = w[:, limb]
     # below the armpit an arm is whatever hangs together with the hand; the clothes next to it are not
     low = z < armpit; near = seed.copy()
@@ -40,6 +40,7 @@ def limbs(armpit, seed, line, less=0.):
         if not m.any(): break
         near[a[m]] = near[b[m]] = True
     W[:, arms] *= (near | ~low)[:, None]; W[np.ix_(near, legs)] = 0
+    if groin: W[:, legs] *= ss(*groin, z)[:, None]
     W[near] /= np.maximum(W[near][:, arms].sum(1, keepdims=True), 1e-6)
     # above it the arm begins outside a line from the armpit to the top of the shoulder: ribs stay with the trunk
     W[:, arms] *= np.where(near, 1, ss(-.085, .055, ax - line))[:, None]; W[:, arms] *= (1 - np.broadcast_to(less, n))[:, None]

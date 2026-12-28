@@ -48,4 +48,5 @@ In the studio (`index.html#view-<name>`), then in the yard, in that person's exe
 - Eyes: deep enough that the lids cut them, and visible when calm.
 - Arms up: shoulders do not sink, nothing stiff goes through the head, no tear at the armpit.
 - Bent forward: trousers do not come through what lies over them.
+- The splits and a deep squat, also for people who never do them: the belt stays as wide as it was. The generator hangs belt and belly on the thighs, and then the waist is pulled into a point; `groin` in `limbs()` says where the legs end.
 - Hands: closed on iron, and lying on something when the arms are folded.
