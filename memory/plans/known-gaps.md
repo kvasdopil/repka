@@ -25,5 +25,6 @@ Related documents:
 
 ## Not decided
 
+- **Who gets the next body.** Внучка, Жучка, Кошка, Мышка and Крот are still sculpted by code and look plainer next to Ded and Babka ([how it is done](../spec/project/generated-bodies.md)).
 - **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body and his walk have terms of their own: public, not for commercial use ([ADR 0014](../adr/0014-a-generated-hero.md)).
 - **The bear on Ded's shoulder.** Its muzzle is a lump: the generator gave it no eyes and no teeth.

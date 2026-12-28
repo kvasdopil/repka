@@ -9,6 +9,8 @@ Status: Active (2026-12-28)
 - They are the only bodies with pictures of their own (`look.paint`). Everybody else keeps colours in the points and noise in the shader.
 - His hair and beard are sculpted. Strands stand in for the beard only while he hangs by it: the sculpted one goes down his throat for that time.
 
+How it is done, step by step, is in [Generated bodies](../spec/project/generated-bodies.md).
+
 ## Why
 
 - Cloth, leather, a pelt, frying pans and an old face are what distance fields are worst at, and these two are on the screen most of the time.
