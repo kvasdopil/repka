@@ -2,7 +2,7 @@
 
 Status: Active (2026-12-28)
 
-How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka and Zhuchka came this way.
+How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka and Koshka came this way.
 
 Related documents:
 
@@ -12,10 +12,13 @@ Related documents:
 
 ## Draw
 
+- Watch the character in the original clip first and put the sheet next to it. The first Koshka was paid for before that and came out a tidy cat in red trousers instead of a thing from hell. Frames of the clip stay out of the repository and out of the generator.
 - One sheet with the same person from the front, the side and the back: `use: "turn"` in `art/prompts.json`, the result in `art/refs` (see `babka-turn.jpg`). Cut it into three square pictures, one view each.
 - The light has to be flat and white. Whatever glows in the drawing ends up painted on the skin.
 - Arms away from the body, legs apart, hands open and empty, eyes in clear sockets, mouth closed.
-- Draw the front face large and even: when the generator blurs it, the game paints the face from this sheet.
+- Draw the front face large and even: when the generator blurs it, the game paints the face from this sheet, or from a portrait drawn for that alone (`use: "face"`).
+- Bulk is described as armour, not as roundness: "a chest like two barrels" gave a cat breasts, "flat slabs of armour plate" did not.
+- A person with a tail lets it hang straight down, clear of the legs. The scripts lift it.
 - A strong woman comes out as a man unless the prompt says her age, a feminine face and the shape of her jaw and brows. Make several sheets and choose.
 - Nothing hangs free: braids tucked in, no long skirt. What is stiff stays away from the head and the elbows.
 - An animal stands on all four legs in all three views, with its back level, daylight between the legs and a short tail. Its mouth is drawn a little open, or there will be nothing inside to open: tongue and fangs have to be there.
@@ -31,7 +34,7 @@ In Tripo Studio, by hand in a browser or through its MCP server (`https://msapi.
 | Rig        | Mixamo skeleton; people only                                                             | 20      |
 | Export     | GLB, 4K texture, with the skeleton                                                       | free    |
 
-Vnuchka and Zhuchka were made through the server; Ded and Babka in the browser. The same steps there:
+Vnuchka, Zhuchka and Koshka were made through the server; Ded and Babka in the browser, and the account behind the server does not hold them. The same steps there:
 
 1. `tripo_create_image_upload_grant` and a PUT for each view, then `tripo_multiview_to_model` (v3.5, 4K, PBR, baked light removed).
 2. `tripo_smart_low_poly_model` (10 000 quads, with baking), then `tripo_rig_model` (biped, Mixamo). An animal skips the rig.
@@ -44,12 +47,26 @@ The GLB goes to `models/source/<name>.glb` and is committed, 5 to 20 MB each: wi
 ## Fit
 
 1. `tools/hero/unpack.py`: a line with the scale and the shift. The body becomes 2 m high, soles at zero, middle at `x = 0`.
-2. `tools/hero/face.py`: only when the face is blurred. A line in `SHEETS` says where the crown, brows, pupils, nostrils, mouth and chin are on the sheet in `art/refs` and on the body. The face then gets a strip of its own on the picture, painted from the sheet. A sharper texture from Tripo costs credits, and its full mesh had the same soft face.
+2. The face, see [below](#a-sharp-face).
 3. `tools/hero/<name>.py`: which bone moves what, and the numbers of the stance. Start from `babka.py`; `body.py` and `skeleton.py` are shared.
 4. `tools/hero/paint.py`: a function with the person's name, also when the picture needs no repair.
 5. `tools/pack-art.mjs`: both pictures in `SKINS`.
 6. `src/characters/looks.js`: `paint`, `fuzz: 0`, and the size of the pupil. `drawnEyes` when the painted eyes look better than the balls. Strands that `src/characters/hair.js` grew on the sculpted body go away.
 7. `tools/hero.sh <name>`, then `npm run build -- art`.
+
+### A sharp face
+
+The generator gives a face about one percent of a 4096 picture, and the game halves the picture. Tripo has nothing sharper: 4096 is the largest texture it made, and the full mesh has the same soft face.
+
+- `tools/hero/enlarge.py` gives the face a strip of its own on top of the picture. A line in `FACES` holds the box round it. That alone keeps every pixel the generator painted, which is enough for Koshka's lines and hardly shows on a wrinkled face.
+- `tools/hero/portrait.py` lays a large portrait on that strip (Ded, Babka). Draw it with `use: "face"`: exactly from the front, flat light, three at once, and take the one whose proportions are closest. `FACES` pairs about 25 marks on the body with the same spots on the portrait, and an outline says how far it goes. Broad tones stay as they were; pores, wrinkles and hairs come from the portrait, into the colour and into the relief. The painted pupils have to lie under the balls of the eyes, or a second pair shows on the cheeks.
+- `tools/hero/face.py` is the older way, for Vnuchka alone: it paints from the front view of her sheet.
+
+### A person with a tail
+
+- The name goes into `TAILED` in `skeleton.py`: fingers and a tail of six bones. `koshka.py` bends the tail from the line it hangs on to the line it is worn on (`HUNG`, `WORN`).
+- `turn` in `eyes()` turns the eyes outwards on a face as narrow as a wedge; `ember` in `looks.js` is the fire that never goes out.
+- Black fur comes out grey and turns brown in a low sun; `paint.py` brings it down to soot.
 
 ### An animal
 

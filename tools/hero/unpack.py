@@ -4,14 +4,14 @@ import bpy, json, struct, numpy as np
 from place import SOURCE, WHO, at
 from skeleton import BID, BONES, THEIRS
 # what stands the mesh on the ground at our height, and how far round a point its colour is looked up, in pixels
-SCALE, SHIFT, SPREAD = {"ded": (2.0874, (.0106, .0134, -.0266), (-8, -3, 0, 3, 8)), "babka": (2 / .98014, (-.004, 0, 0), (-6, -2, 2, 6)), "vnuchka": (2 / .998047, (0, 0, 0), (-4, 0, 4)), "zhuchka": (1.563, (0, 0, 0), (-4, 0, 4))}[WHO]
+SCALE, SHIFT, SPREAD = {"ded": (2.0874, (.0106, .0134, -.0266), (-8, -3, 0, 3, 8)), "babka": (2 / .98014, (-.004, 0, 0), (-6, -2, 2, 6)), "vnuchka": (2 / .998047, (0, 0, 0), (-4, 0, 4)), "zhuchka": (1.563, (0, 0, 0), (-4, 0, 4)), "koshka": (2, (0, .24, 0), (-4, 0, 4))}[WHO]
 raw = open(SOURCE, "rb").read(); size = struct.unpack("<I", raw[12:16])[0]; J = json.loads(raw[20:20 + size]); B = raw[28 + size:]
 def accessor(i):
     A = J["accessors"][i]; v = J["bufferViews"][A["bufferView"]]
     kind = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}[A["componentType"]]; wide = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}[A["type"]]
     return np.frombuffer(B, kind, A["count"] * wide, v.get("byteOffset", 0) + A.get("byteOffset", 0)).reshape(-1, wide)
 def blender(q):
-    if WHO in ("vnuchka", "zhuchka"): q = np.stack([-q[..., 2], q[..., 1], q[..., 0]], -1)  # Tripo's connector lets a body look along x, its web page along z
+    if WHO in ("vnuchka", "zhuchka", "koshka"): q = np.stack([-q[..., 2], q[..., 1], q[..., 0]], -1)  # Tripo's connector lets a body look along x, its web page along z
     return np.stack([q[..., 0], -q[..., 2], q[..., 1]], -1) * SCALE + np.array(SHIFT, float)
 part = J["meshes"][0]["primitives"][0]; at_ = part["attributes"]; P = accessor(at_["POSITION"]).astype(float); uv = accessor(at_["TEXCOORD_0"]).astype(float); I = accessor(part["indices"]).reshape(-1, 3).astype(int)
 skin = J["skins"][0] if "skins" in J else None  # a beast comes without a skeleton
@@ -31,6 +31,7 @@ if WHO == "ded":  # flakes that hang in the air next to him; loose things on Bab
     for k in np.unique(piece):
         m = piece == k
         if m.sum() < 60 and np.ptp(V[m], axis=0).min() < .01: crumb |= m
+if WHO == "koshka": crumb = (piece != np.unique(piece)[np.argmax([(piece == k).sum() for k in np.unique(piece)])]) & (V[:, 1] > .4)  # a tuft of fur under the end of her tail
 t = same[I]; I = I[~crumb[t].any(1) & (t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
 used = np.unique(same[I]); new = -np.ones(len(V), int); new[used] = np.arange(len(used)); V = V[used]; vi = new[same[I]].ravel(); n = len(V)
 corner = np.stack([uv[I.ravel(), 0], 1 - uv[I.ravel(), 1]], 1); piece = np.unique(piece[used], return_inverse=True)[1].ravel()

@@ -46,7 +46,15 @@ export const LOOKS = {
     eye: [1, 0.25, 0.04],
     pupil: 1.15,
   },
-  koshka: { iris: [0.42, 0.5, 0.05], scale: 1.86, sweat: 0.7, fuzz: 0.45, eye: [1, 0.25, 0.04] },
+  koshka: {
+    paint: "koshka",
+    iris: [0.42, 0.5, 0.05],
+    scale: 1.86,
+    sweat: 0.7,
+    fuzz: 0,
+    eye: [1, 0.86, 0.42],
+    ember: 0.3, // her eyes never go out
+  },
   myshka: { iris: [0.35, 0.03, 0.03], scale: 0.62, sweat: 0.35, fuzz: 0.9, eye: [1, 0.25, 0.04] },
   krot: { scale: 2.3, sweat: 1.0, fuzz: 0.35, eye: [1, 0.25, 0.04] },
   repka: { iris: [0.25, 0.1, 0.02], scale: 1.9, sweat: 0.5, fuzz: 0.6, eye: [1, 0.25, 0.04] },

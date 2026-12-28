@@ -3,7 +3,8 @@ import numpy as np
 from place import WHO
 
 FINGERS = ("thumb", "index", "middle", "ring", "pinky")
-BEAST = WHO in ("zhuchka",)  # on four paws: the hands are the front ones, there are no fingers but a tail
+BEAST = WHO in ("zhuchka",)  # on four paws: the hands are the front ones, there are no fingers
+TAILED = BEAST or WHO in ("koshka",)  # the generator gives nobody a tail
 PARENT = {"spine": "hips", "chest": "spine", "neck": "chest", "head": "neck", "jaw": "head"}
 THEIRS = {"Hips": "hips", "Spine": "spine", "Spine1": "chest", "Spine2": "chest", "Neck": "neck", "Head": "head", "HeadTop_End": "head", "neutral_bone": "hips"}
 SIDES = {"L": "Left", "R": "Right"}
@@ -14,7 +15,7 @@ for s, side in SIDES.items():
     for f in () if BEAST else FINGERS:
         PARENT.update({f"{f}0{s}": f"hand{s}", f"{f}1{s}": f"{f}0{s}", f"{f}2{s}": f"{f}1{s}"})
         THEIRS.update({f"{side}Hand{f.capitalize()}{i}": f"{f}{min(i, 3) - 1}{s}" for i in range(1, 5)})
-if BEAST: PARENT.update({f"tail{i}": f"tail{i - 1}" if i else "hips" for i in range(6)})
+if TAILED: PARENT.update({f"tail{i}": f"tail{i - 1}" if i else "hips" for i in range(6)})
 BONES = ["hips", *PARENT]
 BID = {b: i for i, b in enumerate(BONES)}
 

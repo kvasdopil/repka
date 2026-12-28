@@ -130,18 +130,17 @@ export function addHair(actor) {
     );
     fuzz(15000, 0.022, [0.16, 0.13, 0.11], 0.5);
   } else if (n === "koshka" || n === "myshka") {
-    const w = [],
-      k = n === "koshka" ? 1 : 0.72;
-    for (let i = 0; i < 22; i++) {
+    const cat = n === "koshka",
+      root = cat ? new V3(...actor.meta.lip).sub(c) : new V3(0.034 * 0.72, -0.022, 0.112),
+      w = [];
+    for (let i = 0; i < (cat ? 14 : 22); i++) {
       const s = i % 2 ? 1 : -1,
         j = Math.floor(i / 2);
       w.push({
         ...strand(
-          c
-            .clone()
-            .add(new V3(s * 0.034 * k, -0.022 - (j % 4) * 0.005, n === "koshka" ? 0.092 : 0.112)),
+          c.clone().add(new V3(s * root.x, root.y - (j % 4) * 0.005, root.z)),
           new V3(s, 0.15 - (j % 5) * 0.11, 0.35),
-          rnd(0.13, 0.22) * k,
+          rnd(0.13, 0.22) * 0.72,
           { seg: 7, grav: 0.18, curl: 0, c },
         ),
         r: 0.8,
@@ -152,33 +151,14 @@ export function addHair(actor) {
       {
         color: lin(0.75, 0.7, 0.62),
         tip: lin(0.98, 0.95, 0.9),
-        width: 0.0014,
+        width: cat ? 0.001 : 0.0014,
         sway: 0.15,
         back: 2.4,
       },
       "head",
       false,
     );
-    fuzz(
-      n === "koshka" ? 16000 : 15000,
-      n === "koshka" ? 0.02 : 0.021,
-      n === "koshka" ? [0.012, 0.01, 0.012] : [0.12, 0.1, 0.1],
-      n === "koshka" ? 0.5 : 0.55,
-      (p) => p.y > 0.12,
-    );
-    if (n === "koshka")
-      addTatters(
-        actor,
-        "hips",
-        4,
-        0.1,
-        R.hips.y + 0.04,
-        [0.19, 0.17],
-        lin(0.46, 0.025, 0.03),
-        0.024,
-        0.34,
-        0.5,
-      );
+    if (!cat) fuzz(15000, 0.021, [0.12, 0.1, 0.1], 0.55, (p) => p.y > 0.12);
   } else if (n === "krot") fuzz(9000, 0.022, [0.03, 0.03, 0.04], 0.8, (p) => p.y > 0.2);
   else if (n === "gus") fuzz(9000, 0.03, [0.12, 0.12, 0.11], 0.5, (p) => p.y > 0.5);
   else if (n === "repka") actor.leaves(new V3(0, R.hips.y + 0.9, 0), "chest", 1.0);

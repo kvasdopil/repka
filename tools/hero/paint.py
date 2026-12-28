@@ -48,6 +48,16 @@ def zhuchka():
     low = (z < 1.026)[tris].sum(1); rgb[fill((low > 0) & (low < 3) & ((y > -.67) & (y < -.58) & (abs(x - .012) < .066) & (z > 1.0) & (z < 1.08))[tris].all(1))] = (.10, .03, .035)
     m = metal & ~hair; rgb[m] = np.clip(rgb[m] * (1 + .7 * ss(.50, .36, tone[m]))[:, None], 0, 1)  # the coat at the edge of the iron stays as it is
     return fill(((np.hypot(x - .01, z - .62) < .14) & (y < -.40) & (piece == np.bincount(piece).argmax()))[tris].all(1))  # the outline of the kettlebell is pressed into her chest
+def koshka():
+    """Black fur came out dark grey and turns brown in a low sun: all but her cloth, eyes and shackles is brought down to soot. Her fangs get lost in the shade of the muzzle, so they are painted bone white."""
+    def cover(m):
+        mask = np.zeros((h, w), bool)
+        for q in uv.reshape(-1, 3, 2)[m[vi.reshape(-1, 3)].all(1)]:
+            if (p := pixels(q, w, h, .05, 1)) is not None: mask[p[0], p[1]] = True
+        return mask
+    rgb = px[..., :3]; tone = rgb.mean(-1); red = rgb[..., 0] - rgb[..., 1]; iron = cover(piece != np.bincount(piece).argmax()); mouth = cover((ax < .055) & (z > 1.695) & (z < 1.755) & (y < -.15))
+    fur = ((1 - ss(.08, .16, red)) * (1 - ss(.30, .42, tone)) * ~iron)[..., None]; fang = (mouth * ss(.27, .36, tone))[..., None]
+    rgb[:] = rgb * (1 - fur) + tone[..., None] * np.array([.50, .49, .55]) * fur; rgb[:] = rgb * (1 - fang) + np.array([.93, .88, .74]) * fang
 def store(px, kind):
     o = bpy.data.images.new("o", w, h); o.pixels.foreach_set(px.ravel()); o.filepath_raw = painted(kind); o.file_format = "JPEG"; o.save(filepath=painted(kind), quality=95)
 smooth = globals()[WHO](); store(px, "color")  # it may return pixels without small forms

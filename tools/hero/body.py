@@ -128,11 +128,11 @@ def shade(P, N):
     return smooth(ao, 1, .6)
 
 
-def eyes(stance, middle, apart, height, deep, r, tilt):
-    """An eye sits `deep` behind the skin of its socket, so that the lids cut it."""
+def eyes(stance, middle, apart, height, deep, r, tilt, turn=0):
+    """An eye sits `deep` behind the skin of its socket, so that the lids cut it. `turn` lets it look aside, on a face as narrow as a wedge."""
     t = tree(V)
     def socket(a): return a, t.ray_cast(Vector((a, -1, height)), Vector((0, 1, 0)))[0].y + deep, height
-    return [dict(c=stance.spot(socket(middle + s * apart)), r=r, tilt=s * tilt) for s in (1, -1)]
+    return [dict(c=stance.spot(socket(middle + s * apart)), r=r, tilt=s * tilt, **({"turn": s * turn} if turn else {})) for s in (1, -1)]
 
 
 class Part: pass

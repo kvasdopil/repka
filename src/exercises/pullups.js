@@ -215,16 +215,18 @@ export async function pullups(g) {
   });
   cat.group.position.copy(land);
   g.tick.delete(nap);
-  cat.pose.set(P.kneel(cat.rig));
+  cat.pose.set(P.pounce(cat.rig));
+  cat.group.rotation.y = -0.7; // the arm behind her is seen against the sky, not against the shed
   g.fx.impact(land, 1.3, 2.4);
   ui.shout("На четыре лапы!");
+  const upright = g.cam.portrait(); // too narrow for Ded beside her
   g.cam.frame(
-    [land.x - 1.4, land.y + 1.0, land.z + 5.4],
-    [land.x - 1.2, land.y + 1.7, land.z],
-    40,
+    [land.x - 0.3, land.y + 0.65, land.z + 6],
+    [land.x + (upright ? 0.15 : -0.9), land.y + 1.7, land.z],
+    upright ? 58 : 42,
     { cut: true },
   );
-  await g.wait(1.5);
+  await g.wait(2.6); // the shout covers her for the first half
   await g.grow(1800);
   await g.cut(() => {
     st.leave();

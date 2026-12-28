@@ -94,17 +94,6 @@ export const mostMuscular = (r, k = 1) => {
   );
 };
 
-/** The same for a body whose hands are one lump each. */
-export const armsCrossed = (r) => {
-  const a = r.rest.armL;
-  return r.over(lats(r), {
-    hL: [-0.22, a.y - 0.26, 0.42],
-    hR: [0.2, a.y - 0.34, 0.4],
-    eB: [1, -0.35, 0.15],
-    shrug: 0.1,
-    fist: 0.4,
-  });
-};
 /** Arms folded by somebody who has fingers: the left forearm rests on the right one, its hand on the biceps; the right hand is tucked under the left elbow. */
 export const armsFolded = (r) => {
   const a = r.rest.armL;
@@ -448,6 +437,36 @@ export const kneel = (r) =>
     tR: [0.9, 0, 0],
     kB: [0.5, 0.2, 1],
   });
+/** The landing of a hero: a knee and the right fist in the ground, the left arm flung out behind, the eyes up. */
+export const pounce = (r) => {
+  const p = r.over(kneel(r), {
+      hip: [0, 0.41, -0.12],
+      hipR: [0.5, 0, 0],
+      spine: [0.28, 0.16, 0],
+      chest: [0.18, 0.26, 0.2],
+      neck: [-0.35, -0.16, -0.1],
+      head: [-0.55, -0.26, -0.1],
+      fL: [r.rest.footL.x + 0.2, r.rest.footL.y, 0.34],
+      fR: [r.rest.footR.x - 0.06, 0.14, -0.6],
+      tR: [1.2, 0, 0],
+      kL: [0.8, 0.2, 1],
+      kR: [-0.5, -0.5, 1],
+      eR: [-1, 0.35, -0.2],
+      eL: [0.3, 1, -0.2],
+      palms: 0,
+      shrug: 0.2,
+    }),
+    back = [0.62, 0.34, -0.7], // where the free arm points; about as long as one, so it is nearly straight
+    { l1, l2 } = r.limb.armL,
+    a = r.shoulder(p, "L").toArray();
+  r.grip(p, "R", [-0.16, 0.07, 0.48], [0.8, 0, 0.6], [0, -1, 0]);
+  return r.over(p, {
+    hL: a.map((x, i) => x + back[i] * (l1 + l2) * 0.95),
+    gL: [-0.3, -1, -0.2],
+    dL: back,
+    fist: 1,
+  });
+};
 /** Fists up on both sides, roaring at the sky. */
 export const roar = (r) => {
   const a = r.rest.armL;

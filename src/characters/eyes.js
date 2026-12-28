@@ -173,7 +173,7 @@ export function addEyes(actor) {
   for (const e of actor.meta.eyes) {
     const m = new THREE.Mesh(geo, actor.eyeM);
     m.scale.set(...e.r);
-    m.rotation.z = e.tilt;
+    m.rotation.set(0, e.turn ?? 0, e.tilt);
     const h = new THREE.Group();
     h.add(m);
     const g = new THREE.Mesh(F, eyeGlow());

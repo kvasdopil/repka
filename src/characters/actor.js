@@ -204,10 +204,12 @@ export class Actor {
       (this.fireNow = damp(this.fireNow ?? 0, this.fire, 4, dt)) *
       (0.9 + 0.12 * Math.sin(t * 13 + this.phase) * Math.sin(t * 7.3));
     this.U.uHell.value = Math.max(0, f - 0.12);
+    const ember = this.look.ember ?? 0, // eyes that never go out
+      glow = Math.max(f, ember);
     if (this.eyeU) {
-      this.eyeU.uFire.value = f;
+      this.eyeU.uFire.value = glow;
       const bl = (t * 0.27 + this.phase) % 1;
-      this.eyeU.uLid.value = f < 0.1 && bl < 0.035 ? 1 : 0;
+      this.eyeU.uLid.value = glow < 0.1 && bl < 0.035 ? 1 : 0;
       this.eyeU.uLook.value.set(
         (this.lk?.[0] ?? 0) * 0.25 + Math.sin(t * 0.7 + this.phase) * Math.sin(t * 0.31) * 0.1,
         -0.02,
@@ -215,8 +217,8 @@ export class Actor {
     }
     if (this.look.drawnEyes) sinkEyes(this, f);
     for (const q of this.glow) {
-      q.visible = f > 0.03;
-      q.material.userData.U.uPow.value = Math.min(1.7, f * 1.25);
+      q.visible = glow > 0.03;
+      q.material.userData.U.uPow.value = Math.min(1.7, Math.max(f * 1.25, ember * 0.18)); // a slit has to stay a slit
       q.material.userData.U.uVel.value.lerp(this.sways.headhair.vel, 0.2);
     }
   }

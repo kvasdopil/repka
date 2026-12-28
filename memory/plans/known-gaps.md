@@ -23,10 +23,11 @@ Related documents:
 - **Babka in the yard** has the sun behind her, so her front is dark. She does not carry a light of her own as Ded does ([ADR 0011](../adr/0011-the-hero-carries-his-light.md)).
 - **Vnuchka's portrait** next to her lines still has long loose hair; her body wears a braid.
 - **Zhuchka on the kennel** stands wider than its roof: from the side her hind paws are in the air. The sculpted body did the same.
-- **Ded's hair and pelt** show their large triangles when the camera is within a metre.
+- **Ded's hair and pelt** show their large triangles when the camera is within a metre, and next to his face they look soft. A few white dots flicker at the corner of his mouth and under the brows.
+- **Koshka's portrait** next to her lines is still a big ordinary cat with a neck; her tail shows its facets where it bends.
 
 ## Not decided
 
-- **Who gets the next body.** Кошка, Мышка and Крот are still sculpted by code and look plainer next to Ded, Babka, Vnuchka and Жучка ([how it is done](../spec/project/generated-bodies.md)).
-- **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body and his walk have terms of their own: public, not for commercial use. The terms of Vnuchka's and Zhuchka's bodies depend on the plan of the Tripo account they were made with, and nobody has looked that up ([ADR 0014](../adr/0014-a-generated-hero.md)).
+- **Who gets the next body.** Мышка and Крот are still sculpted by code and look plainer next to the others ([how it is done](../spec/project/generated-bodies.md)).
+- **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body and his walk have terms of their own: public, not for commercial use. The terms of Vnuchka's, Zhuchka's and Koshka's bodies depend on the plan of the Tripo account they were made with, and nobody has looked that up ([ADR 0014](../adr/0014-a-generated-hero.md)).
 - **The bear on Ded's shoulder.** Its muzzle is a lump: the generator gave it no eyes and no teeth.

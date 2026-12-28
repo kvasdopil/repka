@@ -11,7 +11,7 @@ export const HOME = {
   babka: { x: SPOT.press.x, z: SPOT.press.z, face: 0.45, pose: P.handsOnHips },
   vnuchka: { x: 9.4, z: -3.6, face: -0.3, pose: P.lats },
   zhuchka: { x: 15.4, z: -2.0, face: -0.7 },
-  koshka: { x: 1.4, z: -6.9, face: 0.1, pose: P.armsCrossed },
+  koshka: { x: 1.4, z: -6.9, face: 0.1, pose: P.armsFolded },
   myshka: { x: SPOT.stump.x + 1.0, z: SPOT.stump.z + 0.9, face: 0.9, pose: P.lats },
 };
 
