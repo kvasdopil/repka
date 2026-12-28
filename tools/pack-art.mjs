@@ -15,6 +15,13 @@ const UI = {
   medals2: 900,
   poster: 1536,
 };
+// portraits drawn one by one, laid into the frames of the two sheets: the sheet, the cell, the radius of the hole
+const BUSTS = {
+  vnuchka: ["medals", 2, 204],
+  koshka: ["medals", 4, 204],
+  myshka: ["medals", 5, 204],
+  krot: ["medals2", 0, 197],
+};
 const SCENE = {
   soil: [1024, 74],
   bark: [1024, 74],
@@ -70,6 +77,40 @@ async function leafAtlas(find) {
   return sharp({ create: { width: 4 * W, height: H, channels: 3, background: "#000" } })
     .composite(parts.flat())
     .jpeg({ quality: 84, mozjpeg: true })
+    .toBuffer();
+}
+
+/** A sheet of medallions with the new faces in the old iron. */
+async function medals(find, sheet) {
+  const CELL = 512,
+    pieces = Object.entries(BUSTS).filter(([, [s]]) => s === sheet);
+  return sharp(find(sheet))
+    .composite(
+      await Promise.all(
+        pieces.map(async ([n, [, cell, r]]) => {
+          const d = r * 2,
+            // the frame throws a shadow on the painting, which also hides the seam
+            lid = Buffer.from(
+              `<svg width="${d}" height="${d}"><radialGradient id="g"><stop offset="0.9" stop-opacity="0"/><stop offset="1" stop-opacity="0.6"/></radialGradient><rect width="${d}" height="${d}" fill="url(#g)"/></svg>`,
+            ),
+            hole = Buffer.from(
+              `<svg width="${d}" height="${d}"><circle cx="${r}" cy="${r}" r="${r - 0.5}"/></svg>`,
+            );
+          return {
+            input: await sharp(find(`bust-${n}`))
+              .resize(d, d)
+              .ensureAlpha()
+              .modulate({ brightness: 1.15, saturation: 0.92 }) // the older ones stand before lighter gold
+              .composite([{ input: lid }, { input: hole, blend: "dest-in" }])
+              .png()
+              .toBuffer(),
+            left: (cell % 3) * CELL + 255 - r,
+            top: Math.floor(cell / 3) * CELL + 255 - r,
+          };
+        }),
+      ),
+    )
+    .png()
     .toBuffer();
 }
 
@@ -134,8 +175,8 @@ export async function packArt(root, dist) {
     ["png", "jpg"].map((e) => path.join(src, `${n}.${e}`)).find((f) => fs.existsSync(f));
 
   await Promise.all(
-    Object.entries(UI).map(([n, w]) =>
-      sharp(find(n))
+    Object.entries(UI).map(async ([n, w]) =>
+      sharp(n.startsWith("medals") ? await medals(find, n) : find(n))
         .resize({ width: w, withoutEnlargement: true })
         .webp({ quality: 84, alphaQuality: 90 })
         .toFile(path.join(img, `${n}.webp`)),

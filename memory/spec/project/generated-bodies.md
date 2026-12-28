@@ -56,6 +56,7 @@ The GLB goes to `models/source/<name>.glb` and is committed, 5 to 20 MB each: wi
 5. `tools/pack-art.mjs`: both pictures in `SKINS`.
 6. `src/characters/looks.js`: `paint`, `fuzz: 0`, and the size of the pupil. `drawnEyes` when the painted eyes look better than the balls. Strands that `src/characters/hair.js` grew on the sculpted body go away.
 7. `tools/hero.sh <name>`, then `npm run build -- art`.
+8. The round portrait next to the lines, when it no longer looks like the body: a picture with `use: "bust"` and a line in `BUSTS` of `tools/pack-art.mjs`. The head, ears included, has to stay well inside the circle.
 
 ### A sharp face
 

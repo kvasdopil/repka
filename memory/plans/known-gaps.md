@@ -21,12 +21,9 @@ Related documents:
 
 - **Babka's shirt** tears a little at the armpit from behind when both arms are up.
 - **Babka in the yard** has the sun behind her, so her front is dark. She does not carry a light of her own as Ded does ([ADR 0011](../adr/0011-the-hero-carries-his-light.md)).
-- **Vnuchka's portrait** next to her lines still has long loose hair; her body wears a braid.
 - **Zhuchka on the kennel** stands wider than its roof: from the side her hind paws are in the air. The sculpted body did the same.
 - **Ded's hair and pelt** show their large triangles when the camera is within a metre, and next to his face they look soft. A few white dots flicker at the corner of his mouth and under the brows.
-- **Koshka's portrait** next to her lines is still a big ordinary cat with a neck; her tail shows its facets where it bends.
-- **Myshka's portrait** next to her lines is still a cute mouse without the headband and the moustache.
-- **Krot's portrait** next to his lines is still an ordinary mole with a short raised nose and clear glasses.
+- **Koshka's tail** shows its facets where it bends.
 - **Myshka's ears** glow through also when the shade of a house or of Ded lies on them: the light in them does not ask the shadow map.
 
 ## Not decided
