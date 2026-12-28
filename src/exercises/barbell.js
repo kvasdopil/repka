@@ -213,7 +213,7 @@ export async function barbell(g) {
 
   // 4. one finger at a time
   st.hell(3);
-  st.shot([1.3, 1.0, 5.4], [0, 2.1, 0], 38);
+  st.shot([0.9, 1.0, 5.6], [-0.4, 2.1, 0], 38); // the bar hangs over the raised arm, not over him
   ui.shout("А теперь одной!");
   await g.tween(0.9, (q) => {
     st.pose = P.oneHand(r, q);
@@ -259,7 +259,7 @@ export async function barbell(g) {
       return st.add(b);
     });
   for (const b of stools) g.fx.addLoose(b, 0.3);
-  st.shot([0, 0.95, 7.4], [0, 1.5, 0], 37);
+  st.shot([-0.3, 0.95, 7.4], [-0.3, 1.5, 0], 37);
   ui.shout("На шпагат!");
   g.sound.creak();
   await g.tween(1.7, (q) => {
@@ -280,7 +280,7 @@ export async function barbell(g) {
       if (q > 0.55 && st.level < 5) {
         st.hell(5);
         ui.shout("Масленица!!!");
-        st.shot([-1.5, 0.6, 5.0], [0, 1.7, 0], 40, { cut: false, speed: 0.7 });
+        st.shot([-1.8, 0.6, 5.0], [-0.3, 1.7, 0], 40, { cut: false, speed: 0.7 });
       }
     },
   });

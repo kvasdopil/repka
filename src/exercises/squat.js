@@ -218,7 +218,7 @@ export async function squat(g) {
   g.sound.whoosh(1);
   const p0 = izba.position.clone();
   st.each = null;
-  st.pose = P.press(r, 1, { w: 0.75 });
+  st.pose = P.press(r, 1, { w: 0.6 });
   void slowmo(g, 0.45, 2.2);
   let air = 0;
   await Promise.all([

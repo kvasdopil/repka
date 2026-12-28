@@ -4,6 +4,30 @@ import { clamp, OFF, poseLerp } from "../engine/rig.js";
 const mix = (a, b, k) => a + (b - a) * k;
 const mix3 = (a, b, k) => a.map((x, i) => mix(x, b[i], k));
 
+// Nobody this wide gets his arms past his ears: the upper arm goes out to the side and stops a little above the
+// shoulder, and from there only the forearm goes up. Hence these two heights of a bar, and never a straight arm.
+const RAISE = 0.12; // radians above the line of the shoulders
+/** How high a bar is when it lies on the collarbones, and when it is as far up as it gets. */
+export const racked = (r) => r.rest.armL.y + 0.1;
+export const overhead = (r) => {
+  const { l1, l2 } = r.limb.armL;
+  return r.rest.armL.y + r.lift + l1 * 0.1 + l2 + 0.1;
+};
+/** Where the right fist goes in pose `p` when it is raised alone: the more the trunk leans away, the higher. */
+function raised(r, p) {
+  const a = r.shoulder(p, "R"),
+    out = a.clone().sub(r.shoulder(p, "L")).normalize(),
+    up = Math.atan2(out.y, -out.x) + RAISE,
+    { l1, l2 } = r.limb.armR;
+  return [
+    a.x + r.lift * 0.6 - Math.cos(up) * l1,
+    a.y + r.lift * 1.3 + Math.sin(up) * l1 + l2 + 0.1,
+    0.03,
+  ];
+}
+// a fist held up shows its back to the side: the thumb looks behind
+const FIST_UP = { gB: [0, 0, -1], dB: [0, 1, 0], grip: 1, fist: 1 };
+
 /** Both fists around a bar through [x, y, z]; `w` is the half width of the grip, `tilt` lifts the left side. */
 export function onBar(r, p, [x, y, z], w, { dir = [0, 1, 0], tilt = 0, sides = "LR" } = {}) {
   if (sides.includes("L")) r.grip(p, "L", [x + w, y + tilt * w, z], [-1, -tilt, 0], dir);
@@ -41,7 +65,7 @@ export const doubleBiceps = (r, k = 1) => {
       chest: [-0.16, 0, 0],
       head: [-0.05, 0.35, 0],
       shrug: 0.4,
-      fist: 1,
+      ...FIST_UP,
       fL: [r.rest.footL.x + 0.08, r.rest.footL.y, 0.1],
     }),
     k,
@@ -144,11 +168,9 @@ export function deadlift(r, k, { y0 = 0.4, w = 0.48, heave = 0 } = {}) {
   return onBar(r, p, [0, by, bz], w, { dir: [0, -1, 0.12] });
 }
 
-/** From the collarbones (k = 0) to locked out overhead (k = 1). */
+/** From the collarbones (k = 0) to above the crown (k = 1). */
 export function press(r, k, { w = 0.5, tilt = 0, dip = 0 } = {}) {
-  const h = r.rest.hips.y,
-    a = r.rest.armL,
-    top = a.y + r.lift + (r.limb.armL.l1 + r.limb.armL.l2) * 0.95;
+  const h = r.rest.hips.y;
   const p = r.over(stand(r), {
     hip: [0, h - 0.04 - dip * 0.2, 0],
     hipR: [-0.04 * k, 0, 0],
@@ -157,34 +179,32 @@ export function press(r, k, { w = 0.5, tilt = 0, dip = 0 } = {}) {
     fL: [r.rest.footL.x + 0.06, r.rest.footL.y, 0.05],
     fR: [r.rest.footR.x - 0.06, r.rest.footR.y, 0.02],
     kB: [0.6, 0, 1],
-    eB: mix3([0.5, -0.8, 0.25], [1, 0.1, 0.2], k),
-    shrug: 0.4 + k * 0.5,
+    eB: mix3([0.5, -0.8, 0.25], [1, -0.5, 0.1], k),
+    shrug: 0.4 + k * 0.2,
   });
-  return onBar(r, p, [0, mix(a.y + 0.1, top, k), mix(0.26, 0.05, k)], w, { tilt });
+  return onBar(r, p, [0, mix(racked(r), overhead(r), k), mix(0.26, 0.05, k)], w, { tilt });
 }
 
-/** One arm up; the other shows off. */
+/** One arm up, the trunk leaning away from under the weight; the other hand shows off. */
 export function oneHand(r, k = 1, { tilt = 0, dip = 0 } = {}) {
   const from = press(r, 1, { dip }),
-    a = r.rest.armL,
-    h = r.rest.hips.y,
-    top = a.y + r.lift + (r.limb.armL.l1 + r.limb.armL.l2) * 0.97;
+    h = r.rest.hips.y;
   const p = r.over(stand(r), {
-    hip: [0.05, h - 0.05 - dip * 0.2, 0],
-    hipR: [0, 0, 0.05],
-    spine: [0, 0, 0.06],
-    chest: [-0.08, 0, 0.1],
-    head: [-0.16, -0.12, 0.05],
+    hip: [-0.05, h - 0.05 - dip * 0.2, 0],
+    hipR: [0, 0, -0.05],
+    spine: [0, 0, -0.07],
+    chest: [-0.08, 0, -0.08],
+    head: [-0.16, -0.12, 0.1],
     fL: [r.rest.footL.x + 0.1, r.rest.footL.y, 0.05],
     fR: [r.rest.footR.x - 0.1, r.rest.footR.y, 0],
     kB: [0.6, 0, 1],
     hL: [0.62, h + 0.12, 0.1],
     eL: [1, 0.1, -0.5],
-    eR: [-1, 0.1, 0.2],
-    shrug: 0.6,
+    eR: [-1, -0.5, 0.1],
+    shrug: 0.4,
     fist: 1,
   });
-  r.grip(p, "R", [-0.24, top, 0.03], [1, tilt, 0], [0, 1, 0]);
+  r.grip(p, "R", raised(r, p), [1, tilt, 0], [0, 1, 0]);
   return poseLerp(from, p, k);
 }
 
@@ -205,23 +225,18 @@ export function split(r, k, { by = 0.25, tilt = 0 } = {}) {
   const p = r.over(stand(r), {
     hip: [0, hip, 0],
     hipR: [0.02, 0, 0],
-    chest: [-0.12, 0, 0.06],
-    head: [-0.28, -0.1, 0.05],
+    spine: [0, 0, -0.1 * k],
+    chest: [-0.12, 0, -0.1],
+    head: [-0.28, -0.1, 0.14],
     fB: [mix(r.rest.footL.x + 0.1, fx, k), mix(r.rest.footL.y, by + 0.1, k), 0.02],
     tB: [mix(0, -1.3, k), mix(0.2, 1.45, k), 0],
     kB: [0.2, mix(0, 0.9, k), 1],
-    shrug: 0.7,
+    shrug: 0.4,
   });
   p.set([mix(0.62, 0.52, k), Math.max(0.12, a.y - drop - 0.62), 0.3], OFF.hL);
   p.set([1, 0.2, -0.3], OFF.eL);
-  p.set([-1, 0.1, 0.2], OFF.eR);
-  return r.grip(
-    p,
-    "R",
-    [-0.24, a.y + r.lift - drop + (r.limb.armL.l1 + r.limb.armL.l2) * 0.97, 0.03],
-    [1, tilt, 0],
-    [0, 1, 0],
-  );
+  p.set([-1, -0.5, 0.1], OFF.eR);
+  return r.grip(p, "R", raised(r, p), [1, tilt, 0], [0, 1, 0]);
 }
 
 /** Something on the shoulders. depth 0 standing, 1 below parallel. */
@@ -296,11 +311,10 @@ export function pushup(r, k, { hands = 2, air = 0, wide = 1 } = {}) {
   return p;
 }
 
-/** Hanging from a bar at height `bar`; k = 1 brings the chin over it. */
+/** Hanging from a bar at height `bar`, elbows never straight; k = 1 brings the chin over it. */
 export function hang(r, k, { bar, w = 0.62, sides = "LR", tuck = 0.5, sway = 0 } = {}) {
   const a = r.rest.armL,
-    arm = r.limb.armL.l1 + r.limb.armL.l2,
-    drop = mix(arm * 0.96 + r.lift, -0.04, k),
+    drop = mix(overhead(r) - a.y, -0.04, k),
     dy = bar - drop - a.y,
     h = r.rest.hips.y,
     one = sides.length < 2;
@@ -416,18 +430,18 @@ export const kneel = (r) =>
     tR: [0.9, 0, 0],
     kB: [0.5, 0.2, 1],
   });
-/** Arms up, roaring at the sky. */
+/** Fists up on both sides, roaring at the sky. */
 export const roar = (r) => {
   const a = r.rest.armL;
   return r.over(stand(r), {
-    hB: [a.x + 0.46, a.y + 0.4, 0.14],
-    eB: [0.8, -0.6, -0.2],
+    hB: [a.x + 0.31, a.y + r.lift + r.limb.armL.l2 - 0.02, -0.06],
+    eB: [1, -1, 0],
     chest: [-0.28, 0, 0],
     neck: [-0.2, 0, 0],
     head: [-0.42, 0, 0],
     jaw: 1,
-    shrug: 0.8,
-    fist: 1,
+    shrug: 0.4,
+    ...FIST_UP,
     fB: [r.rest.footL.x + 0.12, r.rest.footL.y, 0.02],
   });
 };

@@ -152,19 +152,20 @@ export async function pullups(g) {
   hold();
   await g.wait(0.5);
   const d0 = down,
-    low = y0 - 1.42 * d.scale;
+    low = y0 - P.racked(r) * d.scale;
   await mash(g, "Тяни дерево вниз!", "Долби! Настоящий мужик не тянется к дереву", {
     need: 26,
     decay: 0.12,
     tick: (k, push) => {
       down = d0 + (low - d0) * k;
       const b = bar(),
-        hang = 1.38 + 0.7;
-      if (b > hang) {
+        chest = P.racked(r),
+        reach = P.overhead(r);
+      if (b > reach) {
         k0 = 0;
         hold();
       } else
-        st.pose = P.press(r, Math.max(0, Math.min(1, (b - 1.48) / 0.6)), {
+        st.pose = P.press(r, Math.max(0, Math.min(1, (b - chest) / (reach - chest))), {
           w: 0.62,
           dip: push * 0.3,
         });

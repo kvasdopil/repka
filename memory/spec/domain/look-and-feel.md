@@ -15,6 +15,7 @@ Related documents:
 - Everybody is hypertrophied past reason, animals included, and feels heavy: feet leave marks and dust, landings shake the camera, muscles lag behind.
 - Everything that is not gym iron looks too small next to them: doors, benches, wells, cups.
 - Ded grows. Each finished exercise makes him slightly larger and more pumped.
+- Nobody this wide can put his arms straight up. A raised upper arm goes out to the side and stops about level with the shoulder, the elbow stays near a right angle, and a free fist shows its back to the side. The bar overhead, the pull-up and the roar all keep to this (`overhead` in `src/game/poses.js`).
 - Hair, beards and cloth made of strands swing from the bone they grow on, a little late, and do not go through the chest. Ded's own hair and beard and Babka's braids are part of their bodies.
 - Ded has fingers. A hand closes round iron, makes a fist under strain, spreads when he brakes. Push-ups are done on the knuckles, and then on the little finger (`src/engine/hands.js`).
 - Ded wears a bear, Babka her kitchen: frying pans for shoulder guards, taps on her bracers, a lid for a buckle, spoons and keys on her belt. Iron and wood do not bend, and nothing they wear hides a face.
