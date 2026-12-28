@@ -62,7 +62,8 @@ const between = (x0, y0, x1, y1) => {
 export class Rig {
   constructor(meta) {
     this.meta = meta;
-    this.shrugs = { low: 1, high: 0 }; // how much of a shrug is left with the arm down; how far a raised arm lifts it, in radians
+    // how much of a shrug is left with the arm down; how far a raised arm lifts it and how far up it is with the arm down, in radians
+    this.shrugs = { low: 1, high: 0, hang: 0 };
     this.spread = 1; // how far from the hips the hands of somebody who just stands are
     this.rest = {};
     this.bones = [];
@@ -103,7 +104,7 @@ export class Rig {
     this.quad = !!meta.quad;
     this.tail = !!meta.tailend;
     this.tailState = [0, 0];
-    this.tailCurl = 0;
+    this.tailAside = 0; // 1 takes the tail out of the way of whoever stands right behind
   }
 
   limbRest(a, b, c) {
@@ -299,7 +300,7 @@ export class Rig {
           a = 2 * Math.acos(Math.min(1, Math.abs(q.w)));
         const up = to.clone().applyQuaternion(wq.chest.clone().invert()).y,
           lift = ease((up + 0.1) / 0.9), // a raised arm takes its shoulder along
-          { low, high } = this.shrugs;
+          { low, high, hang = 0 } = this.shrugs;
         this.setWorld(
           c,
           new Q()
@@ -307,7 +308,7 @@ export class Rig {
             .multiply(
               new Q().setFromAxisAngle(
                 new V3(0, 0, x),
-                shrug * 0.35 * (low + (1 - low) * lift) + high * lift,
+                shrug * 0.35 * (low + (1 - low) * lift) + high * lift + hang * (1 - lift),
               ),
             )
             .multiply(wq.chest),
@@ -340,8 +341,8 @@ export class Rig {
         this.place(n);
         const q = new Q().setFromEuler(
           e.set(
-            Math.sin(t * 1.3 - i * 0.6) * k * 0.7 + this.tailCurl * 0.2,
-            Math.sin(t * 1.9 - i * 0.7) * k * 1.6,
+            Math.sin(t * 1.3 - i * 0.6) * k * 0.7,
+            Math.sin(t * 1.9 - i * 0.7) * k * 1.6 + this.tailAside * (i < 2 ? 0.6 : 0.08),
             0,
           ),
         );
@@ -352,8 +353,12 @@ export class Rig {
 
   /** Where the arm starts in pose `p`, before the collarbone reaches. */
   shoulder(p, s, out = new V3()) {
+    return this.follow(p, ["spine", "chest", "arm" + s], null, out);
+  }
+
+  /** The same for any joint at the end of a `chain` from the hips, or for a `point` of the rest stance that moves with that joint. */
+  follow(p, chain, point, out = new V3()) {
     const R = this.rest,
-      chain = ["spine", "chest", "arm" + s],
       q = this.rot(p, "hipR");
     this.get(p, "hip", out);
     let from = R.hips;
@@ -362,7 +367,7 @@ export class Rig {
       from = R[n];
       if (OFF[n] !== undefined) q.multiply(this.rot(p, n));
     }
-    return out;
+    return point ? out.add(point.clone().sub(from).applyQuaternion(q)) : out;
   }
 
   /** From the wrist to where the hand holds things, in the rest stance: the middle of the fist, or where two claws meet. */

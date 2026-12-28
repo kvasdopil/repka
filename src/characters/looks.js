@@ -25,6 +25,9 @@ export const LOOKS = {
     fuzz: 0,
     eye: [1, 0.25, 0.04],
     pupil: 1.05,
+    shrugs: { low: 1, high: 0.35, hang: 0.42 }, // hers were modelled so low that the arms grew out of the ribs
+    spread: 0.5,
+    chin: 0.1,
   },
   vnuchka: {
     paint: "vnuchka",
@@ -35,6 +38,9 @@ export const LOOKS = {
     fuzz: 0,
     eye: [1, 0.25, 0.04],
     pupil: 1.05,
+    spread: 0.4,
+    stoop: 0.3, // radians forward, the face stays level
+    chin: 0.17, // radians down: her head sits far back, and without this she looks over everybody
   },
   zhuchka: {
     paint: "zhuchka",
@@ -66,6 +72,7 @@ export const LOOKS = {
     eye: [0.5, 0.56, 0.62], // white blinds sooner than orange does
     fire: "cold",
     ember: 0.45,
+    spread: 0.4,
   },
   krot: { paint: "krot", scale: 2.3, sweat: 1.0, fuzz: 0, eye: [1, 0.25, 0.04] },
   repka: {
@@ -74,10 +81,18 @@ export const LOOKS = {
     neckless: 0.4, // her face is a part of the bulb and turns only this much of what a pose asks
     iris: [0.25, 0.1, 0.02],
     scale: 1.72,
+    spread: 0.5,
     sweat: 0.3,
     fuzz: 0,
     eye: [1, 0.25, 0.04],
   },
   kolobok: { iris: [0.12, 0.06, 0.03], scale: 0.8, sweat: 0.2, fuzz: 0.4, eye: [1, 0.25, 0.04] },
-  gus: { iris: [0.05, 0.05, 0.06], scale: 0.75, sweat: 0.1, fuzz: 0.8, eye: [1, 0.25, 0.04] },
+  gus: {
+    iris: [0.05, 0.05, 0.06],
+    scale: 0.75,
+    sweat: 0.1,
+    fuzz: 0.8,
+    eye: [1, 0.25, 0.04],
+    spread: 0.4,
+  },
 };
