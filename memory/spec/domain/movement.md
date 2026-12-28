@@ -28,6 +28,7 @@ Everybody on two legs has the same one (`src/game/gait.js`). The speed decides h
 - In a walk one foot is always down, and the other passes low over the ground. Arms hang from the shoulder and swing like two buckets, hands no higher than the belt. Hands that are busy in the pose somebody stands in (Babka's fists on her belt, the cat's folded arms) stay where they are and ride along with the hips or the chest.
 - Ded's trunk, head and arms in a walk are a recorded giant's (`walk` in `models/ded-moves.bin.gz`): shoulders against hips, all of him over the leg that stands.
 - At a run the elbows bend and the fists go between hip and belly, never up to the chest.
+- No arm ever locks, in a walk or in any other pose: bones that lie in one line show an elbow that has gone through and points forward. An arm that hangs keeps a bend of about 30°, one that holds something may stretch to 20°, where it looks straight (`reach` in `src/engine/rig.js`).
 
 - A standing foot does not slide. It comes down on the heel, lies flat and rolls off over the ball of the foot; while the legs change pace it is lifted, not dragged. When he turns, the sole he stands on stays where it is for as far as an ankle goes.
 - A standing leg is nearly straight, and the hips ride as high as it lets them. At a run he sinks into the step and flies out of it.
@@ -43,6 +44,15 @@ Between poses Ded moves like something heavy (`look.heft`):
 - His shoulders go up with his arms, each with its own; with the arms down they stay low and out of his face (`look.shrugs`).
 - A step, a wall and the end of a charge send a blow up his spine. Standing, he moves from leg to leg; tired, he puffs; under a load he struggles; talking, he hammers the words in with a fist (`src/characters/heft.js`).
 - Left alone, he goes through a bodybuilder's posing routine, whole or in part, flexes, cracks his neck, rolls his shoulders or strokes his beard (`src/game/flex.js`). Before he poses he turns to the camera; the neck, the shoulders and the beard he does whichever way he stands. A click or a talk ends it at once.
+
+## In the air
+
+Whoever jumps, falls or is thrown goes through `src/game/leap.js`: Кошка off the tree, Жучка onto the kennel, Ded off the stump, the family, Крот and the turnip in the finale.
+
+- The hips follow one parabola and the body turns about them, not about its soles.
+- Limbs are never frozen: a jumper crouches, stretches, tucks in for a somersault and opens before the ground; somebody thrown flails.
+- A landing gives way and comes back. Nobody is put on the ground from the air by a cut.
+- The top of the arc stays inside the picture, below the black bar.
 
 ## Everybody else
 

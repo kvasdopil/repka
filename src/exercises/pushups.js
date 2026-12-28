@@ -1,6 +1,7 @@
 // Push-ups with the household on the back, then with one finger, then it is the planet that moves.
 import * as THREE from "three";
 import { ease } from "../engine/rig.js";
+import { coil, during, leap, settle, vault } from "../game/leap.js";
 import * as P from "../game/poses.js";
 import { MAT } from "../kit/mats.js";
 import { kettlebell } from "../world/iron.js";
@@ -51,13 +52,28 @@ export async function pushups(g) {
 
   // 2. passengers
   const stack = [];
-  const board = async (obj, up, label, tag) => {
+  const toss = (obj, up) => {
     const from = obj.position.clone();
-    g.sound.whoosh(0.8);
-    await g.tween(0.6, (k) => {
+    return g.tween(0.6, (k) => {
       obj.position.lerpVectors(from, back(up), k);
       obj.position.y += Math.sin(k * Math.PI) * 1.4;
     });
+  };
+  const jump = async (_, up) => {
+    const { rig } = dog;
+    await during(g, dog, () => coil(rig), 0.3, 13);
+    await leap(g, dog, {
+      to: () => back(up),
+      time: 0.8,
+      high: 0.45,
+      quick: 15,
+      pose: (u) => (u < 1 ? vault(rig, u) : rig.base()),
+    });
+    void settle(g, dog, coil(rig), rig.base());
+  };
+  const board = async (obj, up, label, tag, come = toss) => {
+    g.sound.whoosh(0.8);
+    await come(obj, up);
     stack.push({ obj, up });
     g.fx.impact(st.world(0, 0, 0.3), 0.6, 1.3);
     g.sound.clank(0.8, 0.8);
@@ -84,7 +100,7 @@ export async function pushups(g) {
   await board(kennel, 0.02, "+ будка", "Будка!");
   dog.script = true;
   dog.to(dog.rig.base(), 0);
-  await board(dog.group, 1.02 * 1.0, "+ будка + Жучка", "Гав!");
+  await board(dog.group, 1.02 * 1.0, "+ будка + Жучка", "Гав!", jump);
   const bells = [0, 1].map((i) => {
     const b = kettlebell(0.26 + i * 0.05, i ? MAT.gold : MAT.iron);
     b.position.set(st.x + 3, st.y, st.z + 2);

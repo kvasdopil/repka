@@ -8,7 +8,8 @@ from raster import load, pixels, sample, spin, store
 FACES = {"koshka": dict(aside=.11, back=-.09, low=1.695, top=1.875),
          "ded": dict(aside=.12, back=-.02, low=1.70, top=1.98, more=4),  # with the upper half of the beard
          "babka": dict(aside=.105, back=-.02, low=1.745, top=1.965),
-         "myshka": dict(aside=.13, back=-.10, low=1.58, top=2, more=4, ears=dict(aside=.09, back=.12, low=1.76))}  # with the band and the dome
+         "myshka": dict(aside=.13, back=-.10, low=1.58, top=2, more=4, ears=dict(aside=.09, back=.12, low=1.76)),  # with the band and the dome
+         "gus": dict(aside=.10, back=-.05, low=1.765, top=1.95)}  # the beak and the eyes
 if WHO not in FACES: sys.exit()
 S = FACES[WHO]; more = S.get("more", 2.5)  # the game halves the picture, and a little is lost when pixels move; a portrait can fill more than that
 d = dict(np.load(at("points.npz"))); V, vi, uv = d["V"], d["vi"].reshape(-1, 3), d["uv"].reshape(-1, 3, 2); c = V[vi].mean(1)

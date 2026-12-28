@@ -2,7 +2,7 @@
 
 Status: Active (2026-12-28)
 
-How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot and Repka came this way.
+How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka and Gus came this way.
 
 Related documents:
 
@@ -20,6 +20,7 @@ Related documents:
 - Bulk is described as armour, not as roundness: "a chest like two barrels" gave a cat breasts, "flat slabs of armour plate" did not.
 - An animal's head on a person's body has to be described from the skull up: "the head of a mouse" gave a man with round ears and a man's nose, an egg-shaped skull that runs into a short snout did not. Give the build in numbers too, how far the fists reach and how narrow the waist is.
 - A head with no neck, like the mole's, has to be told to stand upright "like a thimble", or the figure comes out hunched with the head pushed forward, and nothing can lift it later.
+- What an animal is known for comes out at full length: "a goose" gave a bodybuilder with a neck like a periscope. The prompt has to say the opposite in capitals, a neck "SHORT AND ENORMOUSLY THICK", and what it must not be.
 - A person with a tail lets it hang straight down, clear of the legs. The scripts lift it.
 - A white figure on a light sheet is cut by empty columns between the views, not by its difference from the background: that ate the head.
 - A strong woman comes out as a man unless the prompt says her age, a feminine face and the shape of her jaw and brows. Make several sheets and choose.
@@ -37,7 +38,7 @@ In Tripo Studio, by hand in a browser or through its MCP server (`https://msapi.
 | Rig        | Mixamo skeleton; people only                                                             | 20      |
 | Export     | GLB, 4K texture, with the skeleton                                                       | free    |
 
-Vnuchka, Zhuchka, Koshka, Myshka, Krot and Repka were made through the server; Ded and Babka in the browser, and the account behind the server does not hold them. The same steps there:
+Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka and Gus were made through the server; Ded and Babka in the browser, and the account behind the server does not hold them. The same steps there:
 
 1. `tripo_create_image_upload_grant` and a PUT for each view, then `tripo_multiview_to_model` (v3.5, 4K, PBR, baked light removed).
 2. `tripo_smart_low_poly_model` (10 000 quads, with baking), then `tripo_rig_model` (biped, Mixamo). An animal skips the rig.
@@ -88,6 +89,14 @@ The generator joins a thick arm to the ribs from the elbow up, and Ded's pelt to
 - What the sun shines through, ears and a tail, is named in `<name>.py` (the `tuck` of `save()`), and `thin` in `looks.js` is the colour of that light.
 - Down on a painted body: `fuzz(…, true)` in `hair.js` shows hairs only round the outline. On skin that faces the lens they look like scratches.
 
+### A beak
+
+- It is drawn a little open, or there is no tongue in it. `jaw()` takes what lies under the gap, and the gap is not level: `gap` in `gus.py` gives its height along the beak, lower at the edges than in the middle.
+- The head ends on a slope, higher at the nape than at the throat. A level cut through a short thick neck tears the feathers when he looks up.
+- The eyes sit on the sides of the skull: balls turned outwards by more than a radian (`turn`), or only their whites show.
+- White feathers come out grey. `paint.py` lifts them and takes the yellow out, and lights up the beak, which an evening turns brown.
+- Feathers are dry (roughness .78 and more). At the armpit, where the picture is stretched, anything smoother glitters.
+
 ### Claws and a big belly
 
 - Claws as long as a finger do not fit into a fist. `hold` in the last argument of `save()` says where the claws of thumb and index meet, measured from the wrist; with it `src/engine/hands.js` pinches instead of closing (`CLAWS`), and `grip` and `fist` in `src/engine/rig.js` count from that point. The tips of the fingers are the tips of the claws, found by colour in `krot.py`.
@@ -113,6 +122,7 @@ In the studio (`index.html#view-<name>`), then in the yard, in that character's 
 - Mouth: wide open (`VIEW.list[0].jaw = 1`), from the front and from the side.
 - Arms up: shoulders do not sink, nothing stiff goes through the head, no tear at the armpit, and daylight between the arm and the ribs, also from behind.
 - Bent forward: trousers do not come through what lies over them.
+- Standing calmly, from the front: when the thighs turn outwards and the belly hangs over them like a bag, the knee joint is not in front of the line from hip to foot. A pose turns the thigh by where the knee points at rest, so on thin legs a few centimetres decide it.
 - The splits and a deep squat, also for people who never do them: the belt stays as wide as it was. The generator hangs belt and belly on the thighs, and then the waist is pulled into a point; `groin` in `limbs()` says where the legs end.
 - Hands: closed on iron, and lying on something when the arms are folded or on the belt.
 - An animal: the walk in slow motion, the crouch at the turnip, the head turned as far as it goes, and the open mouth from the front, where a stretched tongue or a pale throat shows.

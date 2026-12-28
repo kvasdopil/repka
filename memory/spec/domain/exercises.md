@@ -29,6 +29,10 @@ Related documents:
 
 Every one works with a mouse, one thumb, or the keyboard, and calls `g.rep()` when done, which is what [saving](saving.md) counts.
 
+## The grip of the arm wrestlers
+
+Мышка's hand lies in Ded's, palm to palm, in every frame from the first push to the end of the throw. His arm is heavy, trembles and comes late, so hers does not aim at the same point: it takes its place from where his fist really is (`last` in `src/characters/actor.js`). Ded goes down on a knee for it, because standing he cannot reach down to her.
+
 ## Balance
 
 The physics are in `src/exercises/sway.js`; each exercise sets `time`, `zone` and `wild`.

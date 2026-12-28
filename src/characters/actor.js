@@ -83,6 +83,7 @@ export class Actor {
     this.strain = 0;
     this.pump = 0;
     this.look3 = null;
+    this.last = null; // the last word on the pose of a frame, after breath and trembling
     this.pec = [0, 0];
     this.pecT = 0;
     this.fire = 0;
@@ -192,6 +193,7 @@ export class Actor {
     if (this.look.neckless)
       for (const f of [OFF.neck, OFF.head])
         for (let i = 0; i < 3; i++) p[f + i] *= this.look.neckless;
+    this.last?.(p);
     this.rig.apply(p, dt, t);
     this.hands?.update(p[OFF.curl], p[OFF.curl + 1], this.finger, dt);
     this.U.uPump.value = this.pump + s * 0.35 + br * 0.05;
