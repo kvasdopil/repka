@@ -4,18 +4,19 @@ import bpy, json, struct, numpy as np
 from place import WHO, at
 from skeleton import BID, BONES, THEIRS
 # what stands the mesh on the ground at our height, and how far round a point its colour is looked up, in pixels
-SCALE, SHIFT, SPREAD = {"ded": (2.0874, (.0106, .0134, -.0266), (-8, -3, 0, 3, 8)), "babka": (2 / .98014, (-.004, 0, 0), (-6, -2, 2, 6)), "vnuchka": (2 / .998047, (0, 0, 0), (-4, 0, 4))}[WHO]
+SCALE, SHIFT, SPREAD = {"ded": (2.0874, (.0106, .0134, -.0266), (-8, -3, 0, 3, 8)), "babka": (2 / .98014, (-.004, 0, 0), (-6, -2, 2, 6)), "vnuchka": (2 / .998047, (0, 0, 0), (-4, 0, 4)), "zhuchka": (1.563, (0, 0, 0), (-4, 0, 4))}[WHO]
 raw = open(at("source.glb"), "rb").read(); size = struct.unpack("<I", raw[12:16])[0]; J = json.loads(raw[20:20 + size]); B = raw[28 + size:]
 def accessor(i):
     A = J["accessors"][i]; v = J["bufferViews"][A["bufferView"]]
     kind = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}[A["componentType"]]; wide = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}[A["type"]]
     return np.frombuffer(B, kind, A["count"] * wide, v.get("byteOffset", 0) + A.get("byteOffset", 0)).reshape(-1, wide)
 def blender(q):
-    if WHO == "vnuchka": q = np.stack([-q[..., 2], q[..., 1], q[..., 0]], -1)  # Tripo's connector lets a body look along x, its web page along z
+    if WHO in ("vnuchka", "zhuchka"): q = np.stack([-q[..., 2], q[..., 1], q[..., 0]], -1)  # Tripo's connector lets a body look along x, its web page along z
     return np.stack([q[..., 0], -q[..., 2], q[..., 1]], -1) * SCALE + np.array(SHIFT, float)
 part = J["meshes"][0]["primitives"][0]; at_ = part["attributes"]; P = accessor(at_["POSITION"]).astype(float); uv = accessor(at_["TEXCOORD_0"]).astype(float); I = accessor(part["indices"]).reshape(-1, 3).astype(int)
-skin = J["skins"][0]; heads = np.linalg.inv(accessor(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1))[:, :3, 3]
-names = [J["nodes"][j]["name"].replace("mixamorig:", "") for j in skin["joints"]]
+skin = J["skins"][0] if "skins" in J else None  # a beast comes without a skeleton
+heads = np.linalg.inv(accessor(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1))[:, :3, 3] if skin else []
+names = [J["nodes"][j]["name"].replace("mixamorig:", "") for j in skin["joints"]] if skin else []
 json.dump({k: blender(h).tolist() for k, h in zip(names, heads)}, open(at("joints.json"), "w"))
 # --- points: one for every place, whatever the seams of the picture
 _, first, same = np.unique(np.round(P, 5), axis=0, return_index=True, return_inverse=True); same = same.ravel(); V = blender(P)[first]
@@ -35,8 +36,9 @@ used = np.unique(same[I]); new = -np.ones(len(V), int); new[used] = np.arange(le
 corner = np.stack([uv[I.ravel(), 0], 1 - uv[I.ravel(), 1]], 1); piece = np.unique(piece[used], return_inverse=True)[1].ravel()
 # --- weights
 W = np.zeros((len(same) and same.max() + 1, len(BONES))); times = np.zeros(len(W)); np.add.at(times, same, 1)
-bone = np.array([BID[THEIRS[k]] for k in names]); who, how = accessor(at_["JOINTS_0"]).astype(int), accessor(at_["WEIGHTS_0"]).astype(float)
-for k in range(4): np.add.at(W, (same, bone[who[:, k]]), how[:, k])
+if skin:
+    bone = np.array([BID[THEIRS[k]] for k in names]); who, how = accessor(at_["JOINTS_0"]).astype(int), accessor(at_["WEIGHTS_0"]).astype(float)
+    for k in range(4): np.add.at(W, (same, bone[who[:, k]]), how[:, k])
 W = (W / times[:, None])[used]
 # --- pictures
 def look(name):

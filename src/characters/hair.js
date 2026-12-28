@@ -179,8 +179,7 @@ export function addHair(actor) {
         0.34,
         0.5,
       );
-  } else if (n === "zhuchka") fuzz(17000, 0.024, [0.1, 0.085, 0.075], 0.5);
-  else if (n === "krot") fuzz(9000, 0.022, [0.03, 0.03, 0.04], 0.8, (p) => p.y > 0.2);
+  } else if (n === "krot") fuzz(9000, 0.022, [0.03, 0.03, 0.04], 0.8, (p) => p.y > 0.2);
   else if (n === "gus") fuzz(9000, 0.03, [0.12, 0.12, 0.11], 0.5, (p) => p.y > 0.5);
   else if (n === "repka") actor.leaves(new V3(0, R.hips.y + 0.9, 0), "chest", 1.0);
 }

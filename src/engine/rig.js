@@ -137,9 +137,12 @@ export class Rig {
         put("e" + s, new V3(x * 0.9, 0.1, -0.8));
       }
       put("f" + s, R["foot" + s]);
-      put("k" + s, new V3(x * 0.35, 0, this.quad ? 1 : 1));
-      p.set([0, x * 0.18, 0], OFF["t" + s]);
-      put("g" + s, new V3(0, 0, 1));
+      put("k" + s, new V3(x * 0.35, 0, 1));
+      if (!this.quad) {
+        // for a beast both are turns of a paw, and at rest there are none
+        p.set([0, x * 0.18, 0], OFF["t" + s]);
+        put("g" + s, new V3(0, 0, 1));
+      }
       put("d" + s, new V3(0, -1, 0));
     }
     return this.over(p, over);

@@ -138,10 +138,10 @@ def eyes(stance, middle, apart, height, deep, r, tilt):
 class Part: pass
 
 
-def save(P, W, stance, aux, tuck, part, names, meta):
-    """`aux`: flesh that swells, roughness, skin. `tuck`: what goes down the throat on demand."""
+def save(P, W, stance, aux, tuck, part, names, meta, dark=1.):
+    """`aux`: flesh that swells, roughness, skin. `tuck`: what goes down the throat on demand. `dark`: how much of the shade stays."""
     from sdf import write
-    N = normals(P); ao = shade(P, N); key = np.round(uv * 65535).astype(np.int64)
+    N = normals(P); ao = 1 - (1 - shade(P, N)) * dark; key = np.round(uv * 65535).astype(np.int64)
     # one point per corner of the picture
     _, first, back = np.unique(np.stack([vi, key[:, 0], key[:, 1]], 1), axis=0, return_index=True, return_inverse=True); own = vi[first]; idx = back.ravel().reshape(-1, 3); most = np.array([np.bincount(part[f], minlength=3).argmax() for f in F])
     def cut(sel):

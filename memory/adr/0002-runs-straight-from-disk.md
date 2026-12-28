@@ -14,5 +14,5 @@ Status: Active (2026-12-27)
 ## Trade-offs
 
 - Base64 makes bodies, sounds and pictures a third larger before compression.
-- The built folder is about 21 MB. The game warms up behind the title and decodes the sound on the first gesture.
+- The built folder is about 22 MB. The game warms up behind the title and decodes the sound on the first gesture.
 - The typeface comes from Google Fonts; without a network the fallback is shown.

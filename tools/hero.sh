@@ -1,7 +1,7 @@
 #!/bin/zsh
-# Ded, Babka and Vnuchka are not sculpted by code: a generated body, build/hero/<name>/source.glb, gets our skeleton, our stance and a repaired picture.
-# tools/hero.sh does all three, tools/hero.sh ded only him.
-cd "${0:h}/.."; [[ $# == 0 ]] && set -- ded babka vnuchka
+# Ded, Babka, Vnuchka and Zhuchka are not sculpted by code: a generated body, build/hero/<name>/source.glb, gets our skeleton, our stance and a repaired picture.
+# tools/hero.sh does all four, tools/hero.sh ded only him.
+cd "${0:h}/.."; [[ $# == 0 ]] && set -- ded babka vnuchka zhuchka
 mkdir -p build/models
 make() {
   W=build/hero/$1; [[ -f $W/source.glb ]] || { echo "no $W/source.glb"; return 1; }

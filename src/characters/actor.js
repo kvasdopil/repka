@@ -43,8 +43,15 @@ export class Actor {
         color: texture(`${L.paint}-color`, { repeat: false }),
         normal: texture(`${L.paint}-normal`, { repeat: false, srgb: false }),
       },
-      bump = name === "zhuchka" ? 1.5 : paint ? 0.12 : 1;
-    this.mat = bodyMaterial({ sweat: L.sweat, fuzz: L.fuzz, shine: L.shine, bump, paint });
+      bump = paint ? 0.12 : 1;
+    this.mat = bodyMaterial({
+      sweat: L.sweat,
+      fuzz: L.fuzz,
+      shine: L.shine,
+      contact: L.contact,
+      bump,
+      paint,
+    });
     this.U = this.mat.userData.U;
     // faces sit deep between shoulders and hair, so they get a material with gentler occlusion
     this.faceMat = bodyMaterial({ U: this.U, face: true, bump, paint });

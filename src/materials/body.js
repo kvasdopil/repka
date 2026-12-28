@@ -35,8 +35,8 @@ export function bodyMaterial(o = {}) {
     ...(o.paint && { map: o.paint.color, normalMap: o.paint.normal }),
   });
   patch(m, {
-    key: `body${o.bump ?? 1}${o.face ? "face" : ""}${o.paint ? "paint" : ""}`,
-    end: o.face ? "gl_FragColor.a=.35;" : "",
+    key: `body${o.bump ?? 1}${o.face ? "face" : ""}${o.paint ? "paint" : ""}${o.contact ?? 1}`,
+    end: `gl_FragColor.a=${(o.face ? 0.35 : (o.contact ?? 1)).toFixed(2)};`,
     uniforms: U,
     vhead: BODY_V,
     vert: `vCol=acol; vAux=aux; vRest=position; vRestN=objectNormal; ${bodyMove(o.paint)}`,

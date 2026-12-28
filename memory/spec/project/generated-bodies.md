@@ -2,7 +2,7 @@
 
 Status: Active (2026-12-28)
 
-How a person gets a body from Tripo, from the drawing to the yard. Ded, Babka and Vnuchka came this way.
+How a person or an animal gets a body from Tripo, from the drawing to the yard. Ded, Babka, Vnuchka and Zhuchka came this way.
 
 Related documents:
 
@@ -18,6 +18,7 @@ Related documents:
 - Draw the front face large and even: when the generator blurs it, the game paints the face from this sheet.
 - A strong woman comes out as a man unless the prompt says her age, a feminine face and the shape of her jaw and brows. Make several sheets and choose.
 - Nothing hangs free: braids tucked in, no long skirt. What is stiff stays away from the head and the elbows.
+- An animal stands on all four legs in all three views, with its back level, daylight between the legs and a short tail. Its mouth is drawn a little open, or there will be nothing inside to open: tongue and fangs have to be there.
 
 ## Generate
 
@@ -27,13 +28,13 @@ In Tripo Studio, by hand in a browser or through its MCP server (`https://msapi.
 | ---------- | ---------------------------------------------------------------------------------------- | ------- |
 | Model      | the three views, 4K texture, material maps, removal of baked light on, privacy "Private" | 70      |
 | Retopology | 10 000 quads                                                                             | 60      |
-| Rig        | Mixamo skeleton                                                                          | 20      |
+| Rig        | Mixamo skeleton; people only                                                             | 20      |
 | Export     | GLB, 4K texture, with the skeleton                                                       | free    |
 
-Vnuchka was made through the server; Ded and Babka in the browser. The same steps there:
+Vnuchka and Zhuchka were made through the server; Ded and Babka in the browser. The same steps there:
 
 1. `tripo_create_image_upload_grant` and a PUT for each view, then `tripo_multiview_to_model` (v3.5, 4K, PBR, baked light removed).
-2. `tripo_smart_low_poly_model` (10 000 quads, with baking), then `tripo_rig_model` (biped, Mixamo).
+2. `tripo_smart_low_poly_model` (10 000 quads, with baking), then `tripo_rig_model` (biped, Mixamo). An animal skips the rig.
 3. `tripo_export_model` as GLB, then `node tools/hero/plain.mjs in.glb out.glb`: the file comes squeezed with meshopt, and Blender and `unpack.py` want plain numbers.
 
 The server shows neither the price of a step nor the plan of the account: look both up on the site. Its bodies look along x, the browser's along z; `blender()` in `unpack.py` turns the ones it knows.
@@ -50,9 +51,17 @@ The GLB goes to `build/hero/<name>/source.glb`. It is not committed, so keep a c
 6. `src/characters/looks.js`: `paint`, `fuzz: 0`, and the size of the pupil. `drawnEyes` when the painted eyes look better than the balls. Strands that `src/characters/hair.js` grew on the sculpted body go away.
 7. `tools/hero.sh <name>`, then `npm run build -- art`.
 
+### An animal
+
+- No skeleton comes with it. The name goes into `BEAST` in `skeleton.py`: no fingers, a tail of six bones.
+- `tools/hero/<name>.py` starts from `zhuchka.py`. The joints are measured on the mesh, left and right apart, because the generator does not stand it evenly. `beast.py` keeps the stance as it was drawn (`Stand`) and lets Blender spread the weights from bones laid along the limbs (`heat`).
+- What the heat does not know is named by hand: the head ends inside the collar, the collar is one stiff ring, whatever hangs on it is a loose piece of the mesh (`piece`), and the lower jaw takes the tongue and the lower fangs along.
+- A white coat shows every shadow as soot. `dark` in `save()` weakens the baked shade, `contact` in `looks.js` the one the screen adds.
+- In the studio `VIEW.fn = (r, t) => POSES.quadruped(r, r.base(), t % 1)` walks it.
+
 ## Look
 
-In the studio (`index.html#view-<name>`), then in the yard, in that person's exercise and in the chain at the turnip:
+In the studio (`index.html#view-<name>`), then in the yard, in that character's exercise and in the chain at the turnip:
 
 - Eyes: deep enough that the lids cut them, and visible when calm.
 - Neck and collar: not a black hole under the chin. What stands round the face goes into the `head` part, where the shade is weaker.
@@ -60,3 +69,4 @@ In the studio (`index.html#view-<name>`), then in the yard, in that person's exe
 - Bent forward: trousers do not come through what lies over them.
 - The splits and a deep squat, also for people who never do them: the belt stays as wide as it was. The generator hangs belt and belly on the thighs, and then the waist is pulled into a point; `groin` in `limbs()` says where the legs end.
 - Hands: closed on iron, and lying on something when the arms are folded or on the belt.
+- An animal: the walk in slow motion, the crouch at the turnip, the head turned as far as it goes, and the open mouth from the front, where a stretched tongue or a pale throat shows.

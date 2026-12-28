@@ -36,7 +36,16 @@ export const LOOKS = {
     eye: [1, 0.25, 0.04],
     pupil: 1.05,
   },
-  zhuchka: { iris: [0.3, 0.13, 0.04], scale: 1.42, sweat: 0.15, fuzz: 0.8, eye: [1, 0.25, 0.04] },
+  zhuchka: {
+    paint: "zhuchka",
+    contact: 0.4, // contact occlusion, 1 at most: on a white coat it looks like soot
+    iris: [0.3, 0.13, 0.04],
+    scale: 1.42,
+    sweat: 0.1,
+    fuzz: 0,
+    eye: [1, 0.25, 0.04],
+    pupil: 1.15,
+  },
   koshka: { iris: [0.42, 0.5, 0.05], scale: 1.86, sweat: 0.7, fuzz: 0.45, eye: [1, 0.25, 0.04] },
   myshka: { iris: [0.35, 0.03, 0.03], scale: 0.62, sweat: 0.35, fuzz: 0.9, eye: [1, 0.25, 0.04] },
   krot: { scale: 2.3, sweat: 1.0, fuzz: 0.35, eye: [1, 0.25, 0.04] },

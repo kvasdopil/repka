@@ -24,4 +24,4 @@ Decisions:
 - [0011 The hero carries his light and his weight with him](0011-the-hero-carries-his-light.md): A key and a rim in his material, springs on top of poses. Read this before adding a lamp or an animation.
 - [0012 Recorded audio in Web Audio](0012-recorded-audio.md) covers the instrumental score and effects. Read this before adding a clip.
 - [0013 The posing and the swagger are recorded, the steps are not](0013-poses-from-a-recording.md): Two motion capture clips, turned into our poses ahead of time. Read this before adding a recorded movement.
-- [0014 Ded, Babka and Vnuchka are generated, then finished by code](0014-a-generated-hero.md): Tripo meshes, `tools/hero.sh`, pictures, what is stiff and what hangs. Read this before changing one of these bodies.
+- [0014 Ded, Babka, Vnuchka and Zhuchka are generated, then finished by code](0014-a-generated-hero.md): Tripo meshes, `tools/hero.sh`, pictures, what is stiff and what hangs. Read this before changing one of these bodies.

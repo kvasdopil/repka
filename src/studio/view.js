@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { Actor } from "../characters/actor.js";
 import * as POSES from "../game/poses.js";
-import { biped } from "../game/gait.js";
+import { biped, quadruped } from "../game/gait.js";
 import { surfaceMaterial } from "../materials/surface.js";
 
 export async function studio(app, names) {
@@ -23,7 +23,7 @@ export async function studio(app, names) {
     scene.add(a.group);
     list.push(a);
   }
-  globalThis.POSES = { ...POSES, biped };
+  globalThis.POSES = { ...POSES, biped, quadruped };
   const V = (globalThis.VIEW = {
     list,
     yaw: 0,

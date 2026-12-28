@@ -19,7 +19,7 @@ Related documents:
 - In the splits both legs are one level line from ankle to ankle, knees and toes up, and they stay straight while the hips tremble (`split` in the same file).
 - Hair, beards and cloth made of strands swing from the bone they grow on, a little late, and do not go through the chest. Ded's own hair and beard, Babka's braids and Vnuchka's braid are part of their bodies.
 - Ded has fingers. A hand closes round iron, makes a fist under strain, spreads when he brakes. Push-ups are done on the knuckles, and then on the little finger (`src/engine/hands.js`).
-- Ded wears a bear, Babka her kitchen: frying pans for shoulder guards, taps on her bracers, a lid for a buckle, spoons and keys on her belt. Vnuchka is dressed for a test of strength: chainmail under a crimson cowl, a lifting belt with a plate for a buckle, a record book on it, a hex nut on the end of her braid. Iron and wood do not bend, and nothing they wear hides a face.
+- Ded wears a bear, Babka her kitchen: frying pans for shoulder guards, taps on her bracers, a lid for a buckle, spoons and keys on her belt. Vnuchka is dressed for a test of strength: chainmail under a crimson cowl, a lifting belt with a plate for a buckle, a record book on it, a hex nut on the end of her braid. Zhuchka is a white bulldog in a fur mantle and a spiked collar with a kettlebell for a tag, a length of chain over the shoulder, her front legs wrapped like wrists before a heavy set. Iron and wood do not bend, and nothing they wear hides a face.
 
 ## Eyes and hell
 

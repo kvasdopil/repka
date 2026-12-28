@@ -2,7 +2,7 @@
 import os, sys; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import bpy, shutil, numpy as np
 from mathutils.kdtree import KDTree
-from body import V, at, ax, col, n, ss, uv, vi, x, y, z
+from body import V, at, ax, col, n, piece, ss, uv, vi, x, y, z
 from place import WHO, painted
 from raster import pixels
 im = bpy.data.images.load(at("color.jpg")); w, h = im.size; px = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(h, w, 4)
@@ -31,6 +31,25 @@ def babka():
     px[mask, :3] = np.clip(px[mask][:, :3].mean(1, keepdims=True) * np.array([1.35, 1.01, .54]), 0, 1)
 def vnuchka():
     """Nothing to repair here: her face was done by face.py."""
-globals()[WHO]()
-o = bpy.data.images.new("o", w, h); o.pixels.foreach_set(px.ravel()); o.filepath_raw = painted("color"); o.file_format = "JPEG"; o.save(filepath=painted("color"), quality=95)
-shutil.copyfile(at("normal.jpg"), painted("normal"))
+def zhuchka():
+    """Specks of the white coat got into the pelt and the kettlebell, black ones onto the tongue; iron and leather are too dark for an evening; the throat is as pink as the tongue."""
+    r, g, b = col.T; light, warm, tris = col.mean(1), r - b, vi.reshape(-1, 3)
+    pelt = (light < .42) & (warm > .055) & (z > .74) & (y > -.40); iron = (light < .40) & (warm < .13) & (z > .5) & (.496 * z - .868 * y < .90) & (y < -.18) & ~(pelt & (warm > .09)); tongue = (r - g > .22) & (y < -.55) & (ax < .09)
+    def cover(m): return fill(m[tris].sum(1) >= 2)
+    def fill(which):
+        mask = np.zeros((h, w), bool)
+        for q in uv.reshape(-1, 3, 2)[which]:
+            if (p := pixels(q, w, h, .05, 1)) is not None: mask[p[0], p[1]] = True
+        return mask
+    rgb = px[..., :3]; tone = rgb.mean(-1); hair, wet, metal = cover(pelt), cover(tongue), cover(iron)
+    bad = hair & (tone > .42); rgb[bad] = np.median(rgb[hair & ~bad], 0) * (.8 + .5 * (tone[bad] - .42))[:, None]
+    bad = wet & (tone < .16); rgb[bad] = np.median(rgb[wet & ~bad], 0) * .8
+    loose = cover(piece != np.bincount(piece).argmax()); bad = loose & (tone > .30); rgb[bad] = np.median(rgb[loose & ~bad], 0)
+    low = (z < 1.026)[tris].sum(1); rgb[fill((low > 0) & (low < 3) & ((y > -.67) & (y < -.58) & (abs(x - .012) < .066) & (z > 1.0) & (z < 1.08))[tris].all(1))] = (.10, .03, .035)
+    m = metal & ~hair; rgb[m] = np.clip(rgb[m] * (1 + .7 * ss(.50, .36, tone[m]))[:, None], 0, 1)  # the coat at the edge of the iron stays as it is
+    return fill(((np.hypot(x - .01, z - .62) < .14) & (y < -.40) & (piece == np.bincount(piece).argmax()))[tris].all(1))  # the outline of the kettlebell is pressed into her chest
+def store(px, kind):
+    o = bpy.data.images.new("o", w, h); o.pixels.foreach_set(px.ravel()); o.filepath_raw = painted(kind); o.file_format = "JPEG"; o.save(filepath=painted(kind), quality=95)
+smooth = globals()[WHO](); store(px, "color")  # it may return pixels without small forms
+if smooth is None: shutil.copyfile(at("normal.jpg"), painted("normal"))
+else: bpy.data.images.load(at("normal.jpg")).pixels.foreach_get(q := np.empty(w * h * 4, np.float32)); q = q.reshape(h, w, 4); q[smooth, :3] = (.5, .5, 1); store(q, "normal")
