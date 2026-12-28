@@ -88,15 +88,6 @@ def gora():
     return env_body("gora", fn, 0.022)
 
 
-def turnip_bulb():
-    def fn(s):
-        s.set(col=(0.82, 0.58, 0.20), rough=0.32, sss=1, k=0.05, disp=d_turnip)
-        s.S((0, -0.02, 0), (0.50, 0.36, 0.50))
-        s.S((0, 0.30, 0), (0.13, 0.05, 0.13), col=(0.55, 0.48, 0.16), k=0.10)
-        s.C((0, -0.3, 0), (0.03, -0.85, 0.02), 0.12, 0.012, col=(0.80, 0.66, 0.40))
-    return env_body("bulb", fn, 0.018, adapt=0.02, blotch=0.10)
-
-
 def kamen():
     def fn(s):
         s.set(k=0.05, disp=lambda p, t: 0.10 * (fbm(p * 3, 4) - 0.5))

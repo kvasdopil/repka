@@ -9,7 +9,7 @@ Status: Active (2026-12-28)
 - They are the only bodies with pictures of their own (`look.paint`). Everybody else keeps colours in the points and noise in the shader.
 - His hair and beard are sculpted. Strands stand in for the beard only while he hangs by it: the sculpted one goes down his throat for that time.
 - Faces get a strip of their own on the picture. Ded's and Babka's are finished with large portraits (`tools/hero/portrait.py`), Vnuchka's is painted from her character sheet (`tools/hero/face.py`), and her calm eyes are part of that paint. Koshka keeps the generator's own. Myshka has a portrait too, ears included, and her eyes are balls of white fire. Krot needs neither: he has no eyes to speak of, and the game puts black spectacles on him (`addGlasses`).
-- Repka's face is a part of the bulb. It turns with the head bone, but only 0.4 of what a pose asks (`neckless` in `looks.js`), or it would slide over the chest. Her body was drawn without leaves, with cut stalks on the crown; the leaves are the ones of the turnip in the bed.
+- Repka's face is a part of the bulb. It turns with the head bone, but only 0.4 of what a pose asks (`neckless` in `looks.js`), or it would slide over the chest. Her body was drawn without leaves, with cut stalks on the crown; the leaves are the ones in the bed, where the top of this same body sticks out of the ground.
 - Zhuchka stands in the game as she was drawn. Her weights come from the heat of our own bones in Blender.
 
 How it is done, step by step, is in [Generated bodies](../spec/project/generated-bodies.md).

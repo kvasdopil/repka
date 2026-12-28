@@ -1,4 +1,5 @@
 // Boots the yard, shows the title and hands over to the story.
+import { nape } from "../characters/nape.js";
 import { texturesReady } from "../engine/textures.js";
 import { materials } from "../kit/mats.js";
 import { put } from "../lang/index.js";
@@ -61,6 +62,7 @@ export async function startGame(app) {
     await g.cast.load(name);
     await bump();
   }
+  g.W.turnip.add(nape(g.cast.repka, g.W.leaves));
   await texturesReady();
   await bump();
   solids(g.nav);

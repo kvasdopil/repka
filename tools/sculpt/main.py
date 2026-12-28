@@ -15,7 +15,6 @@ ALL = {
     **{n: getattr(beasts, n) for n in ("koshka", "myshka", "zhuchka", "krot")},
     **{n: getattr(oddities, n) for n in ("repka", "kolobok", "gus")},
     **{n: getattr(scenery, n) for n in ("roots", "perekladina", "gora", "kamen")},
-    "bulb": scenery.turnip_bulb,
 }
 
 argv = sys.argv[sys.argv.index("--") + 1 :]

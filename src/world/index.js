@@ -4,7 +4,6 @@ import { turnipLeaves } from "../characters/leaves.js";
 import { loadModel } from "../engine/loader.js";
 import { MAT } from "../kit/mats.js";
 import { reseed, v } from "../kit/random.js";
-import { bodyMaterial } from "../materials/body.js";
 import { surfaceMaterial } from "../materials/surface.js";
 import { barn } from "./barn.js";
 import { fence } from "./fence.js";
@@ -66,14 +65,9 @@ export async function buildWorld(scene, sunDir) {
   fence(scene, [v(6.6, 0, -11), v(8.0, 0, -8.8), v(8.3, 0, -6.2)], 1.05);
   fence(scene, [v(14.8, 0, -7.6), v(19, 0, -6.4), v(21.5, 0, -2), v(22, 0, 3)], 1.0);
   fence(scene, [v(-20, 0, -9), v(-21, 0, -3), v(-20.4, 0, 4)], 0.9);
-  // turnip in its bed
-  const { parts } = await loadModel("bulb"),
-    tm = bodyMaterial({ sweat: 0.5, fuzz: 0.1 });
+  // the bed with the leaves; the head under them comes with the turnip herself (characters/nape.js)
   const t = (W.turnip = new THREE.Group()),
-    b = new THREE.Mesh(parts[0].g, tm);
-  b.castShadow = b.receiveShadow = true;
-  t.add(b);
-  const lv = turnipLeaves(1.05);
+    lv = turnipLeaves(1.05);
   lv.position.y = 0.32;
   t.add(lv);
   t.position.copy(SPOT.turnip);
@@ -81,7 +75,6 @@ export async function buildWorld(scene, sunDir) {
   t.scale.setScalar(0.8);
   scene.add(t);
   W.leaves = lv;
-  W.bulbU = tm.userData.U;
   W.hot.turnip = t;
   await props(W, scene, rock);
   W.sky = buildSky(scene, sunDir);

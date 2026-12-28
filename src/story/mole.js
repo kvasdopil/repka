@@ -32,13 +32,15 @@ export async function mole(g) {
     r.grip(
       p,
       "R",
-      [-0.42 + sip * 0.26, r.rest.armL.y - 0.92 + sip * 0.42, 0.5 - sip * 0.06],
+      [-0.2 + sip * 0.06, r.rest.armL.y - 0.61 + sip * 0.2, 0.62 - sip * 0.17],
       [0, 1, 0],
-      [0.3, 0.2, 1],
+      [1, 0.1, 0.35],
     );
     k.to(p, 9, dt);
     const f = k.group.localToWorld(r.fist("R"));
-    cup.position.set(f.x, f.y + 0.1 * k.scale, f.z + 0.05);
+    cup.position.copy(f);
+    cup.quaternion.copy(k.group.quaternion);
+    cup.translateX(-0.1).rotateZ(-sip * 0.3); // by the ear
     if (Math.random() < 0.1) particles.steam({ x: f.x, y: f.y + 0.8, z: f.z }, 1);
   });
   sound.whoosh(0.8);

@@ -35,7 +35,7 @@ Related documents:
 2. **Крот**, who holds it by the root with two fingers and drinks tea. He sets the terms.
 3. **The relay.** The refrain is played backwards, from Мышка to Дед: a close-up, one hit and a flame for each, and the strength runs on to the next one.
 4. **Крот against the family**, a tug of war. He loses his ceiling and shouts about his tea.
-5. **The exit.** The grip slips, silence, then the bed swells, cracks and bursts, and the family is thrown over the yard. What they had been pulling all day is a forelock: the turnip under it stands up twice as tall as the hut and roars the roof off the barn.
+5. **The exit.** The grip slips, silence, then the bed swells, cracks and bursts, and the family is thrown over the yard. What they had been pulling all day is the hair of a giant who sat in the ground with his back to them: first the nape comes out, in the next shot two eyes look over the edge, and the turnip stands up twice as tall as the hut and roars the roof off the barn.
 6. **The proposal.** Дед, Крот, the turnip and Бабка say what they think of it. The answer of the player changes words only.
 7. **The battle of poses.** The turnip does not take just anybody on stage, so there is a qualifier. Крот is the judge, because he is equally offended by both sides. Whoever comes out shows an exercise of their own, and the turnip answers with the same at its own size:
    - Бабка presses pancakes with one arm; the turnip curls her hut, dough and all. 1 : 1.

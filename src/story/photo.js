@@ -54,7 +54,7 @@ export function lineUp(g, giant) {
     a.group.rotation.set(0, n === "krot" ? (upright ? 0.3 : -0.3) : a.heading, 0);
   }
   const x = upright ? 0.1 : 1.1;
-  cam.frame([x, 1.0, upright ? 33 : 18.2], [x, upright ? 4.6 : 4.3, 0], upright ? 44 : 38, {
+  cam.frame([x, 1.0, upright ? 33 : 20], [x, upright ? 4.6 : 4.9, 0], upright ? 44 : 38, {
     cut: true,
     aperture: 0.12,
   });

@@ -68,7 +68,7 @@ class Battle {
 
   duel(o) {
     const [x, z] = this.home;
-    tall(this.g, [2.2, 1.0, 14.4], [-0.3, 3.7, 1], 46, {
+    tall(this.g, [2.2, 1.0, 17.0], [-0.3, 4.2, 1], 46, {
       upright: [[1.2, 1.2, 17.6], [0.1, 3.6, 1], 56],
       key: 1.5,
       ...o,
@@ -78,7 +78,7 @@ class Battle {
   /** The turnip alone, from under its boots. */
   giant(o) {
     const [x, z] = this.home;
-    tall(this.g, [x + 4.2, 0.7, z + 14.6], [x + 0.4, 4.9, z], 50, {
+    tall(this.g, [x + 4.2, 0.7, z + 16.2], [x + 0.4, 5.3, z], 50, {
       upright: [[x + 2.4, 0.8, z + 19], [x + 0.2, 5.0, z], 58],
       key: 0.9,
       ...o,

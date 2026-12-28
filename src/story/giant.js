@@ -1,5 +1,6 @@
-// What had been sitting under the leaves: the bed opens, and the turnip stands up over the roofs.
+// Whose head it was in the bed: the ground opens, and the turnip stands up over the roofs.
 import * as THREE from "three";
+import { AWAY } from "../characters/nape.js";
 import { slowmo } from "../exercises/stage.js";
 import { SLOT_FACE } from "../game/cast.js";
 import * as P from "../game/poses.js";
@@ -9,9 +10,11 @@ import { SPOT } from "../world/terrain.js";
 /** Twice the hut to the crown, three times to the tips of the leaves. */
 const SIZE = 5,
   { x: X, z: Z } = SPOT.turnip,
-  /** How deep the soles are: all of it under the turf, eyes just over the edge, standing. */
-  BURIED = -8.4,
-  PEEP = -5.5;
+  /** How deep the soles are: head and shoulders out, from behind; then two eyes over the edge. */
+  NAPE = -6.5,
+  PEEP = -6.9;
+/** The leaves that were pulled, in shares of the ones that spring out of them. */
+const YOUNG = 0.32;
 /** Where each of them comes down. */
 const FALL = {
   ded: [2.9, 3.6],
@@ -99,7 +102,8 @@ export async function giant(g, c, people) {
     bed = g.sets.crater.enter(),
     T = g.W.turnip,
     spot = v(X, g.h(X, Z), Z),
-    y0 = people.map((a) => a.group.position.y);
+    y0 = people.map((a) => a.group.position.y),
+    small = T.scale.x;
   fx.at = spot;
 
   // it came off somebody's fingers, and nothing happens
@@ -123,7 +127,7 @@ export async function giant(g, c, people) {
 
   // the ground has other plans
   tall(g, [X + 1.6, 2.5, Z + 17.4], [X + 1.4, 2.7, Z], 42, {
-    upright: [[X - 5.5, 4.0, Z + 13.5], [X + 2.2, 3.6, Z], 54],
+    upright: [[X - 5.5, 4.0, Z + 14.5], [X + 1.1, 3.6, Z], 56],
   });
   cam.speed = 0.8;
   cam.shot.pos.z -= 1.6;
@@ -141,6 +145,7 @@ export async function giant(g, c, people) {
         a.group.position.y = y0[i] + bed.swell(Math.hypot(a.group.position.x - X, 0));
       });
       c.lift = bed.swell(0) - 0.03;
+      T.scale.setScalar(small * (1 + 0.9 * k));
       c.k = 0.2 + 0.12 * Math.sin(g.t * 23) * u;
       if (u * 6 > beat) {
         beat++;
@@ -161,28 +166,24 @@ export async function giant(g, c, people) {
     (u) => u,
   );
 
-  // what they were pulling was a lock on its forehead
+  // what they were pulling was the hair of somebody who sits there with his back to the lens
   c.release();
-  const rp = cast.enter("repka", { x: X, z: Z, face: 0.12 });
+  T.visible = false;
+  const rp = cast.enter("repka", { x: X, z: Z, face: AWAY }),
+    crown = g.W.leaves.getWorldPosition(new THREE.Vector3()).y;
   rp.script = true;
   rp.sizeTo(SIZE);
-  rp.group.position.y = BURIED;
+  rp.group.position.y = crown - rp.meta.crown[1] * SIZE;
   rp.strain = 0.6;
-  let deep = -BURIED / SIZE,
+  let deep = (spot.y - rp.group.position.y) / SIZE,
     fists = { L: -1.2, R: -1.2 },
     pose = () => P.climb(rp.rig, deep, fists),
     quick = 14;
   rp.snap(pose());
-  const R = rp.rig,
-    brow = v(0.03, 1.52 - R.rest.chest.y, 0.29),
-    turn = new THREE.Quaternion(),
-    nod = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, 0, -0.12));
-  T.scale.setScalar(1.1);
+  const R = rp.rig;
   const stage = (dt) => {
     deep = (spot.y - rp.group.position.y) / SIZE;
     rp.to(pose(), quick, dt);
-    T.position.copy(R.b.chest.localToWorld(brow.clone()));
-    T.quaternion.copy(R.b.chest.getWorldQuaternion(turn)).multiply(nod);
     // earth runs off the shoulders for as long as there is any
     if (rp.strain > 0.3 && Math.random() < 0.8) {
       const s = R.b[Math.random() < 0.5 ? "armL" : "armR"].getWorldPosition(new THREE.Vector3());
@@ -216,14 +217,13 @@ export async function giant(g, c, people) {
   void slowmo(g, 0.38, 3.2);
   void hop(g, g.W.izba, 0.9);
   const down = scatter(g, people);
-  rp.tuft.scale.setScalar(0.08);
   await Promise.all([
-    rise(PEEP - 1.4, 0.8, (u) => 1 - (1 - u) ** 3),
+    rise(NAPE, 0.8, (u) => 1 - (1 - u) ** 3),
     g.tween(
       0.9,
       (u) => {
         const s = u - 1;
-        rp.tuft.scale.setScalar(0.08 + 0.92 * (1 + 2.7 * s ** 3 + 1.7 * s * s)); // springs open a little too far
+        rp.tuft.scale.setScalar(YOUNG + (1 - YOUNG) * (1 + 2.7 * s ** 3 + 1.7 * s * s)); // springs open a little too far
         bed.U.hole.value = 0.4 + 0.6 * u;
       },
       (u) => u,
@@ -233,7 +233,9 @@ export async function giant(g, c, people) {
   g.app.timeScale = 1;
   await g.wait(0.35);
 
-  // two eyes over the edge
+  // it turns round while the shot changes: two eyes over the edge
+  rp.group.position.y = PEEP - 1.4;
+  rp.group.rotation.y = rp.heading = 0.12;
   fx.rage(0.45);
   tall(g, [X + 1.5, 0.75, Z + 10.5], [X + 0.1, 1.35, Z], 30, {
     upright: [[X + 1.5, 1.1, Z + 15.5], [X + 0.1, 3.3, Z], 40],
@@ -265,7 +267,7 @@ export async function giant(g, c, people) {
       },
       (u) => u,
     );
-    const at = v(X + (s === "L" ? 1 : -1) * 0.98 * SIZE, 0, Z + 1.2);
+    const at = rp.group.localToWorld(R.fist(s));
     at.y = g.h(at.x, at.z);
     fx.impact(at, 1.1, 2.2);
     for (const a of people) void skip(g, a, rnd(0.25, 0.5));
@@ -278,7 +280,7 @@ export async function giant(g, c, people) {
   fx.rage(0.8);
   tall(g, [X + 3.4, 0.6, Z + 13.2], [X + 0.8, 2.4, Z], 52, { far: 1.35, key: 0.9 });
   cam.speed = 1.25;
-  cam.shot.at.y = 5.6;
+  cam.shot.at.y = 5.9;
   sound.set("workout", 1);
   sound.creak();
   await rise(0, 2.7, (u) => u * u * (3 - 2 * u));
@@ -292,7 +294,7 @@ export async function giant(g, c, people) {
   await g.wait(1.15);
 
   // the roar takes the roof off
-  tall(g, [X + 4.6, 0.8, Z + 17.5], [X + 4.4, 5.2, Z - 2], 47, {
+  tall(g, [X + 4.6, 0.8, Z + 19.5], [X + 4.4, 5.9, Z - 2], 47, {
     upright: [[X + 2.6, 0.9, Z + 16.5], [X + 0.7, 5.8, Z - 1], 62],
     key: 0.9,
   });
@@ -329,7 +331,7 @@ export async function giant(g, c, people) {
   sound.crack(1);
   void bed.unroof();
   await quake(1.75);
-  tall(g, [X + 3.4, 0.6, Z + 13.6], [X + 0.8, 5.4, Z], 52, { far: 1.35, key: 0.9 });
+  tall(g, [X + 3.4, 0.6, Z + 15.4], [X + 0.8, 5.8, Z], 52, { far: 1.3, key: 0.9 });
   rp.jaw = 0;
   pose = () => P.lats(R);
   fx.rage(0.55);
