@@ -1,11 +1,11 @@
 # 1. Takes the generated body apart: points without seams, weights for our bones, their joints, the pictures and the colour of every point.
 import os, sys; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import bpy, json, struct, numpy as np
-from place import WHO, at
+from place import SOURCE, WHO, at
 from skeleton import BID, BONES, THEIRS
 # what stands the mesh on the ground at our height, and how far round a point its colour is looked up, in pixels
 SCALE, SHIFT, SPREAD = {"ded": (2.0874, (.0106, .0134, -.0266), (-8, -3, 0, 3, 8)), "babka": (2 / .98014, (-.004, 0, 0), (-6, -2, 2, 6)), "vnuchka": (2 / .998047, (0, 0, 0), (-4, 0, 4)), "zhuchka": (1.563, (0, 0, 0), (-4, 0, 4))}[WHO]
-raw = open(at("source.glb"), "rb").read(); size = struct.unpack("<I", raw[12:16])[0]; J = json.loads(raw[20:20 + size]); B = raw[28 + size:]
+raw = open(SOURCE, "rb").read(); size = struct.unpack("<I", raw[12:16])[0]; J = json.loads(raw[20:20 + size]); B = raw[28 + size:]
 def accessor(i):
     A = J["accessors"][i]; v = J["bufferViews"][A["bufferView"]]
     kind = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}[A["componentType"]]; wide = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}[A["type"]]

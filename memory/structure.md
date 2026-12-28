@@ -27,7 +27,7 @@ Related documents:
 | `src/studio`               | `index.html#view-ded`: one character on a turntable, for checking looks                          |
 | `art`                      | picture sources (`src`), character sheets for people (`refs`) and the prompts that made them     |
 | `audio`                    | instrumental MP3 loops and sound effects                                                         |
-| `models`                   | bodies and recorded poses, packed                                                                |
+| `models`                   | bodies and recorded poses, packed; `source` holds the generated meshes, not shipped              |
 | `tools`                    | build, packers, headless driver, Blender (`sculpt`; `hero` for generated bodies), recorded poses |
 
 `dist/` (the built game) and `build/` (raw sculpts and audio working files) are never committed.

@@ -39,7 +39,7 @@ Vnuchka and Zhuchka were made through the server; Ded and Babka in the browser. 
 
 The server shows neither the price of a step nor the plan of the account: look both up on the site. Its bodies look along x, the browser's along z; `blender()` in `unpack.py` turns the ones it knows.
 
-The GLB goes to `build/hero/<name>/source.glb`. It is not committed, so keep a copy: without it the body cannot be fitted again.
+The GLB goes to `models/source/<name>.glb` and is committed, 5 to 20 MB each: without it the body cannot be fitted again. Every new version of the file stays in the history, so commit only the one that the game uses. What the scripts make of it on the way lies in `build/hero/<name>`.
 
 ## Fit
 

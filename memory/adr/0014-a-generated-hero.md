@@ -26,7 +26,7 @@ How it is done, step by step, is in [Generated bodies](../spec/project/generated
 ## Trade-offs
 
 - The numbers in `tools/hero/ded.py`, `babka.py`, `vnuchka.py` and `zhuchka.py` belong to these four meshes. Another source needs them measured again; `body.py`, `skeleton.py` and `beast.py` stay.
-- The source meshes are not in the repository. Without them only the packed bodies and the pictures can be rebuilt into the game.
+- The source meshes, 51 MB for the four of them, are in the repository (`models/source`): a body cannot be fitted again without its mesh, and the generator never makes the same one twice. A clone pays for that in size; the built game does not contain them.
 - The arms of Ded, Babka and Vnuchka are 5%, 14% and 10% longer and their hands 16%, 12% and 12% larger than generated, or a bar would pass through the head.
 - Light painted into a picture stays there. An evening sun was on Ded's right arm; `paint.py` takes its broad tones from the left one.
 - Ded was generated on a free plan: his model is public, and it may not be used commercially. Babka was made on a paid one. Vnuchka and Zhuchka came through the connector, which does not name the plan of the account, so their terms are not known yet. A game that earns money needs another Ded or a licence for him.
