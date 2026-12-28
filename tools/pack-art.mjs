@@ -68,6 +68,9 @@ const THINGS = {
   "chugun-color": [1024, 84],
   "chugun-normal": [1024, 86],
   "chugun-surface": [512, 84],
+  "kost-color": [1024, 86],
+  "kost-normal": [1024, 88],
+  "kost-surface": [512, 84],
 };
 const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
 

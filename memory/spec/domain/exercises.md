@@ -29,6 +29,10 @@ Related documents:
 
 Every one works with a mouse, one thumb, or the keyboard, and calls `g.rep()` when done, which is what [saving](saving.md) counts.
 
+## What he lifts stays outside his head
+
+The log lies on the upper back, behind the skull, and leans with the chest; the hands hold it from below. In the pull-ups he hangs a little behind the bar, so it passes in front of his face and beard, and when he pulls the tree down he stands behind the bar, because it only moves up and down. His body trembles and comes late, so a gap that is right in the pose (`squat`, `hang` and `pulldown` in `src/game/poses.js`) has to be looked at in motion too.
+
 ## The grip of the arm wrestlers
 
 Мышка's hand lies in Ded's, palm to palm, in every frame from the first push to the end of the throw. His arm is heavy, trembles and comes late, so hers does not aim at the same point: it takes its place from where his fist really is (`last` in `src/characters/actor.js`). Ded goes down on a knee for it, because standing he cannot reach down to her.

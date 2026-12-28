@@ -1,6 +1,7 @@
 // The chain from the tale, only upwards: the old man below, the mouse on top.
 import * as THREE from "three";
 
+import { damp, OFF } from "../engine/rig.js";
 import { balance, mash, timing } from "../exercises/minigames.js";
 import { slowmo } from "../exercises/stage.js";
 import * as P from "../game/poses.js";
@@ -37,6 +38,8 @@ class Tower {
       a.snap(this.pose(n));
       a.rig.apply(a.pose);
     }
+    this.held = 1; // how firmly the old man has her by the ankles
+    g.ded.last = (p) => this.clasp(p);
     this.tick = (dt) => this.update(dt);
     this.update(0.016);
     g.tick.add(this.tick);
@@ -59,6 +62,34 @@ class Tower {
     return k > 0.5 ? P.mostMuscular(r) : P.lats(r);
   }
 
+  /** He trembles and comes late, so his hands go to where her ankles really are, in every frame. */
+  clasp(p) {
+    const { ded, babka } = this.g.cast,
+      r = ded.rig,
+      from = ded.group.matrix.clone().invert().multiply(babka.group.matrix),
+      q = Float32Array.from(p);
+    for (const [s, x] of [
+      ["L", 1],
+      ["R", -1],
+    ]) {
+      const [foot, knee] = ["foot", "shin"].map((n) =>
+          babka.rig.wp[n + s].clone().applyMatrix4(from),
+        ),
+        shin = knee.sub(foot);
+      // from the front, the thumb up along her shin
+      r.grip(q, s, foot.addScaledVector(shin, 0.3).toArray(), shin.normalize().toArray(), [
+        -x,
+        0.3,
+        0,
+      ]);
+      q.set([x, -0.35, 0.2], OFF["e" + s]);
+    }
+    q.set([0.7, 0.7], OFF.curl); // a boot is thicker than a bar
+    for (const f of ["hL", "hR", "eL", "eR", "gL", "gR", "dL", "dR", "curl"])
+      for (let i = OFF[f]; i < OFF[f] + (f === "curl" ? 2 : 3); i++)
+        p[i] += (q[i] - p[i]) * this.held;
+  }
+
   /** Which point of somebody rests on the storey below, and which one carries the next; both in his own units. */
   foot(n) {
     const { rest } = this.g.cast[n].rig;
@@ -76,6 +107,7 @@ class Tower {
     const { g, x, z } = this,
       at = v(x, g.h(x, z), z),
       lean = new THREE.Quaternion();
+    this.held = damp(this.held, this.proud > 0.5 ? 0 : 1, 14, dt);
     ORDER.forEach((n, i) => {
       const a = g.cast[n],
         o = a.group;
@@ -89,6 +121,7 @@ class Tower {
   }
 
   leave() {
+    this.g.ded.last = null;
     this.g.tick.delete(this.tick);
   }
 }

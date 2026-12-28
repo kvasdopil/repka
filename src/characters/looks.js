@@ -60,6 +60,31 @@ export const LOOKS = {
     fuzz: 0,
     eye: [1, 0.86, 0.42],
     ember: 0.3, // her eyes never go out
+    shine: 0.6, // black fur in the shade is a hole in the picture
+    spread: 0.4,
+    // lengths of the fur in her own height of 1.86, by bone, and its colours
+    coat: {
+      body: 0.012,
+      back: 0.018,
+      mane: 0.034,
+      head: 0.012,
+      jaw: 0.008,
+      ear: 0.005,
+      arm: 0.015,
+      fore: 0.02,
+      cuff: 0.004,
+      hand: 0.008,
+      thumb: 0.005,
+      index: 0.005,
+      middle: 0.005,
+      ring: 0.005,
+      pinky: 0.005,
+      shin: 0.018,
+      foot: 0.009,
+      tail: 0.034,
+      root: [0.004, 0.004, 0.005],
+      tip: [0.075, 0.073, 0.088],
+    },
   },
   myshka: {
     paint: "myshka",

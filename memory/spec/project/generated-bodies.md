@@ -27,7 +27,7 @@ Related documents:
 - A white figure on a light sheet is cut by empty columns between the views, not by its difference from the background: that ate the head.
 - A strong woman comes out as a man unless the prompt says her age, a feminine face and the shape of her jaw and brows. Make several sheets and choose.
 - Nothing hangs free: braids tucked in, no long skirt. What is stiff stays away from the head and the elbows.
-- A thing has a preamble of its own, `use: "thing"` (`kreslo-turn.jpg`, `girya-turn.jpg`). Its proportions go into the prompt as numbers, taken from what the code builds now when somebody sits on it or holds it.
+- A thing has a preamble of its own, `use: "thing"` (`kreslo-turn.jpg`, `girya-turn.jpg`, `kost-turn.jpg`). What lies in the bag too has to look like its icon (`items.png`). Its proportions go into the prompt as numbers, taken from what the code builds now when somebody sits on it or holds it.
 - Every ornament is looked at for signs: "a sun wheel" with six bent spokes, and one with eight curved rays, came out as a kolovrat, which neo-Nazis wear. A plain braid is safe, and the kettlebell got a turnip.
 - An animal stands on all four legs in all three views, with its back level, daylight between the legs and a short tail. Its mouth is drawn a little open, or there will be nothing inside to open: tongue and fangs have to be there.
 
@@ -106,6 +106,17 @@ Between the lips there is only a painted line. A jaw then drags the skin round i
 - What the sun shines through, ears and a tail, is named in `<name>.py` (the `tuck` of `save()`), and `thin` in `looks.js` is the colour of that light.
 - Down on a painted body: `fuzz(…, true)` in `hair.js` shows hairs only round the outline. On skin that faces the lens they look like scratches.
 
+### A coat of fur
+
+Koshka's skin came out like latex, whatever its roughness: black shows only by its highlights. Her fur is drawn, not modelled.
+
+- `coat` in `looks.js` gives the length of the hair by bone, on her front, back and nape apart, and the colours of root and tip. `src/characters/coat.js` turns that into `comb`, a direction and a length for every vertex: down the limbs, back over the skull, along the tail, up the ears.
+- `src/materials/fur.js` draws the body twenty times, each time a little further out and with fewer hairs left. The outermost layer goes first, so that the card skips what it hides. Muscles, breath and bones move the layers with the same `move` as the skin.
+- Hair grows only where the picture is black: claws, fangs, eyes, cloth and shackles stay bare without a mask of their own.
+- The muscles have to stay readable: short hair on chest and belly, the relief of the skin in the light on the fur. Longer than about 0.02 there and she is a bear.
+- Hairs thinner than a pixel would glitter, so from afar they melt into an even pile.
+- From across the yard the coat costs nothing, a close-up 3 to 4 ms at 1920×1080 on an M5 Pro on battery. `lighten` leaves six layers of it; ten were no faster than twenty.
+
 ### A beak
 
 - It is drawn a little open, or there is no tongue in it. `jaw()` takes what lies under the gap, and the gap is not level: `gap` in `gus.py` gives its height along the beak, lower at the edges than in the middle.
@@ -141,7 +152,7 @@ Between the lips there is only a painted line. A jaw then drags the skin round i
 
 ## A thing
 
-There are four: the mole's armchair `kreslo`, the plate of the guest barbell `disk`, the kettlebell in the stone `girya`, and the plain cast-iron one, `chugun`, that all the others are. A thing has no bones, so two paid steps fall away: only the model is bought (70 credits), and the full mesh is slimmed here.
+There are five: the mole's armchair `kreslo`, the plate of the guest barbell `disk`, the mammoth bone `kost`, the kettlebell in the stone `girya`, and the plain cast-iron one, `chugun`, that all the others are. A thing has no bones, so two paid steps fall away: only the model is bought (70 credits), and the full mesh is slimmed here.
 
 1. Draw it with `use: "thing"`, generate it from three views and export the full GLB. As it comes, squeezed (16 MB for two million triangles), it goes to `models/source/<name>.glb`; plain it would be 62. The plate came with one picture as a PNG of 13 MB; as a JPEG it takes 3.
 2. A line with the number of triangles in `tools/thing.sh`, then `tools/thing.sh <name>`: `thing.py` cuts the mesh down, lays it out anew and lets Cycles carry over the colour, the small forms, the shade, the roughness and the metal. Under a minute.
@@ -150,6 +161,9 @@ There are four: the mole's armchair `kreslo`, the plate of the guest barbell `di
 
 - Whoever sits on it sits on a drawn cushion, not on the box that was there before. The mole's seat went up by 20 cm and the chair down by 24; the wall behind him moved back to make room.
 - `barbell()` in `src/world/iron.js` takes a plate as well as a material, and turns every copy its own way, so that the same chip is not seen twice.
+- Removing the baked light also took the white out of the bone: in the yard it looked like a clod of earth. `color` in the second argument of `thing()` makes it twice as bright.
+- Look at it from where the player stands: grass hides the lowest 40 cm, and a bone seen from its narrow side is a stick.
+- For something a metre long a 2K texture and 400 000 triangles are enough: the source of the bone is half as heavy as the others.
 - One casting serves many bells: `src/world/iron.js` loads `chugun` once (a model can be read only once) and gives it coats of iron, rust and gold. The golden one drops the pictures of colour and metal and keeps the dents.
 - What it stands in is sculpted to fit: the nest in the stone (`kamen` in `tools/sculpt/scenery.py`) has the size of the bell. Change one and look at the other.
 

@@ -44,7 +44,7 @@ Related documents:
    - Бабка presses pancakes with one arm; the turnip curls her hut, dough and all. 1 : 1.
    - Внучка squats with Жучка over her head; the turnip squats, and everybody leaves the ground. 2 : 2.
    - The turnip cannot see who is third and steps on Мышка, who holds the boot and throws it off with the turnip attached. 3 : 2.
-   - All six stand on each other in the order of the refrain. Дед gets up with them, holds them, and they flex at once. For the first time the turnip has to look up to somebody. A draw, and it takes them all.
+   - All six stand on each other in the order of the refrain. Дед has Бабка by the ankles while he gets up with them and holds them, and lets go only when they all flex at once. For the first time the turnip has to look up to somebody. A draw, and it takes them all.
 8. **The photograph**, with the turnip behind and Крот at the side. Everybody shows two poses of their own, each changing at a moment of their own a little after the beat and never the whole row at once, the turnip and Мышка as archers who aim opposite ways, and then they all bow over their fists, almost together. The line waits for that bow. Then the camera leaves, and the credits show the rank by eggs found.
 
 - Nobody is hurt and nobody loses: whoever was thrown gets up for the talk.

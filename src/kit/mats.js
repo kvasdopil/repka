@@ -117,13 +117,6 @@ export function materials() {
       bump: 0.008,
       rough: 0.8,
     }),
-    bone: surfaceMaterial({
-      a: [0.42, 0.35, 0.24],
-      b: [0.68, 0.6, 0.46],
-      scale: 3,
-      bump: 0.006,
-      rough: 0.5,
-    }),
     glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 2.0, 0.55) }),
   });
   MAT.pancake = new THREE.MeshPhysicalMaterial({

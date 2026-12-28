@@ -12,7 +12,10 @@ const rest = T.positionGeometry,
   /** Painted colour and baked occlusion. */
   acol = T.attribute("acol", "vec4"),
   /** How much a vertex swells, its roughness, whether it is skin, and its veins; on a painted body the last is what goes down the throat, or what is thin. */
-  aux = T.attribute("aux", "vec4");
+  aux = T.attribute("aux", "vec4"),
+  /** On a body with a coat: which way the hair is combed, and in `w` how long it is. */
+  comb = T.attribute("comb", "vec4");
+export { comb };
 // what the paint finds out and the light needs
 const height = T.property("float", "bodyHeight"),
   wet = T.property("float", "bodyWet"),
@@ -21,8 +24,8 @@ const skin = aux.z.clamp(),
   shade = acol.a.clamp(),
   veins = aux.w.clamp();
 
-/** Muscles swell before the bones move them, and flesh arrives after. */
-const move = (U, paint) => (builder) => {
+/** Muscles swell before the bones move them, and flesh arrives after. `lift` is what stands off the skin. */
+export const move = (U, paint, lift) => (builder) => {
   const p = vec3(rest).toVar(),
     swell = aux.x.mul(U.uPump).mul(0.03);
   p.addAssign(restN.mul(paint ? swell : swell.add(aux.w.mul(U.uHell).mul(0.01))));
@@ -38,6 +41,7 @@ const move = (U, paint) => (builder) => {
       .add(vec3(0, 0.03, 0))
       .mul(U.uPecs.x.mul(near(1)).add(U.uPecs.y.mul(near(-1)))),
   );
+  if (lift) p.addAssign(lift());
   T.positionLocal.assign(p);
   if (builder.object.isSkinnedMesh) {
     T.normalLocal.assign(restN); // three has bent both already, from where they were without the muscles
@@ -45,6 +49,17 @@ const move = (U, paint) => (builder) => {
   }
   return T.positionLocal.add(U.uJig.mul(aux.x));
 };
+
+/** At full strain the creases glow and the cracks between them run like lava. */
+export function embers(U) {
+  const crack = smoothstep(0.02, 0.16, tri(rest.mul(1.5).add(0.3), restN).a)
+    .oneMinus()
+    .mul(shade.mul(-0.6).add(1));
+  return vec3(1.5, 0.16, 0.02)
+    .mul(shade.oneMinus().pow(2.2).mul(0.8).mul(U.uHell))
+    .add(vec3(2.2, 0.3, 0.03).mul(crack.mul(U.uHell.sub(0.55).max(0)).mul(1.6)))
+    .mul(skin.mul(U.uHell));
+}
 
 export function bodyMaterial(o = {}) {
   const U = o.U ?? {
@@ -61,6 +76,8 @@ export function bodyMaterial(o = {}) {
     uThroat: uniform(new THREE.Vector3()),
   };
   const cloth = skin.oneMinus(),
+    /** Skin under a coat has no shine of its own. */
+    grown = smoothstep(0.001, 0.006, comb.w),
     // faces sit deep between shoulders and hair
     softer = (k) => (o.face ? mix(shade, 1, k) : shade);
   const m = new LitMaterial({
@@ -100,7 +117,9 @@ export function bodyMaterial(o = {}) {
         ),
       );
       wet.assign(skin.mul(U.uSweat).mul(smoothstep(0.4, 0.62, n1.r.add(n2.b.mul(0.25)))));
+      if (o.coat) wet.mulAssign(grown.oneMinus());
       rough.assign(aux.y.clamp().mul(n2.b.mul(0.35).add(0.86)).sub(wet.mul(0.18)).clamp(0.08, 1));
+      if (o.coat) rough.assign(mix(rough, 1, grown));
     },
     lit(sun) {
       const { out, L, S, V, NL, NV, bare } = sun,
@@ -124,6 +143,7 @@ export function bodyMaterial(o = {}) {
         out.directDiffuse.addAssign(bare.mul(vec3(...o.thin)).mul(veined.mul(through)));
       }
       out.directSpecular.mulAssign(mix(0.55, 1, skin));
+      if (o.coat) out.directSpecular.mulAssign(grown.mul(-0.85).add(1));
       if (o.shine || o.U) keyOnSkin(sun, { shine: U.uShine, skin, ao: softer(0.6) });
       out.directDiffuse.addAssign(
         alb.mul(vec3(1.6, 0.28, 0.08)).mul(NV.oneMinus().max(0).pow(2.2).mul(U.uHell).mul(1.4)),
@@ -141,24 +161,22 @@ export function bodyMaterial(o = {}) {
     },
   });
   m.roughnessNode = rough;
-  m.clearcoatNode = wet.mul(0.45).add(skin.mul(U.uSweat).mul(0.06)).clamp();
+  const film = wet.mul(0.45).add(skin.mul(U.uSweat).mul(0.06)).clamp();
+  m.clearcoatNode = o.coat ? film.mul(grown.oneMinus()) : film;
   m.normalNode = bumpN(
     o.paint ? T.normalMap(T.texture(o.paint.normal)) : T.normalView,
     T.positionView,
     height,
     mix(0.0026, 0.005, cloth).mul(uniform(o.bump ?? 1)),
   );
-  // at full strain the veins run like lava and the creases glow
+  // on a painted body the last mask is not its veins
   const pulse = G.time.mul(9).sub(rest.y.mul(7)).sin().mul(0.35).add(0.65),
-    crack = smoothstep(0.02, 0.16, tri(rest.mul(1.5).add(0.3), restN).a)
-      .oneMinus()
-      .mul(shade.mul(-0.6).add(1)),
-    lava = vec3(1.5, 0.16, 0.02)
-      .mul(shade.oneMinus().pow(2.2).mul(0.8).mul(U.uHell))
-      .add(vec3(2.2, 0.3, 0.03).mul(crack.mul(U.uHell.sub(0.55).max(0)).mul(1.6)));
-  m.emissiveNode = skin
-    .mul(U.uHell)
-    .mul(o.paint ? lava : lava.add(vec3(2.6, 0.42, 0.05).mul(veins.pow(1.6).mul(pulse).mul(1.3))));
+    lava = embers(U);
+  m.emissiveNode = o.paint
+    ? lava
+    : lava.add(
+        vec3(2.6, 0.42, 0.05).mul(veins.pow(1.6).mul(pulse).mul(1.3)).mul(skin.mul(U.uHell)),
+      );
   m.userData.U = U;
   return m;
 }
