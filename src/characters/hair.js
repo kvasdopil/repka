@@ -129,57 +129,6 @@ export function addHair(actor) {
       0.5,
     );
     fuzz(15000, 0.022, [0.16, 0.13, 0.11], 0.5);
-  } else if (n === "vnuchka") {
-    const solids = [
-        solidHead,
-        { c: R.chest.clone().add(new V3(0, 0.08, 0)), r: new V3(0.31, 0.27, 0.225) },
-        { c: R.hips.clone().add(new V3(0, 0.02, -0.03)), r: new V3(0.23, 0.2, 0.2) },
-      ],
-      lines = [];
-    for (let i = 0; i < 8000; i++) {
-      const front = i % 4 === 0,
-        s = rnd() < 0.5 ? 1 : -1,
-        a = front ? rnd(0.2, 0.75) * s : Math.PI + rnd(-1.65, 1.65),
-        el = rnd(0.05, 1.45);
-      const d = new V3(Math.sin(a) * Math.cos(el), Math.sin(el), Math.cos(a) * Math.cos(el)),
-        r = d.clone().multiply(solidHead.r).multiplyScalar(1.0).add(solidHead.c);
-      if (!front && r.z > c.z + 0.04) continue;
-      lines.push(
-        strand(
-          r,
-          front ? new V3(s * 0.75, 0.3, 0.5) : d.clone().add(new V3(d.x * 0.5, 0.2, -0.3)),
-          rnd(0.7, 0.96),
-          {
-            seg: 16,
-            grav: 2.2,
-            curl: 0.1,
-            solids,
-            stiff: 0.2,
-            c,
-            face: front ? at(0, 0, 0) : null,
-          },
-        ),
-      );
-    }
-    actor.addStrands(lines, {
-      color: lin(0.72, 0.65, 0.62),
-      tip: lin(0.92, 0.86, 0.84),
-      width: 0.0014,
-      sway: 1.6,
-      back: 0.9,
-    });
-    addTatters(
-      actor,
-      "hips",
-      6,
-      0.14,
-      R.hips.y + 0.05,
-      [0.165, 0.155],
-      lin(0.52, 0.03, 0.05),
-      0.02,
-      0.5,
-      0.4,
-    );
   } else if (n === "koshka" || n === "myshka") {
     const w = [],
       k = n === "koshka" ? 1 : 0.72;

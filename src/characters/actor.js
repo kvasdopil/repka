@@ -7,7 +7,7 @@ import { loadMoves } from "../engine/moves.js";
 import { texture } from "../engine/textures.js";
 import { bodyMaterial } from "../materials/body.js";
 import { strandMaterial } from "../materials/strands.js";
-import { addEyes } from "./eyes.js";
+import { addEyes, sinkEyes } from "./eyes.js";
 import { Follow } from "./follow.js";
 import { addHair, BEARD_SWAY } from "./hair.js";
 import { Heft } from "./heft.js";
@@ -207,6 +207,7 @@ export class Actor {
         -0.02,
       );
     }
+    if (this.look.drawnEyes) sinkEyes(this, f);
     for (const q of this.glow) {
       q.visible = f > 0.03;
       q.material.uniforms.uPow.value = Math.min(1.7, f * 1.25);

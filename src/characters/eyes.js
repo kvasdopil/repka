@@ -92,6 +92,7 @@ export function addEyes(actor) {
       );
   };
   actor.eyeM.customProgramCacheKey = () => "eye";
+  actor.balls = [];
   const F = new THREE.PlaneGeometry(3.4, 3.4),
     hb = actor.name === "repka" || actor.name === "kolobok" ? "chest" : "head";
   for (const e of actor.meta.eyes) {
@@ -111,6 +112,16 @@ export function addEyes(actor) {
     actor.glow.push(g);
     h.position.set(...e.c).sub(actor.rig.rest[hb]);
     actor.rig.b[hb].add(h);
+    actor.balls.push({ h, z: h.position.z });
+  }
+}
+
+/** Eyes that are drawn on the skin well enough need no balls, until the fire pushes these out. */
+export function sinkEyes(actor, fire) {
+  const out = Math.min(1, Math.max(0, (fire - 0.02) / 0.25));
+  for (const { h, z } of actor.balls) {
+    h.visible = out > 0;
+    h.position.z = z - (1 - out) * 0.006;
   }
 }
 

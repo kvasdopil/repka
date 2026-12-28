@@ -28,6 +28,8 @@ const SKINS = {
   "ded-normal": [2048, 86],
   "babka-color": [2048, 84],
   "babka-normal": [2048, 86],
+  "vnuchka-color": [2048, 84],
+  "vnuchka-normal": [2048, 86],
 };
 const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
 

@@ -26,7 +26,16 @@ export const LOOKS = {
     eye: [1, 0.25, 0.04],
     pupil: 1.05,
   },
-  vnuchka: { iris: [0.22, 0.4, 0.55], scale: 1.22, sweat: 0.2, fuzz: 0.3, eye: [1, 0.25, 0.04] },
+  vnuchka: {
+    paint: "vnuchka",
+    drawnEyes: true, // hers are on the skin; the balls come out when they burn
+    iris: [0.22, 0.4, 0.55],
+    scale: 1.22,
+    sweat: 0.2,
+    fuzz: 0,
+    eye: [1, 0.25, 0.04],
+    pupil: 1.05,
+  },
   zhuchka: { iris: [0.3, 0.13, 0.04], scale: 1.42, sweat: 0.15, fuzz: 0.8, eye: [1, 0.25, 0.04] },
   koshka: { iris: [0.42, 0.5, 0.05], scale: 1.86, sweat: 0.7, fuzz: 0.45, eye: [1, 0.25, 0.04] },
   myshka: { iris: [0.35, 0.03, 0.03], scale: 0.62, sweat: 0.35, fuzz: 0.9, eye: [1, 0.25, 0.04] },
