@@ -40,6 +40,12 @@ export const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 
+// The elbow joint lies behind the middle of the arm: bones that are nearly in line show an elbow that has gone
+// through and points forward. So an arm that holds something ends at the first of these bends, where it looks
+// straight, and an arm that only hangs at the second. In radians.
+const TAUT = 0.35,
+  HANGING = 0.52;
+
 const m4 = new THREE.Matrix4(),
   e = new THREE.Euler();
 function basis(x, y, out) {
@@ -118,6 +124,16 @@ export class Rig {
     return { a, b, c, up, lo, l1: up.length(), l2: lo.length(), pole };
   }
 
+  /** How far the hand of arm `key` gets when it is wanted `D` away; `grip` is 1 for a hand that holds something. */
+  reach(key, D, grip) {
+    const { l1, l2 } = this.limb[key],
+      bend = HANGING + (TAUT - HANGING) * clamp(grip),
+      max = Math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * Math.cos(bend)),
+      room = max * 0.04 * (1 - clamp(grip)); // a free arm comes to its end softly, a hand on a bar stays on it
+    if (D <= max - room) return D;
+    return room > 1e-4 ? max - room * Math.exp((max - room - D) / room) : max;
+  }
+
   /** The rest stance as a pose; every other pose starts from here. */
   base(over = {}) {
     const p = new Float32Array(POSE_N),
@@ -190,22 +206,14 @@ export class Rig {
       .add(this.wp[par]);
   }
 
-  solveLimb(key, target, pole, handQ) {
+  solveLimb(key, target, pole, handQ, reach = (D) => D) {
     const l = this.limb[key];
     this.place(l.a);
     const S = this.wp[l.a],
       T = target.clone(),
       d = T.clone().sub(S);
-    let D = d.length();
-    const max = (l.l1 + l.l2) * 0.9985,
-      min = Math.abs(l.l1 - l.l2) + 0.02;
-    if (D > max) {
-      d.multiplyScalar(max / D);
-      D = max;
-    } else if (D < min) {
-      d.setLength(min);
-      D = min;
-    }
+    const D = clamp(reach(d.length()), Math.abs(l.l1 - l.l2) + 0.02, (l.l1 + l.l2) * 0.9985);
+    d.setLength(D);
     T.copy(S).add(d);
     d.normalize();
     const P = pole.clone().addScaledVector(d, -pole.dot(d));
@@ -329,6 +337,7 @@ export class Rig {
               const full = between(new V3(0, 0, 1), rh, ax, use);
               return own.slerp(full, grip);
             },
+        this.quad ? undefined : (D) => this.reach("arm" + s, D, grip),
       );
       const foot = this.rot(p, "t" + s);
       this.solveLimb("leg" + s, this.get(p, "f" + s), this.get(p, "k" + s), () => foot);
