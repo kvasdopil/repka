@@ -5,6 +5,7 @@ import { rnd, v } from "../kit/random.js";
 import { cyl, mesh } from "../kit/shapes.js";
 import { barbell, bucket, kettlebell } from "./iron.js";
 import { groundH, SPOT } from "./terrain.js";
+import { thing } from "./thing.js";
 import { onLang, tr } from "../lang/index.js";
 
 const put = (scene, o, x, z, y = 0, yaw = 0) => {
@@ -67,18 +68,12 @@ export const bench = (w = 0.9, h = 0.34, d = 0.26) => {
   return g;
 };
 
-export function bone(k = 1) {
-  const g = group(cyl(v(0, -0.3 * k, 0), v(0, 0.3 * k, 0), 0.055 * k, MAT.bone, 0.048 * k));
-  for (const y of [-1, 1])
-    for (const x of [-1, 1])
-      g.add(
-        mesh(new THREE.SphereGeometry(0.095 * k, 16, 12), MAT.bone, [
-          x * 0.07 * k,
-          y * 0.33 * k,
-          0,
-        ]),
-      );
-  return g;
+/** Its zero is in the middle: it stands in the ground up to the waist. The generator painted it as dark as the soil, and Zhuchka asks for a white one. */
+export async function bone(h) {
+  const m = await thing("kost", { color: new THREE.Color(1.8, 1.9, 2.1) });
+  m.scale.setScalar(h);
+  m.position.y = -h / 2;
+  return group(m);
 }
 export const pot = () =>
   group(
@@ -294,8 +289,8 @@ export async function props(W, scene, rock) {
   scene.add(P.sword);
 
   // quest things
-  P.bone = put(scene, bone(1.25), 10.2, 2.9, 0.16, 0.6);
-  P.bone.rotation.z = 0.35;
+  P.bone = put(scene, await bone(1.3), 10.2, 2.9, 0.3, -0.15);
+  P.bone.rotation.z = 0.3;
   P.cream = put(scene, pot(), S.izba.x + 2.6, S.izba.z + 2.9);
   P.chalk = put(scene, chalkBag(), S.sword.x - 1.1, S.sword.z + 0.5);
   P.cheese = put(scene, cheese(), S.barn.x - 0.9, S.barn.z + 2.7, 0, 1.9);

@@ -25,6 +25,7 @@ Related documents:
 - A white figure on a light sheet is cut by empty columns between the views, not by its difference from the background: that ate the head.
 - A strong woman comes out as a man unless the prompt says her age, a feminine face and the shape of her jaw and brows. Make several sheets and choose.
 - Nothing hangs free: braids tucked in, no long skirt. What is stiff stays away from the head and the elbows.
+- A thing has a preamble of its own, `use: "thing"` (`kost-turn.jpg`). Its size goes into the prompt as numbers, taken from what the code builds now, and it looks like its icon in the bag (`items.png`).
 - An animal stands on all four legs in all three views, with its back level, daylight between the legs and a short tail. Its mouth is drawn a little open, or there will be nothing inside to open: tongue and fangs have to be there.
 
 ## Generate
@@ -112,6 +113,17 @@ The generator joins a thick arm to the ribs from the elbow up, and Ded's pelt to
 - What the heat does not know is named by hand: the head ends inside the collar, the collar is one stiff ring, whatever hangs on it is a loose piece of the mesh (`piece`), and the lower jaw takes the tongue and the lower fangs along.
 - A white coat shows every shadow as soot. `dark` in `save()` weakens the baked shade, `contact` in `looks.js` the one the screen adds.
 - In the studio `VIEW.fn = (r, t) => POSES.quadruped(r, r.base(), t % 1)` walks it.
+
+### A thing
+
+The mammoth bone, `kost`, is not a person: no skeleton, no stance, so only the model is paid for and the full mesh is slimmed here.
+
+1. Three views, 2K texture, 400 000 triangles: enough for something a metre long. The GLB goes to `models/source/<name>.glb` as it comes, squeezed.
+2. `tools/thing.sh <name>` cuts it down (the bone to 6 000 triangles), lays it out anew and lets Cycles carry over the colour, the small forms, the shade, the roughness and the metal.
+3. Three pictures in `THINGS` of `tools/pack-art.mjs`, then `thing("<name>")` from `src/world/thing.js`: one unit high, on its feet, front to +z.
+
+- Removing the baked light also took the white out of the bone: in the yard it looked like a clod of earth. `color` in the second argument of `thing()` makes it twice as bright.
+- Look at it from where the player stands: grass hides the lowest 40 cm, and a bone seen from its narrow side is a stick.
 
 ## Look
 
