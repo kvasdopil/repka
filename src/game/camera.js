@@ -19,7 +19,7 @@ export class CameraRig {
     this.speed = 3;
     this.shot = null;
     this.trauma = 0;
-    this.heel = new Spring(26, 0.3); // what a step does to the tripod: a dip and a nod, not a rattle
+    this.heel = new Spring(18, 0.8); // what a step does to the tripod: one soft dip that does not swing back
     this.side = 1;
     this.rumble = 0;
     this.aperture = 0.25;
@@ -104,7 +104,7 @@ export class CameraRig {
   }
   /** Somebody heavy puts a foot down; `side` is 1 for the left one. */
   thump(k, side) {
-    this.heel.v = Math.max(-3, this.heel.v - k * 0.55 * (calm.matches ? 0.35 : 1));
+    this.heel.v = Math.max(-3, this.heel.v - k * 0.2 * (calm.matches ? 0.35 : 1));
     this.side = side;
   }
   jump() {

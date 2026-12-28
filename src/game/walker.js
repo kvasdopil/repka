@@ -52,6 +52,15 @@ export class Walker {
     });
   }
 
+  /** Turn on the spot to whoever is watching, unless he has somewhere to go or to look. */
+  faceLens() {
+    if (this.path.length || (this.settle ?? null) !== null) return;
+    const p = this.a.group.position,
+      c = this.g.cam.pos,
+      to = Math.atan2(c.x - p.x, c.z - p.z);
+    if (Math.abs(angle(to - this.a.heading)) > 0.2) this.settle = to; // less than that is not worth a step
+  }
+
   place(x, z, heading = this.a.heading) {
     this.path = [];
     this.v = this.gait = this.sure = 0;

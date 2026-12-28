@@ -9,7 +9,8 @@ const PLAIN = [P.doubleBiceps, P.mostMuscular],
     (r) => r.over(r.base(), { head: [-0.3, 0, 0], jaw: 0.8 }),
   ];
 
-// Ded does it properly: gathers himself, hits it, squeezes twice, lets it go. A step is [seconds, speed, pose].
+// Ded does it properly: turns to the audience, gathers himself, hits it, squeezes twice, lets it go.
+// A step is [seconds, speed, pose]; an act with `front` is worth nothing from behind.
 const gather = (r) => {
     const a = r.rest.armL;
     return r.over(P.lats(r), {
@@ -53,18 +54,21 @@ const ROUTINE = [
     [0.6, 1],
   ],
   WEIGHT = 1.7; // he weighs three times as much as the man in the suit
-const recorded = (move, from, to) => [
-  [0.6, 4.5, () => move.at(from)],
-  [move.sec * (to - from) * WEIGHT, 15, (r, u) => move.at(from + (to - from) * u)],
-  [0.9, 3.2, P.lats],
-];
+const front = (act) => Object.assign(act, { front: true });
+const recorded = (move, from, to) =>
+  front([
+    [0.6, 4.5, () => move.at(from)],
+    [move.sec * (to - from) * WEIGHT, 15, (r, u) => move.at(from + (to - from) * u)],
+    [0.9, 3.2, P.lats],
+  ]);
 const squeeze = (pose) => (r, u) =>
   poseLerp(P.lats(r), pose(r), 1 + 0.07 * Math.max(0, Math.sin(u * Math.PI * 4)));
-const show = (pose) => [
-    [0.7, 4.5, gather],
-    [2.6, 6.5, squeeze(pose)],
-    [0.9, 3.2, P.lats],
-  ],
+const show = (pose) =>
+    front([
+      [0.7, 4.5, gather],
+      [2.6, 6.5, squeeze(pose)],
+      [0.9, 3.2, P.lats],
+    ]),
   ACTS = (moves) => [
     ...ROUTINE.map((part) => recorded(moves.flex, ...part)),
     show(P.doubleBiceps),
@@ -98,16 +102,24 @@ export function flex(a, w) {
     act = null,
     step = 0,
     t = 0;
+  const p = a.group.position,
+    spot = p.clone(); // where he began the act
   return (dt) => {
     if (a.busy || (a.heft && a.talking)) act = null; // his hands are needed elsewhere
+    if (act && p.distanceTo(spot) > 0.1) act = null; // he was sent somewhere, and it is over
     if (!act) {
       w.pace = undefined;
       rest -= dt;
       if (rest > 0 || a.busy || a.talking) return w.idle;
       act = any(acts);
       step = t = 0;
+      spot.copy(p);
       rest = 6 + Math.random() * 8;
       if (!a.heft) a.pecT = 1.2;
+      if (act.front) {
+        w.faceLens(); // while he turns nobody asks for a pose, so the act waits
+        return w.idle;
+      }
     }
     t += dt;
     if (t > act[step][0]) {

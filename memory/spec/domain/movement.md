@@ -42,7 +42,7 @@ Between poses Ded moves like something heavy (`look.heft`):
 - Hips set off first, the chest trails them, the head comes last, and all of it swings a little past the mark (`src/characters/follow.js`). Feet go straight to their place. Fists that hold iron do not swing.
 - His shoulders go up with his arms, each with its own; with the arms down they stay low and out of his face (`look.shrugs`).
 - A step, a wall and the end of a charge send a blow up his spine. Standing, he moves from leg to leg; tired, he puffs; under a load he struggles; talking, he hammers the words in with a fist (`src/characters/heft.js`).
-- Left alone, he goes through a bodybuilder's posing routine, whole or in part, flexes, cracks his neck, rolls his shoulders or strokes his beard (`src/game/flex.js`). A click or a talk ends it at once.
+- Left alone, he goes through a bodybuilder's posing routine, whole or in part, flexes, cracks his neck, rolls his shoulders or strokes his beard (`src/game/flex.js`). Before he poses he turns to the camera; the neck, the shoulders and the beard he does whichever way he stands. A click or a talk ends it at once.
 
 ## Everybody else
 
@@ -50,4 +50,4 @@ They walk (`src/game/walker.js`) with the same gait. Beasts have their own on fo
 
 ## Camera
 
-It follows Ded, looks slightly ahead of him, and shakes with weight. A step is a short dip of about two centimetres, not a rattle; for people who asked for less motion it is a third of that. A close-up picks an angle nobody stands in.
+It follows Ded, looks slightly ahead of him, and shakes with weight. A step is one soft dip of a few millimetres, under a centimetre at a run, and never swings back: a bigger one that rang on was annoying within a minute of walking. For people who asked for less motion it is a third of that. A close-up picks an angle nobody stands in.
