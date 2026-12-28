@@ -17,6 +17,8 @@ Related documents:
 2. The splits come next, `GAME.at` is `{ id: "babka", reps: 4 }`, speed is 1 and the autopilot is off.
 3. Finish: `quest` is `vnuchka`, testosterone 1 700.
 4. The same from S3 with `koshka` at 2, and from S4 with `turnip` at 2, at 5 (in the middle of the relay), at 9 and 11 (between the rounds of the battle), at 13 (the tower stands) and at 14 (nothing left but lines), which must reach the credits.
+5. S4 with `quest` at `myshka`, `cheeseAsked` set, cheese in the bag and Мышка not in the chain; use `myshka` and reload when `GAME.at.id` has become `turnip`: the sixth pull comes next, with six in the chain and no arm wrestling.
+6. A record `at` `{ id: "myshka", reps: 3 }`, from when the sixth pull was still a part of her scene, leads to the sixth pull as well.
 
 ## Starting over
 

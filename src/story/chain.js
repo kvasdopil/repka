@@ -224,8 +224,8 @@ export const chainShot = (g, n, { low = 0 } = {}) => {
   );
 };
 
-/** The refrain after every new pair of hands: the verse, the player's pull, and the verse again. */
-export async function attempt(g, names, verse, after) {
+/** Everybody takes hold, and the camera steps back for the player's pull. */
+export async function takeHold(g, names) {
   let c;
   await g.cut(() => {
     c = new Chain(g, names).enter();
@@ -233,6 +233,12 @@ export async function attempt(g, names, verse, after) {
     g.fx.at = g.W.turnip.position;
   });
   g.sound.set("pull");
+  return c;
+}
+
+/** The refrain after every new pair of hands: the verse, the player's pull, and the verse again. */
+export async function attempt(g, names, verse, after) {
+  const c = await takeHold(g, names);
   await g.ui.say("narrator", verse);
   g.ui.hush();
   await c.haul();

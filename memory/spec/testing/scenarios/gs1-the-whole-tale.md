@@ -12,7 +12,7 @@ Related documents:
 
 ## Action
 
-Use the hotspots in order: `turnip`, `babka`, `vnuchka`, `chalk`, `vnuchka`, `zhuchka`, `bone`, `zhuchka`, `koshka`, `cream`, `koshka`, `myshka`, `cheese`, `myshka`, `turnip`.
+Use the hotspots in order: `turnip`, `babka`, `vnuchka`, `chalk`, `vnuchka`, `zhuchka`, `bone`, `zhuchka`, `koshka`, `cream`, `koshka`, `myshka`, `cheese`, `myshka`. The last one runs on to the credits by itself.
 
 ## Assertions
 

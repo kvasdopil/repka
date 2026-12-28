@@ -10,8 +10,10 @@ import { MAT } from "../kit/mats.js";
 import { v } from "../kit/random.js";
 
 const AT = v(0, -200, 0),
-  /** Where his claws hold the root. */
-  ROOT = v(0.6, 3.75, 0.9);
+  /** From the middle of his grip into the ring that the two claws make, close to where they meet. */
+  PINCH = v(0.14, -0.026, 0.05),
+  /** Where his claws hold the root while nobody pulls: no further than his arm goes. */
+  ROOT = v(0.46, 3.48, 0.46);
 
 /** The painted wall, mirrored past its edges and fading there, with flames that flicker. */
 function wallMaterial() {
@@ -176,13 +178,13 @@ export class Lair {
     s.add(armchair());
     // the taproot, coming down from the light
     const curve = new THREE.CatmullRomCurve3([
-        v(1.3, 17, -1.4),
-        v(1.0, 9, -0.6),
-        v(0.75, 6.4, 0.1),
-        v(0.72, 4.7, 0.75),
-        ROOT,
-        v(0.52, 3.2, 1.0),
-        v(0.6, 2.8, 0.92),
+        v(0.8, 13.5, -1.5),
+        v(0.5, 5.5, -0.9),
+        v(0.25, 2.9, -0.4),
+        v(0.12, 1.1, -0.08),
+        v(0, 0, 0), // in his claws
+        v(-0.04, -0.25, 0.03),
+        v(0.0, -0.5, 0.0),
       ]),
       steps = 72,
       root = new THREE.TubeGeometry(curve, steps, 1, 12),
@@ -192,7 +194,7 @@ export class Lair {
         h > 0 ? Math.min(0.9, 0.045 + 0.012 * h + 0.011 * h * h) : 0.045 * Math.max(0.1, 1 + h);
     for (let i = 0; i < p.count; i++) {
       const c = curve.getPointAt(Math.floor(i / 13) / steps),
-        k = thick(c.y - ROOT.y);
+        k = thick(c.y);
       p.setXYZ(
         i,
         c.x + (p.getX(i) - c.x) * k,
@@ -256,18 +258,17 @@ export class Lair {
     this.sip = Math.max(0, Math.sin(t * 0.6)) ** 6 * (this.calm === false ? 0 : 1);
     const root = this.pull * 0.55 + Math.sin(t * 37) * 0.012 * this.pull;
     k.group.position.y = AT.y + Math.max(0, root - 1.3); // he does not let go, so he leaves with it
-    this.root.position.y = root;
     this.light.intensity = 26 + Math.sin(t * 11) * 2 + Math.sin(t * 17) * 1.5;
-    const tip = v(ROOT.x, ROOT.y + root, ROOT.z).add(AT);
+    const up = v(ROOT.x, ROOT.y + root, ROOT.z).add(AT);
     k.group.updateMatrixWorld(true);
-    const q = k.group.worldToLocal(tip);
+    const q = k.group.worldToLocal(up);
     const p = r.over(sit, {
       fB: [r.rest.footL.x + 0.14, r.rest.footL.y, 0.42],
       head: [this.calm === false ? -0.35 : 0.05 - this.sip * 0.15, 0.1, 0],
       eB: [1, -0.4, 0.1],
       eL: [1, 0.6, -0.1],
     });
-    r.grip(p, "L", [q.x + 0.035, q.y, q.z + 0.05], [-0.45, 0.85, 0.2], [-0.85, -0.5, 0.2]);
+    r.grip(p, "L", [q.x, q.y, q.z], [-0.45, 0.85, 0.2], [-0.85, -0.5, 0.2]);
     r.grip(
       p,
       "R",
@@ -276,6 +277,8 @@ export class Lair {
       [1, 0.1, 0.35],
     );
     k.to(p, 9, dt);
+    // the root goes where his claws are, not the other way round: an arm ends sooner than a turnip
+    this.root.position.copy(k.group.localToWorld(r.fist("L")).sub(AT)).add(PINCH);
     const f = k.group.localToWorld(r.fist("R")).sub(AT);
     this.cup.position.copy(f).x -= 0.1;
     this.cup.rotation.z = Math.sin(t * 29) * 0.1 * this.pull - this.sip * 0.3;
