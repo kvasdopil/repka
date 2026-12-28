@@ -72,6 +72,32 @@ export const doubleBiceps = (r, k = 1) => {
   );
 };
 
+/** The crab: a bow over two fists that press on each other at the belt, everything between the neck and the elbows stands up. The face stays with the audience. */
+export const crab = (r, lean = 1) => {
+  const p = r.over(stand(r), {
+      hip: [0, r.rest.hips.y - 0.09, -0.17 * lean],
+      hipR: [0.42 * lean, 0, 0],
+      spine: [0.34 * lean, 0, 0],
+      chest: [0.24 * lean, 0, 0],
+      neck: [-0.4 * lean, 0, 0],
+      head: [-0.45 * lean, 0, 0],
+      fL: [r.rest.footL.x + 0.12, r.rest.footL.y, 0.2],
+      fR: [r.rest.footR.x - 0.1, r.rest.footR.y, -0.12],
+      tL: [0, 0.35, 0],
+      tR: [0, -0.5, 0],
+      kL: [0.45, 0, 1],
+      kR: [-0.6, 0, 1],
+      shrug: 1,
+      jaw: 0.8,
+      fist: 1,
+    }),
+    s = r.shoulder(p, "L"); // the arms hang from where the bow has taken the shoulders
+  return r.over(p, {
+    hB: [s.x * 0.6, s.y - 0.24, s.z + 0.24], // closer, and thick forearms go through each other
+    eB: [1, 0.3, 0.25],
+  });
+};
+
 export const mostMuscular = (r, k = 1) => {
   const h = r.rest.hips.y,
     a = r.rest.armL;

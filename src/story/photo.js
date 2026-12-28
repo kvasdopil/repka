@@ -25,13 +25,13 @@ const ROW = [
   ];
 
 const other = (f) => (r) => P.mirrored(f(r)),
-  /** What each of them shows, two bars of one and two of the other. The mouse always aims the other way than the turnip. */
+  /** What each of them shows before all of them bow together. The mouse always aims the other way than the turnip. */
   SHOW = {
     repka: [P.archer, other(P.archer)],
     myshka: [other(P.archer), P.archer],
     vnuchka: [P.victory, other(P.victory)],
-    ded: [P.doubleBiceps, P.mostMuscular],
-    babka: [P.handsOnHips, P.mostMuscular],
+    ded: [P.doubleBiceps, P.armsFolded],
+    babka: [P.handsOnHips, P.doubleBiceps],
     koshka: [P.lats, P.doubleBiceps],
   };
 
@@ -62,14 +62,17 @@ export function lineUp(g, giant) {
   // the ground answers every beat
   const start = g.t;
   let beat = 0;
-  const pose = (n, r) => SHOW[n][beat % 4 < 2 ? 0 : 1](r);
+  const turn = () => Math.floor(beat / 2) % 3, // two beats for each pose
+    pose = (n, r) => (SHOW[n][turn()] ?? P.crab)(r);
   giant.act(() => pose("repka", giant.rp.rig), 8);
   g.tick.add((dt, t) => {
     const b = Math.floor(((t - start) * 76) / 60);
     if (b !== beat) {
       beat = b;
-      cam.shake(0.22);
-      if (b % 4 === 1) for (const n of ["ded", "repka", "koshka"]) cast[n].pecT = 0.3;
+      const together = turn() === 2;
+      cam.shake(together && b % 2 === 0 ? 0.6 : 0.22);
+      for (const n in SHOW) cast[n].strain = together ? 0.8 : 0.25;
+      if (b % 6 === 1) for (const n of ["ded", "repka", "koshka"]) cast[n].pecT = 0.3;
     }
     for (const [n] of ROW) {
       if (n === "krot" || n === "repka") continue;
