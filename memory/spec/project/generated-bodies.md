@@ -89,6 +89,17 @@ The generator joins a thick arm to the ribs from the elbow up, and Ded's pelt to
 - What the sun shines through, ears and a tail, is named in `<name>.py` (the `tuck` of `save()`), and `thin` in `looks.js` is the colour of that light.
 - Down on a painted body: `fuzz(…, true)` in `hair.js` shows hairs only round the outline. On skin that faces the lens they look like scratches.
 
+### A coat of fur
+
+Koshka's skin came out like latex, whatever its roughness: black shows only by its highlights. Her fur is drawn, not modelled.
+
+- `coat` in `looks.js` gives the length of the hair by bone, on her front, back and nape apart, and the colours of root and tip. `src/characters/coat.js` turns that into `comb`, a direction and a length for every vertex: down the limbs, back over the skull, along the tail, up the ears.
+- `src/materials/fur.js` draws the body twenty times, each time a little further out and with fewer hairs left. The outermost layer goes first, so that the card skips what it hides. Muscles, breath and bones move the layers with the same `move` as the skin.
+- Hair grows only where the picture is black: claws, fangs, eyes, cloth and shackles stay bare without a mask of their own.
+- The muscles have to stay readable: short hair on chest and belly, the relief of the skin in the light on the fur. Longer than about 0.02 there and she is a bear.
+- Hairs thinner than a pixel would glitter, so from afar they melt into an even pile.
+- From across the yard the coat costs nothing, a close-up 3 to 4 ms at 1920×1080 on an M5 Pro on battery. `lighten` leaves six layers of it; ten were no faster than twenty.
+
 ### A beak
 
 - It is drawn a little open, or there is no tongue in it. `jaw()` takes what lies under the gap, and the gap is not level: `gap` in `gus.py` gives its height along the beak, lower at the edges than in the middle.

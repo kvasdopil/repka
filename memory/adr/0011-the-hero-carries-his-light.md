@@ -16,5 +16,5 @@ Status: Active (2026-12-27)
 ## Trade-offs
 
 - The key casts no shadow. The baked occlusion holds it back in the cuts between muscles instead.
-- Only Ded has both. Anybody else gets them with one word in `looks.js`, after a look at every scene that person is in.
+- Only Ded has both. Koshka takes a part of the light (`shine: 0.6`): black fur in the shade of the tree was a hole in the picture. Anybody else gets them with one word in `looks.js`, after a look at every scene that person is in.
 - Whatever has to stay on an exact spot (feet, fists on a bar) must not go through a spring. A new contact needs the same care.

@@ -81,6 +81,7 @@ export async function startGame(app) {
   app.onLighten = () => {
     g.W.grass.geometry.instanceCount = Math.floor(g.W.grass.geometry.instanceCount * 0.55);
     g.cam.aperture = 0;
+    for (const name of PEOPLE) g.cast[name].thinCoat?.();
     app.scene.traverse((o) => {
       if (o.geometry?.attributes.st) o.castShadow = false;
     });

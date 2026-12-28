@@ -8,6 +8,7 @@ import { texture } from "../engine/textures.js";
 import { bodyMaterial } from "../materials/body.js";
 import { strandMaterial } from "../materials/strands.js";
 import { addEyes, sinkEyes } from "./eyes.js";
+import { addCoat, combed } from "./coat.js";
 import { Follow } from "./follow.js";
 import { addHair, BEARD_SWAY } from "./hair.js";
 import { Heft } from "./heft.js";
@@ -50,6 +51,7 @@ export class Actor {
       shine: L.shine,
       contact: L.contact,
       thin: L.thin,
+      coat: !!L.coat,
       bump,
       paint,
     });
@@ -57,6 +59,7 @@ export class Actor {
     // faces sit deep between shoulders and hair, so they get a material with gentler occlusion
     this.faceMat = bodyMaterial({ U: this.U, face: true, bump, paint });
     this.U.uPecC.value.set(this.rig.rest.armL.x * 0.45, this.rig.rest.chest.y + 0.1, 0.19);
+    if (L.coat) combed(parts[0].g, meta, L.coat);
     this.meshes = parts.map(({ tag, g }) => {
       const m = new THREE.SkinnedMesh(g, tag === "head" ? this.faceMat : this.mat);
       m.name = tag;
@@ -71,6 +74,7 @@ export class Actor {
     this.sways = { headhair: new Sway(this.rig.b.head, "hair") }; // the flames in the eyes trail the head too
     addEyes(this);
     addHair(this);
+    if (L.coat) addCoat(this, paint);
     this.base = this.rig.base();
     this.pose = Float32Array.from(this.base);
     this.phase = rnd(0, 9);
