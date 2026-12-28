@@ -94,6 +94,7 @@ export const mostMuscular = (r, k = 1) => {
   );
 };
 
+/** The same for a body whose hands are one lump each. */
 export const armsCrossed = (r) => {
   const a = r.rest.armL;
   return r.over(lats(r), {
@@ -104,19 +105,37 @@ export const armsCrossed = (r) => {
     fist: 0.4,
   });
 };
-/** Arms folded by somebody who has fingers: each palm lies on the other arm instead of closing on air. */
+/** Arms folded by somebody who has fingers: the left forearm rests on the right one, its hand on the biceps; the right hand is tucked under the left elbow. */
 export const armsFolded = (r) => {
   const a = r.rest.armL;
   return r.over(lats(r), {
-    hL: [-0.15, a.y - 0.22, 0.42],
-    hR: [0.17, a.y - 0.36, 0.33],
-    eB: [1, -0.35, 0.15],
-    gB: [0, 1, 0],
-    dL: [-1, 0.1, -0.45],
-    dR: [1, 0.1, -0.5],
+    // no further than the arms reach: a hand sent past that straightens the arm and puts the elbow on the chest
+    hL: [-0.015, a.y - 0.087, 0.356],
+    hR: [-0.03, a.y - 0.242, 0.31],
+    eL: [1, 0.07, -0.51],
+    eR: [-0.29, -1, 1.1],
+    gL: [-0.26, 0.79, -0.56],
+    dL: [-0.96, -0.17, 0.2],
+    gR: [0.61, 0.79, 0.02],
+    dR: [0.79, -0.61, 0.03],
     grip: 1,
+    palms: 0,
     fist: 0.3,
-    shrug: 0.1,
+    shrug: 0,
+  });
+};
+/** Fists on the belt, elbows out: the lady of the house is waiting for an explanation. */
+export const handsOnHips = (r) => {
+  const a = r.rest.armL;
+  return r.over(lats(r), {
+    hB: [a.x + 0.114, a.y - 0.31, 0.03],
+    eB: [0.64, -0.81, 0.22],
+    gB: [-0.34, 0.21, 0.92],
+    dB: [-0.75, -0.65, -0.13],
+    grip: 1,
+    palms: 0,
+    fist: 1,
+    shrug: 0,
   });
 };
 export const scratch = (r) => {
@@ -332,15 +351,14 @@ export function hang(r, k, { bar, w = 0.62, sides = "LR", tuck = 0.5, sway = 0 }
   return onBar(r, p, [0, bar, 0], one ? 0.24 : w, { sides });
 }
 
-/** The hands are busy being crossed; the beard does the work. `top` is the height of the crown. */
+/** The arms are busy being folded; the beard does the work. `top` is the height of the crown. */
 export const byBeard = (r, top) => {
   const dy = top - 1.86,
-    q = armsCrossed(r),
+    q = armsFolded(r),
     h = r.rest.hips.y;
+  for (const f of [OFF.hL, OFF.hR]) q[f + 1] += dy;
   return r.over(q, {
     hip: [0, h + dy, 0],
-    hL: [-0.22, r.rest.armL.y - 0.26 + dy, 0.42],
-    hR: [0.2, r.rest.armL.y - 0.34 + dy, 0.4],
     neck: [-0.15, 0, 0],
     head: [-0.35, 0, 0],
     fB: [0.1, r.rest.footL.y + dy - 0.02, -0.04],

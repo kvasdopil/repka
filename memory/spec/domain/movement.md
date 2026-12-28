@@ -25,7 +25,7 @@ The numbers are the constants at the top of `src/game/runner.js`; how a run star
 
 Everybody on two legs has the same one (`src/game/gait.js`). The speed decides how long a step is and how long a foot stands. It does not decide whether this is a walk or a run: a walk stays a walk at any speed, and only who was told to run runs.
 
-- In a walk one foot is always down, and the other passes low over the ground. Arms hang from the shoulder and swing like two buckets, hands no higher than the belt. Hands that are busy in the pose somebody stands in (folded arms) stay busy.
+- In a walk one foot is always down, and the other passes low over the ground. Arms hang from the shoulder and swing like two buckets, hands no higher than the belt. Hands that are busy in the pose somebody stands in (Babka's fists on her belt, the cat's folded arms) stay where they are and ride along with the hips or the chest.
 - Ded's trunk, head and arms in a walk are a recorded giant's (`walk` in `models/ded-moves.bin.gz`): shoulders against hips, all of him over the leg that stands.
 - At a run the elbows bend and the fists go between hip and belly, never up to the chest.
 

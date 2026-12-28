@@ -70,23 +70,45 @@ function step(ph, { len, reach, duty, run }, h, [heel, ball]) {
   };
 }
 
-/** Where a hand goes that hangs from its shoulder and swings: `w` 1 in front, -1 behind. Hands that are busy stay. */
-function hanging(rig, p, side, w) {
+/**
+ * What a hand does in the pose somebody stands in: `free` is 0 when it is busy close to the body, the elbow bent;
+ * `loose` is 1 when it hangs low enough to swing.
+ */
+function handAtRest(rig, base, side) {
+  const { l1, l2 } = rig.limb["arm" + side],
+    h = OFF["h" + side],
+    [x, y, z] = rig.rest["arm" + side].toArray().map((v, c) => (v - base[h + c]) / (l1 + l2)),
+    free = clamp((Math.hypot(x, y, z) - 0.62) / 0.13);
+  return { free, loose: free * clamp((y - 0.45) / 0.2) };
+}
+
+/** Where a busy hand goes: along with what it lies on, the hips at the belt and the chest higher up. */
+function busyHand(rig, p, base, side) {
   const h = OFF["h" + side],
-    a = rig.rest["arm" + side],
+    low = rig.rest.hips.y,
+    high = clamp((base[h + 1] - low) / (rig.rest["arm" + side].y - low)),
+    turn = (q, c) => q[OFF.hipR + c] + high * (q[OFF.spine + c] + q[OFF.chest + c]),
+    [a, b, c] = [0, 1, 2].map((c) => turn(p, c) - turn(base, c));
+  let [x, y, z] = [0, 1, 2].map((c) => base[h + c] - base[OFF.hip + c]);
+  [x, y] = [x * C(c) - y * S(c), x * S(c) + y * C(c)];
+  [x, z] = [x * C(b) + z * S(b), z * C(b) - x * S(b)];
+  [y, z] = [y * C(a) - z * S(a), y * S(a) + z * C(a)];
+  return [x, y, z].map((v, i) => p[OFF.hip + i] + v);
+}
+
+/** Where a hand goes that hangs from its shoulder and swings: `w` 1 in front, -1 behind. */
+function hangingHand(rig, p, side, w) {
+  const a = rig.rest["arm" + side],
     { l1, l2 } = rig.limb["arm" + side],
     yaw = p[OFF.hipR + 1] + p[OFF.spine + 1] + p[OFF.chest + 1],
-    drop = a.y - p[h + 1],
-    loose = clamp((drop / (l1 + l2) - 0.45) / 0.2),
     swing = 0.04 + mix(0.36, 0.4, (1 + w) / 2) * w,
     long = (l1 + l2) * (0.965 - 0.015 * w), // the elbow gives a little in front
     out = 0.3; // his own back keeps the arms from his sides
-  const to = [
+  return [
     a.x + Math.sign(a.x) * long * S(out),
     a.y - 0.03 - long * C(out) * C(swing),
     a.z - a.x * S(yaw) + long * C(out) * S(swing),
   ];
-  return to.map((v, i) => mix(p[h + i], v, loose));
 }
 
 // what a recorded walk decides: how the body rolls and how the arms hang. Feet and height are the business of the step
@@ -155,15 +177,18 @@ export function biped(rig, base, ph, u, runs = 0, walk = null) {
     p.set([x * mix(0.35, 0.22, run), 0, 1], OFF["k" + side]);
     // walking they hang and swing from the shoulder like two buckets, running the elbows are bent and the fists punch
     const h = OFF["h" + side],
-      free = hanging(rig, p, side, w * k),
+      e = OFF["e" + side],
+      { free, loose } = handAtRest(rig, base, side),
+      busy = busyHand(rig, p, base, side),
+      swung = hangingHand(rig, p, side, w * k),
       punch = [
         x * (Math.abs(arm.x) + mix(0.25, 0.08, n)),
         arm.y - mix(0.48, 0.3, n),
         mix(-0.3, 0.46, n),
       ];
-    for (let c = 0; c < 3; c++) p[h + c] = mix(free[c], punch[c], run);
-    const e = OFF["e" + side];
-    for (const [c, v] of [x * mix(0.45, 0.5, run), -0.3, -1].entries()) p[e + c] = v;
+    for (let c = 0; c < 3; c++) p[h + c] = mix(mix(busy[c], swung[c], loose), punch[c], run);
+    for (const [c, v] of [x * mix(0.45, 0.5, run), -0.3, -1].entries())
+      p[e + c] = mix(base[e + c], v, Math.max(free, run));
   }
   if (walk && run < 1) {
     const q = walk.at(ph - Math.floor(ph)),
