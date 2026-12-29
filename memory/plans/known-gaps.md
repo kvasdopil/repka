@@ -11,7 +11,9 @@ Related documents:
 ## Not checked
 
 - **Real phones and weak machines.** Touch is played through in headless Chrome that pretends to be a phone; a real device, its heat, its frame rate and iOS Safari were not tried.
-- **A phone it does not start on.** Reported on 2026-12-29, model and reason unknown. It is not storage: with storage refused the game starts. iOS before 16.4 cannot start it, because `DecompressionStream` is missing there. The [statistics](../spec/project/statistics.md) will name the reason.
+- **The phone that lost its picture.** An iPhone 12 Pro Max with iOS 27.2, in Chrome, on WebGPU, went black on 2026-12-29; Safari on a Mac gives the same error when its graphics process is killed. Why the phone killed it is a guess: memory. Phones have been drawn lighter and on WebGL since ([ADR 0017](../adr/0017-a-lost-card-is-a-reload.md)). Nobody has tried that phone again; `picture-lost` and `picture-lost-again` in the [statistics](../spec/project/statistics.md) will tell.
+- **Memory of a real phone.** It was measured in Safari's engine on a Mac; the simulator draws with the card of the Mac as well.
+- **iOS before 16.4** cannot start the game, because `DecompressionStream` is missing there.
 - **Browsers other than Chrome.** WebGPU in Safari and Firefox was not tried, nor on a card that is not Apple's.
 - **English by a native lifter.** The jokes and the slang were written and reread by a machine only.
 - **Sound on phone speakers.** The browser mix was reviewed from a recording. The balance between the bass and effects on real phone speakers still needs a listen.
@@ -30,5 +32,5 @@ Related documents:
 
 ## Not decided
 
-- **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body and his walk have terms of their own: public, not for commercial use. The terms of Vnuchka's, Zhuchka's, Koshka's, Myshka's, Krot's, Repka's, Gus's and Kolobok's bodies, of the mole's armchair, of the rusty plate, of the kettlebells, of the mammoth bone, of the cheese and of the boombox depend on the plan of the Tripo account they were made with, and nobody has looked that up ([ADR 0014](../adr/0014-a-generated-hero.md)).
+- **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body and his walk have terms of their own: public, not for commercial use. The terms of Vnuchka's, Zhuchka's, Koshka's, Myshka's, Krot's, Repka's, Gus's and Kolobok's bodies, of the mole's armchair, of the rusty plate, of the kettlebells, of the mammoth bone, of the cheese, of the hut and of the boombox depend on the plan of the Tripo account they were made with, and nobody has looked that up ([ADR 0014](../adr/0014-a-generated-hero.md)).
 - **The bear on Ded's shoulder.** Its muzzle is a lump: the generator gave it no eyes and no teeth.

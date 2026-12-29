@@ -11,18 +11,22 @@ Related documents:
 
 ## What is counted
 
-| Name                                                                       | When                                                                                                                     |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `/repka/`                                                                  | the page is opened, before the game loads                                                                                |
-| `platform-phone`, `platform-computer`                                      | together with it; a tablet is a phone, as it is for the layouts                                                          |
-| `ready`                                                                    | the game has loaded and waits; opened without `ready` and without an error is somebody who left, or a phone that gave up |
-| `failed`                                                                   | the game did not come up, and the title says why                                                                         |
-| `crashed`                                                                  | the last try in this tab died while loading, without a word: most likely the phone ran out of memory                     |
-| `error: <text>`                                                            | something broke; see below                                                                                               |
-| `start`, `resume`                                                          | the button on the title; a reload in the same tab presses none                                                           |
-| `join-babka`, `join-vnuchka`, `join-zhuchka`, `join-koshka`, `join-myshka` | one more in the chain                                                                                                    |
-| `egg-<id>`                                                                 | an easter egg is found                                                                                                   |
-| `end`                                                                      | the credits                                                                                                              |
+| Name                                                                       | When                                                                                                                             |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `/repka/`                                                                  | the page is opened, before the game loads                                                                                        |
+| `platform-phone`, `platform-computer`                                      | together with it; a tablet is a phone, as it is for the layouts                                                                  |
+| `ready`                                                                    | the game has loaded and waits; opened without `ready` and without an error is somebody who left, or a phone that gave up         |
+| `failed`                                                                   | the game did not come up, and the title says why                                                                                 |
+| `crashed`                                                                  | the last try in this tab died while loading, without a word: most likely the phone ran out of memory                             |
+| `error: <text>`                                                            | something broke; see below                                                                                                       |
+| `picture-lost`                                                             | the graphics card was lost, and the page loads again with a lighter picture; the title says what drew, how large, when and where |
+| `picture-lost-away`                                                        | the same right after the page was shown again; the picture stays as it was                                                       |
+| `picture-back`                                                             | the lighter picture has come up                                                                                                  |
+| `picture-lost-again`                                                       | the lighter picture was lost too                                                                                                 |
+| `start`, `resume`                                                          | the button on the title; a reload in the same tab presses none                                                                   |
+| `join-babka`, `join-vnuchka`, `join-zhuchka`, `join-koshka`, `join-myshka` | one more in the chain                                                                                                            |
+| `egg-<id>`                                                                 | an easter egg is found                                                                                                           |
+| `end`                                                                      | the credits                                                                                                                      |
 
 GoatCounter adds the browser, the system, the width of the screen, the country and the page people came from.
 

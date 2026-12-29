@@ -9,7 +9,7 @@ Related documents:
 
 ## Decision
 
-- The game draws with `WebGPURenderer`. A browser without WebGPU gets WebGL 2 from the same renderer and the same shaders; `?webgl` in the address asks for it.
+- The game draws with `WebGPURenderer`. A browser without WebGPU gets WebGL 2 from the same renderer and the same shaders, and so does every phone ([ADR 0017](0017-a-lost-card-is-a-reload.md)); `?webgl` in the address asks for it.
 - Shaders are written in TSL, three's shader functions in JavaScript. There is no GLSL and nothing patches three's own shaders: `LitMaterial` (`src/materials/lit.js`) has places for our paint and our light.
 - Contact occlusion, sun shafts, depth of field and bloom are three's (`three/addons/tsl/display`). The haze between them and the grade at the end stay ours (`src/engine/cinema.js`).
 

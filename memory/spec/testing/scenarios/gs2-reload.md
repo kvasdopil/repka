@@ -22,5 +22,11 @@ Related documents:
 
 ## Starting over
 
-1. Press `#restart` once: it asks, and after three seconds takes the question back.
+1. Open the menu with `#more` and press `#restart` once: it asks, and takes the question back after three seconds or when the menu is closed.
 2. Press it twice: the tale opens from its first line and storage holds no record.
+
+## A lost graphics card
+
+1. With `webgl touch`: S1; `APP.renderer.getContext().getExtension("WEBGL_lose_context").loseContext()`. The page loads again by itself, no title, Ded stands where he was, `APP.ease` is 2.
+2. The same once more: the title says «Видеокарта не взяла вес», and «Продолжить подход» leads back to the yard.
+3. From S2 in the middle of `babka`: the same set comes next.

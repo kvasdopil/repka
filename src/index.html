@@ -57,11 +57,25 @@
       <div id="tools">
         <button id="look" class="plate" type="button" data-t>Осмотреться</button>
         <button id="more" class="plate" type="button" data-t>Меню</button>
+      </div>
+    </div>
+
+    <dialog id="menu" data-t-aria-label aria-label="Меню">
+      <img
+        data-ru="img/logo.webp"
+        data-en="img/logo-en.webp"
+        data-t-alt
+        alt="Репка"
+        width="1100"
+        height="550"
+      />
+      <div>
+        <button id="resume-yard" class="plate big" type="button" data-t>Продолжить подход</button>
         <button id="mute" class="plate" type="button" data-t>Звук: вкл</button>
         <button class="plate" type="button" data-switch></button>
         <button id="restart" class="plate" type="button" data-t>Начать заново</button>
       </div>
-    </div>
+    </dialog>
 
     <div id="labels" aria-hidden="true"></div>
     <div id="weight" hidden></div>
@@ -89,9 +103,19 @@
     <script>
       REPKA_LANG.page();
     </script>
-    <script src="art.js"></script>
-    <script src="models.js"></script>
-    <script src="audio.js"></script>
-    <script src="game.js"></script>
+    <script>
+      // a phone does not have the memory for the full pictures, nor does a machine that has lost its graphics card once
+      let lost = false;
+      try {
+        lost = sessionStorage.getItem("repka-lost") > 0;
+      } catch {} // storage may be refused
+      const art = lost || matchMedia("(pointer: coarse)").matches ? "art-small" : "art";
+      for (const name of [art, "models", "audio", "game"]) {
+        const s = document.createElement("script");
+        s.src = name + ".js";
+        s.async = false; // in this order
+        document.body.append(s);
+      }
+    </script>
   </body>
 </html>

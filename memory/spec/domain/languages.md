@@ -11,7 +11,7 @@ Related documents:
 
 ## The switch
 
-- On the title in the top right corner, and in the yard among the buttons (inside «Меню» on a phone). It carries the name of the other language, in that language.
+- On the title in the top right corner, where somebody who cannot read the page still finds it, and in the [menu](menu.md). It carries the name of the other language, in that language.
 - It works at once and everywhere, in the middle of a line too: speech, plates, goal, bag, the sign by the hut, the logo, the end card, the title of the tab. Shouts and toasts already on the screen are left to fade.
 - The choice is remembered in `localStorage["repka-lang"]`, apart from the save, so starting over keeps it.
 - First visit: Russian if the browser lists Russian, Ukrainian, Belarusian or Kazakh, otherwise English. `?lang=en` or `?lang=ru` in a link wins and is remembered.

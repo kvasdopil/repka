@@ -1,4 +1,4 @@
-// Painted textures, decoded once from the data URIs in art.js.
+// Painted textures, decoded once from the data URIs in art.js, or in art-small.js on a phone.
 import * as THREE from "three";
 
 const cache = {};

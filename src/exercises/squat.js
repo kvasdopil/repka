@@ -132,7 +132,7 @@ export async function squat(g) {
   await g.cut(() => {
     st.g.app.scene.remove(load);
     load = izba;
-    high = 0.26;
+    high = 0.39;
     st.each = carry;
     hold(0.85);
   });

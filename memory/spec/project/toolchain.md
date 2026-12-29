@@ -14,24 +14,25 @@ Related documents:
 
 ## Commands
 
-| Command                                                                     | Does                                                                                                         |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `npm ci`                                                                    | installs the pinned tools                                                                                    |
-| `npm run build`                                                             | builds `dist/`                                                                                               |
-| `npm run build -- art`                                                      | the same, and repacks the pictures from `art/src`                                                            |
-| `npm run lint`, `npm run format`                                            | oxlint with the check for English lines (`tools/lang.mjs`), and oxfmt; `format:check` is what CI runs        |
-| `node tools/art.mjs [file...]`                                              | makes missing or named pictures from `art/prompts.json` with the `gpt-image` CLI                             |
-| `tools/sculpt-all.sh [name...]`                                             | sculpts bodies in Blender, then packs them into `models/`                                                    |
-| `tools/hero.sh [ded] [babka] [vnuchka] [zhuchka] [koshka] [myshka] [krot]`  | rebuilds them from `models/source/<name>.glb` into `models/` and `art/src`                                   |
-| `tools/thing.sh [kreslo] [disk] [girya] [chugun] [kost] [syr] [magnitofon]` | slims generated things from `models/source/<name>.glb` into `models/` and `art/src`                          |
-| `python3 tools/motion.py <posing.bvh> <walk.bvh>`                           | turns two motion capture recordings into `models/ded-moves.bin.gz`, or into a third path given (needs numpy) |
-| `node tools/shot.mjs`                                                       | drives the built game in headless Chrome (macOS path)                                                        |
+| Command                                                                            | Does                                                                                                         |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `npm ci`                                                                           | installs the pinned tools                                                                                    |
+| `npm run build`                                                                    | builds `dist/`                                                                                               |
+| `npm run build -- art`                                                             | the same, and repacks the pictures from `art/src`                                                            |
+| `npm run lint`, `npm run format`                                                   | oxlint with the check for English lines (`tools/lang.mjs`), and oxfmt; `format:check` is what CI runs        |
+| `node tools/art.mjs [file...]`                                                     | makes missing or named pictures from `art/prompts.json` with the `gpt-image` CLI                             |
+| `tools/sculpt-all.sh [name...]`                                                    | sculpts bodies in Blender, then packs them into `models/`                                                    |
+| `tools/hero.sh [ded] [babka] [vnuchka] [zhuchka] [koshka] [myshka] [krot]`         | rebuilds them from `models/source/<name>.glb` into `models/` and `art/src`                                   |
+| `tools/thing.sh [kreslo] [disk] [girya] [chugun] [kost] [syr] [izba] [magnitofon]` | slims generated things from `models/source/<name>.glb` into `models/` and `art/src`                          |
+| `python3 tools/motion.py <posing.bvh> <walk.bvh>`                                  | turns two motion capture recordings into `models/ded-moves.bin.gz`, or into a third path given (needs numpy) |
+| `node tools/shot.mjs`                                                              | drives the built game in headless Chrome (macOS path)                                                        |
 
 ## What `dist/` holds
 
-`index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `early.js` ([statistics](statistics.md), written for older browsers), `lang.js` (English lines and the switch), `game.js`, `models.js` (packed bodies and recorded poses), `audio.js` (base64 MP3 clips from `audio/`), `art.js` (pictures that shaders read, as data URIs) and `img/` (pictures the page shows).
+`index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `early.js` ([statistics](statistics.md), written for older browsers), `lang.js` (English lines and the switch), `game.js`, `models.js` (packed bodies and recorded poses), `audio.js` (base64 MP3 clips from `audio/`), `art.js` (pictures that shaders read, as data URIs), `art-small.js` (the same for phones) and `img/` (pictures the page shows).
 
-- Pictures are repacked only when `art.js` is missing or `art` is named. After editing `art/src`, name it.
+- Pictures are repacked only when `art.js` or `art-small.js` is missing or `art` is named. After editing `art/src`, name it.
+- The page takes `art-small.js` where the pointer is a finger, the same sign the layouts go by, and after a lost graphics card. Skins and things are half as wide there; ground, sky and leaves are not. On a screen of 390 by 760 points at double density that is about 470 MB of graphics memory in place of 970. A new skin or thing counts four times as much in `art.js` as in `art-small.js`: look at `APP.renderer.info.memory` after adding one.
 - After Ded's skeleton changes, run `tools/motion.py` too: his recorded poses are made for one body, and so is the spare walk in `models/spare`. `tools/sculpt-all.sh` leaves Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok out; naming one of them brings the old sculpted body back.
 - A new style sheet has to be added to the list in `tools/build.mjs`.
 - `three` stays pinned: we use some of its private parts ([ADR 0015](../../adr/0015-the-webgpu-renderer.md)), and another version may not have them.

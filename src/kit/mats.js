@@ -27,13 +27,6 @@ export function materials() {
       gain: 1.1,
     }),
     end: surfaceMaterial({ a: [0.26, 0.15, 0.075], b: [0.42, 0.27, 0.14], scale: 5, bump: 0.008 }),
-    straw: surfaceMaterial({
-      a: [0.17, 0.105, 0.045],
-      b: [0.42, 0.29, 0.13],
-      scale: 3,
-      stretch: [1, 0.2, 1],
-      bump: 0.01,
-    }),
     stone: surfaceMaterial({
       a: [0.085, 0.08, 0.075],
       b: [0.21, 0.195, 0.175],
@@ -125,5 +118,4 @@ export function materials() {
     clearcoat: 0.5,
     clearcoatRoughness: 0.35,
   });
-  MAT.straw.side = THREE.DoubleSide;
 }
