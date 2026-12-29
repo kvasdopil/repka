@@ -104,7 +104,9 @@ export class Game {
       this.ui.hud(true);
       this.mode = was === "scene" ? "scene" : "play";
     }
-    if (this.mode === "play") save(this);
+    if (this.mode !== "play") return;
+    if (this.sound.mode === "talk") this.sound.set("calm"); // he was sent on an errand
+    save(this);
   }
 
   /** One more set is behind: a reload will not ask for it again. */

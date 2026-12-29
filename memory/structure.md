@@ -16,7 +16,7 @@ Related documents:
 | `src/engine`               | renderer, film look, skeleton, loading of models and textures, reduced motion                    |
 | `src/materials`, `src/kit` | our shaders: skin, hair, fur, surfaces, noise; particles, marks on the ground, shapes, random    |
 | `src/characters`           | how each person looks: size, eyes, hair, fur, leaves; the turnip's head in the bed               |
-| `src/world`                | the yard: ground, grass, hut, barn, fence, iron, sky                                             |
+| `src/world`                | the yard: ground, grass, roots and flowers, hut, barn, fence, iron, sky                          |
 | `src/game`                 | walking, running, jumping, camera, filming of talk, poses, clicks, clock, menu, saving, warm-up  |
 | `src/exercises`            | five exercises, one file each, the mini-games they share, and the stage they stand on            |
 | `src/story`                | lines and the order of the tale: a file per person, entrances, a file per beat of the finale     |

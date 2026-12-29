@@ -26,7 +26,7 @@ const ROW = [
   ];
 
 /** Seconds from one beat of the music to the next, and the beat of the first common bow. */
-const BEAT = 60 / 76,
+const BEAT = 60 / 71.09,
   BOW = 4;
 
 const other = (f) => (r) => P.mirrored(f(r)),

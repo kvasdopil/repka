@@ -25,10 +25,10 @@ const THICK = 0.42; // radius of the log
 function log() {
   const g = new THREE.Group(),
     m = mesh(
-      roughCylinder(16, 6, 0.06),
+      roughCylinder(16, 6, 0.06).scale(THICK, 5.6, THICK), // in metres, as the bark is
       MAT.bark,
       [0, 0, 0],
-      [THICK, 5.6, THICK],
+      1,
       [0, 0, Math.PI / 2],
     );
   g.add(m);

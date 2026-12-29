@@ -60,7 +60,7 @@ export class Stage {
     d.fire = [0, 0.45, 0.75, 1.0, 1.25, 1.5][n];
     g.fx.rage([0, 0.18, 0.38, 0.62, 0.88, 1.2][n]);
     if (n) g.sound.set("workout", n / 5);
-    else g.sound.set("calm");
+    else g.sound.set("talk"); // there is always something to say about it
   }
 
   add(o) {

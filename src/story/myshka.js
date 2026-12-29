@@ -29,6 +29,7 @@ export async function myshka(g) {
   }
   if (!ui.have.includes("cheese"))
     return ui.say("myshka", "Реванш? Рука зажила? Приходи подготовленным.");
+  g.sound.set("talk");
   await ui.say("ded", "Реванш.");
   await ui.say("myshka", "Чем это пахнет?");
   await ui.say("ded", "Техникой.");

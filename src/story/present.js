@@ -32,8 +32,9 @@ export async function card(g, name, hold = 1.5) {
   ui.weight(null);
 }
 
-/** Shown once for everybody, the first time Ded has business with them. */
+/** Shown once for everybody, the first time Ded has business with them. The talk that follows has music of its own. */
 export async function present(g, name) {
+  g.sound.set("talk");
   const met = (g.flags.met ??= []);
   if (met.includes(name)) return;
   met.push(name);

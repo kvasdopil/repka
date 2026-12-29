@@ -8,16 +8,17 @@ const { mix, smoothstep, uniform, vec3 } = T;
 const height = T.property("float", "surfaceHeight"),
   rough = T.property("float", "surfaceRough");
 
-/** A painted texture laid from three sides. */
-const wrap = (tex, p, n) => {
+/** A painted texture laid from three sides, `soft` levels coarser than the eye could see. */
+const wrap = (tex, p, n, soft = 0) => {
   const w = planes(n, 5).toConst(),
-    at = (q) => T.texture(tex, q).rgb;
+    at = (q) => (soft ? T.texture(tex, q).bias(soft) : T.texture(tex, q)).rgb;
   return at(p.zy).mul(w.x).add(at(p.xz).mul(w.y)).add(at(p.xy).mul(w.z));
 };
 
 /**
  * Stone, bark, wood, thatch and soil for the yard: procedural noise, optionally over a painted texture.
  * `tex` is a name in art.js, `tiles` how many of them fit in a metre, `gain` its brightness.
+ * A mesh with `limb` and `limbNormal` is crooked wood: they say where a point would be on a straight upright post.
  */
 export function surfaceMaterial({
   a,
@@ -37,26 +38,30 @@ export function surfaceMaterial({
     cB = uniform(new THREE.Color(...b)),
     grain = uniform(new THREE.Vector3(...stretch).multiplyScalar(scale)),
     tile = uniform(new THREE.Vector3(...tiles)),
-    more = uniform(new THREE.Vector4(bump, dull, moss, gain)),
-    n = T.normalGeometry.normalize();
+    more = uniform(new THREE.Vector4(bump, dull, moss, gain));
   const m = new LitMaterial({
     metalness: metal,
     paint({ geometry }) {
       // one log of a batch has its own size and its own place in the noise
       const own = geometry.hasAttribute("own") ? T.attribute("own", "vec4") : T.vec4(1, 1, 1, 0),
-        q = T.positionGeometry.mul(own.xyz),
+        bent = geometry.hasAttribute("limb"),
+        n = (bent ? T.attribute("limbNormal", "vec3") : T.normalGeometry).normalize().toConst(),
+        q = (bent ? T.attribute("limb", "vec3") : T.positionGeometry).mul(own.xyz),
         p = q.mul(grain).add(own.w);
       const n1 = tri(p.mul(0.22), n).toConst(),
         n2 = tri(p.mul(0.9).add(0.37), n).toConst(),
         v = n1.r.mul(0.62).add(n2.r.mul(0.38)).toConst(),
         c = vec3(0).toVar();
       if (tex) {
-        const tx = wrap(texture(tex), q.mul(tile).add(own.w), n).mul(more.w).toConst();
+        const at = q.mul(tile).add(own.w).toConst(),
+          tx = wrap(texture(tex), at, n).mul(more.w).toConst(),
+          // the relief is measured from pixel to pixel: the finest specks would break it into squares
+          low = wrap(texture(tex), at, n, 1.6).mul(more.w);
         c.assign(
           tx.mul(v.mul(0.75).add(0.62)).mul(mix(vec3(1), cB.div(cB.r.max(cB.g).max(cB.b)), 0.35)),
         );
         height.assign(
-          tx
+          low
             .dot(vec3(0.3, 0.5, 0.2))
             .max(0)
             .sqrt()

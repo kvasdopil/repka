@@ -26,6 +26,7 @@ export async function vnuchka(g) {
   if (!ui.have.includes("chalk"))
     return ui.say("vnuchka", "Магнезия у камня с гирей. Направо до упора. Я пока постою в планке.");
   ui.take("chalk");
+  g.sound.set("talk");
   await ui.say("vnuchka", "О, моя. Мелкий помол, горный сбор, послевкусие турника.");
   await ui.say("vnuchka", "Но за спасибо я в цепь не встаю. Ты приседаешь, я считаю.");
   const k = await ui.say("vnuchka", "Что на плечи?", ["Коромысло", "Бревно", "Избу"]);

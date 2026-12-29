@@ -52,7 +52,7 @@ export function materials() {
       rough: 0.98,
       moss: 0.5,
       tex: "bark",
-      tiles: [0.33, 0.33, 0.33],
+      tiles: [0.52, 0.24, 0.52], // long furrows: they say which way the wood runs
       gain: 0.5,
     }),
     clod: surfaceMaterial({
