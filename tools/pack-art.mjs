@@ -75,6 +75,9 @@ const THINGS = {
   "syr-color": [1024, 86],
   "syr-normal": [1024, 86],
   "syr-surface": [512, 84],
+  "izba-color": [2048, 80],
+  "izba-normal": [2048, 80],
+  "izba-surface": [1024, 80],
 };
 const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
 

@@ -4,6 +4,7 @@
 import os
 import sys
 
+import bmesh
 import bpy
 import numpy as np
 
@@ -56,7 +57,12 @@ def syr(c, s, x, y, z):
     s[..., 1] = s[..., 1] * (1 - fat) + .4 * fat
 
 
-REPAIR = {"kreslo": kreslo, "disk": disk, "syr": syr}
+def izba(c, s, x, y, z):
+    frame = ss(.11, .10, abs(x - .275)) * ss(.115, .105, abs(y - .295)) * ss(.292, .298, z)  # ox blood, not brown
+    c[:] = c * (1 + frame[..., None] * np.array([.12, -.3, -.3]))
+
+
+REPAIR = {"kreslo": kreslo, "disk": disk, "syr": syr, "izba": izba}
 
 
 # --- the shape, where the three views did not say it: in the axes of the game, before anything is measured or baked
@@ -72,6 +78,8 @@ def slice_of(x, y, z):
 
 
 SHAPE = {"syr": slice_of}
+# what stands without its bottom: nobody drew it, and the game has its own there
+OPEN = {"izba"}
 
 
 def alone(*all_, active):
@@ -121,6 +129,15 @@ m = low.modifiers.new("slim", "DECIMATE")
 m.ratio = min(1, WANT / len(low.data.polygons))
 bpy.ops.object.modifier_apply(modifier="slim")
 bpy.ops.object.shade_smooth()
+if NAME in OPEN:
+    b = bmesh.new()
+    b.from_mesh(low.data)
+    ground = min(v.co.z for v in b.verts) + .012 * low.dimensions.z
+    under = [f for f in b.faces if f.normal.z < -.8 and all(v.co.z < ground for v in f.verts)]
+    bmesh.ops.delete(b, geom=under, context="FACES")
+    b.to_mesh(low.data)
+    b.free()
+    print("THING open, without", len(under), "triangles", flush=True)
 while low.data.uv_layers:
     low.data.uv_layers.remove(low.data.uv_layers[0])
 low.data.uv_layers.new(name="uv")
