@@ -41,7 +41,7 @@ export async function zhuchka(g) {
   await ui.say("ded", "Сутки теперь на полчаса короче.");
   await ui.say("zhuchka", "Гав. (Перевод: значит, ужин на полчаса ближе.)");
   ui.hush();
-  ui.join("zhuchka");
+  g.join("zhuchka");
   g.flags.quest = "koshka";
   await attempt(
     g,

@@ -43,7 +43,7 @@ export async function vnuchka(g) {
   await ui.say("ded", "Там Бабкины банки внутри были.");
   await ui.say("vnuchka", "Уже не банки. Уже смузи. Вечером скажем, что так и задумано.");
   ui.hush();
-  ui.join("vnuchka");
+  g.join("vnuchka");
   g.flags.quest = "zhuchka";
   await attempt(
     g,
