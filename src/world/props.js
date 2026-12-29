@@ -97,28 +97,11 @@ export const pot = () =>
       [1, 0.5, 1],
     ),
   );
-export function cheese() {
-  const s = new THREE.Shape();
-  s.moveTo(0, 0);
-  s.lineTo(0.34, 0.11);
-  s.lineTo(0.34, -0.11);
-  s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, {
-    depth: 0.17,
-    bevelEnabled: true,
-    bevelSize: 0.01,
-    bevelThickness: 0.01,
-  });
-  g.rotateX(-Math.PI / 2);
-  const m = mesh(g, MAT.cheese);
-  for (const [x, y, z, r] of [
-    [0.2, 0.08, 0.08, 0.03],
-    [0.28, 0.12, 0.1, 0.022],
-    [0.12, 0.18, 0, 0.026],
-    [0.25, 0.18, -0.03, 0.03],
-  ])
-    m.add(mesh(new THREE.SphereGeometry(r, 10, 8), MAT.hole, [x, y, z]));
-  return group(m);
+/** A wedge on its broad side, the tip to -x. It has to shine out of the grass, and in the red light of the last three per cent. */
+export async function cheese(h) {
+  const m = await thing("syr", { color: new THREE.Color(1.7, 1.75, 1.5) });
+  m.scale.setScalar(h);
+  return m;
 }
 export const chalkBag = () =>
   group(
@@ -251,11 +234,6 @@ export async function props(W, scene, rock) {
     color: new THREE.Color(0.82, 0.76, 0.64),
     roughness: 0.5,
   });
-  MAT.cheese = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0.85, 0.5, 0.06),
-    roughness: 0.45,
-    clearcoat: 0.3,
-  });
   MAT.hole = new THREE.MeshStandardMaterial({
     color: new THREE.Color(0.02, 0.012, 0.008),
     roughness: 1,
@@ -294,7 +272,7 @@ export async function props(W, scene, rock) {
   P.bone.rotation.z = 0.3;
   P.cream = put(scene, pot(), S.izba.x + 2.6, S.izba.z + 2.9);
   P.chalk = put(scene, chalkBag(), S.sword.x - 1.1, S.sword.z + 0.5);
-  P.cheese = put(scene, cheese(), S.barn.x - 0.9, S.barn.z + 2.7, 0, 1.9);
+  P.cheese = put(scene, await cheese(0.25), S.barn.x - 0.9, S.barn.z + 2.7, 0.02, 0.3);
 
   // iron that fits its owners
   await castKettlebells();

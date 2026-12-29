@@ -46,7 +46,32 @@ def disk(c, s, x, y, z):
     s[..., 2] = np.maximum(s[..., 2], .9 * bare)
 
 
-REPAIR = {"kreslo": kreslo, "disk": disk}
+def syr(c, s, x, y, z):
+    left = x - x[c.max(-1) > .02].min()
+    face = (left > .06) & (left < .3) & (y > .2) & (y < .8) & (c[..., 0] > 2.5 * c[..., 2])
+    edge = (ss(.05, .02, left) * ss(.95, .9, y))[..., None]  # nobody drew the tip, and it was given a rind
+    c[:] = c * (1 - edge) + np.median(c[face], 0) * edge
+    c[:] = c * (1 + 1.6 * ss(.04, .01, y))[..., None]  # nor the bottom: it came out nearly black
+    fat = ss(.30, .55, 1 - c[..., 2] / np.maximum(c[..., 0], 1e-3)) * ss(.45, .62, c[..., 0])  # cheese shines, its rind does not
+    s[..., 1] = s[..., 1] * (1 - fat) + .4 * fat
+
+
+REPAIR = {"kreslo": kreslo, "disk": disk, "syr": syr}
+
+
+# --- the shape, where the three views did not say it: in the axes of the game, before anything is measured or baked
+def slice_of(x, y, z):
+    """The generator saw the cheese only from its sides and made a brick of it. From above it is a slice, and its top is level."""
+    t = (x - x.min()) / np.ptp(x)
+    at = np.linspace(.06, .88, 30)
+    edge = lambda q, k: np.polyval(np.polyfit(at, [np.percentile(q[abs(t - a) < .014], k) for a in at], 1), t)
+    front, back, top = edge(z, 99.5), edge(z, .5), edge(y - y.min(), 99.5)
+    print("THING slice: wide at the tip and at the rind", *(round(float((front - back)[i]), 3) for i in (t.argmin(), t.argmax())), flush=True)
+    width = np.ptp(z) * (.05 + .95 * t)
+    return x, y.min() + (y - y.min()) * top.max() / top, ((z - back) / (front - back) - .5) * width
+
+
+SHAPE = {"syr": slice_of}
 
 
 def alone(*all_, active):
@@ -64,6 +89,21 @@ alone(full, active=full)
 bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
 bpy.ops.object.transform_apply()
 print("THING full", len(full.data.polygons), "triangles", [round(v, 3) for v in full.dimensions], flush=True)
+
+if NAME in SHAPE:
+    p = np.empty(len(full.data.vertices) * 3, np.float32)
+    full.data.vertices.foreach_get("co", p)
+    p = p.reshape(-1, 3).astype(float)
+    p[:, 1], p[:, 2], p[:, 0] = SHAPE[NAME](p[:, 1], p[:, 2], p[:, 0])
+    full.data.vertices.foreach_set("co", p.astype(np.float32).ravel())
+    # its normals belong to the old shape; sewn together along the seams of the picture, it gets new ones without a crease
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.remove_doubles(threshold=1e-6)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    if full.data.has_custom_normals:
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    bpy.ops.object.shade_smooth()
 
 # --- the mesh of the game: without the seams of the old picture, or the mesh would tear along them
 low = full.copy()

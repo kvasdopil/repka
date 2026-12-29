@@ -183,8 +183,9 @@ export async function armwrestle(g, cheese) {
   g.app.scene.add(c);
   const near = () => {
     const h = m.headAt();
-    c.position.set(h.x + 0.3, h.y - 0.02, h.z + 0.26);
-    c.rotation.set(0.2, g.t * 1.5, 0.2);
+    // over the fists, or Ded's arm hides it; it swings like a hypnotist's watch, the tip between the two cameras, so that each sees a side with holes
+    c.position.set(h.x + 0.14, h.y + 0.13, h.z - 0.02);
+    c.rotation.set(0, 2.3 + 0.5 * Math.sin(g.t * 2.2), 0);
   };
   g.tick.add(near);
   g.sound.ding(1.3);

@@ -12,4 +12,4 @@ make() {
 }
 jobs=(); for who in $@; do make $who & jobs+=$!; done
 for j in $jobs; do wait $j || exit 1; done
-node tools/pack-models.mjs
+node tools/pack-models.mjs $@

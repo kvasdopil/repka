@@ -1,4 +1,4 @@
-// node tools/pack-models.mjs: turns the raw sculpts from Blender (build/models) into the small files the game ships (models).
+// node tools/pack-models.mjs [name...]: turns the raw sculpts from Blender (build/models) into the small files the game ships (models). Without names it takes all that lie there, also old ones that a newer body from main has replaced since.
 import { gzipSync } from "node:zlib";
 import fs from "node:fs";
 import path from "node:path";
@@ -108,7 +108,10 @@ const root = path.resolve(import.meta.dirname, ".."),
 await MeshoptEncoder.ready;
 await MeshoptSimplifier.ready;
 fs.mkdirSync(to, { recursive: true });
-for (const f of fs.readdirSync(from).filter((x) => x.endsWith(".bin")))
+const only = process.argv.slice(2);
+for (const f of fs
+  .readdirSync(from)
+  .filter((x) => x.endsWith(".bin") && (!only.length || only.includes(x.slice(0, -4)))))
   fs.writeFileSync(
     path.join(to, `${f}.gz`),
     gzipSync(pack(fs.readFileSync(path.join(from, f)), MeshoptEncoder, MeshoptSimplifier), {
