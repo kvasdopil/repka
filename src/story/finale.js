@@ -96,7 +96,7 @@ export async function finale(g) {
   const lair = g.sets.lair.enter();
   g.cast.krot.group.updateMatrixWorld(true);
   g.fx.rage(0);
-  g.sound.set("calm");
+  g.sound.set("talk");
   g.closeups = false;
   // down the root to two claws, and back until there is somebody behind them
   lair.shot([0.3, 2.3, 7.6], [0, 2.75, 0], 40, {
@@ -243,7 +243,7 @@ export async function finale(g) {
       a.fire = 0;
       a.strain = 0;
     }
-    g.sound.set("pull");
+    g.sound.set("talk");
     rp.group.rotation.y = rp.heading = 0.1;
     rp.fire = 0.9;
     rp.strain = 0;

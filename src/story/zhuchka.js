@@ -28,6 +28,7 @@ export async function zhuchka(g) {
   if (!ui.have.includes("bone"))
     return ui.say("zhuchka", "Гав. (Перевод: кость. На грядке. Белая такая. Не репка.)");
   ui.take("bone");
+  g.sound.set("talk");
   g.sound.crack(1);
   await ui.say("zhuchka", "Хрум. (Перевод: хрум.)");
   await ui.say("zhuchka", "Гав! (Перевод: упор лёжа принять!)");
