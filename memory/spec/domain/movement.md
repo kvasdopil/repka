@@ -1,6 +1,6 @@
 # Movement
 
-Status: Active (2026-12-28)
+Status: Active (2026-12-29)
 
 How people cross the yard.
 
@@ -13,7 +13,7 @@ Related documents:
 ## Ded
 
 - One click: he walks, at 2.3 m/s, less than two steps a second. A double click: he charges at 5.4 m/s, and that is a run.
-- Weight is in the step (dust, marks, thuds, a leaning torso) and in the turns. Full speed takes about a third of a second, so does a stop, and he ends where the click was.
+- Weight is in the step (dust, marks, thuds, a leaning torso) and in the turns. Full speed takes about a third of a second, so does a stop, and he ends where the click was. A click beyond the fence takes him to the fence.
 - He turns about in about a second, and a turn neither starts nor ends at once. The eyes go first, the chest follows, the feet come last; he starts walking slowly while he still turns.
 - Only a run ends in a skid with furrows, a thud and a shake.
 - He takes a corner only when the way to the next one is clear, and never stays stuck: after 0.35 s against a wall he is led along the route.

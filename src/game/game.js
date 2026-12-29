@@ -56,6 +56,7 @@ export class Game {
   walkTo(x, z, run) {
     if (this.mode !== "play") return;
     const w = this.cast.w.ded;
+    [x, z] = this.nav.inside(x, z); // the lens sees much further than the fence
     this.particles.dust({ x, y: groundH(x, z), z }, 5, 0.35);
     void w.go(x, z, { run });
     this.idle = 0;
@@ -63,7 +64,7 @@ export class Game {
 
   /** Run after a finger: the same order again and again, without the puff of dust. */
   lead(x, z, run) {
-    void this.cast.w.ded.go(x, z, { run });
+    void this.cast.w.ded.go(...this.nav.inside(x, z), { run });
     this.idle = 0;
   }
   halt() {
