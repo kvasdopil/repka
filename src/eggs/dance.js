@@ -236,7 +236,10 @@ export async function dance(g) {
     fx.clear(mid, R + 2.2);
     SHOTS[0][1]();
     step(0, 0);
-    await C.prepare();
+    // The title's progress bar is gone, but the first beat still has to wait for the lamps.
+    const jobs = [];
+    await C.prepare(jobs, () => {});
+    await Promise.all(jobs);
     sound.set("disco"); // from its first beat, which is the one they hop to
     C.flash = 0.35;
     C.fade = 1;
