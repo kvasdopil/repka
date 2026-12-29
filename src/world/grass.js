@@ -3,7 +3,8 @@ import * as T from "three/tsl";
 import { reseed, rnd } from "../kit/random.js";
 import { G } from "../materials/globals.js";
 import { LitMaterial } from "../materials/lit.js";
-import { fbm2, groundH, path, soil, SPOT, sstep } from "./terrain.js";
+import { dryness } from "./ground.js";
+import { fbm2, FEET, foot, groundH, path, soil, SPOT, sstep } from "./terrain.js";
 
 /** A blade leans, sways in the wind and lies down under whoever stands on it. */
 function grassMaterial() {
@@ -96,23 +97,28 @@ export function grass(scene, count) {
       x = near ? rnd(-20, 21) : rnd(-34, 34),
       z = near ? rnd(-8, 8.8) : rnd(-20, 10),
       s = soil(x, z),
-      p = path(x, z);
-    if (rnd() < s * 1.02 || rnd() < p) continue;
+      p = path(x, z),
+      rim = 4 * s * (1 - s), // nobody mows the edge of a bed
+      at = foot(x, z);
+    if (rnd() < s * 1.02 || rnd() < p * 1.25) continue;
+    if (at > 0.5 && FEET.some(([fx, fz, r]) => Math.hypot(x - fx, z - fz) < r)) continue;
     if (Math.abs(x - SPOT.izba.x) < 3 && Math.abs(z - SPOT.izba.z) < 2.3) continue;
     if (Math.abs(x - SPOT.barn.x) < 3.4 && Math.abs(z - SPOT.barn.z) < 2.6) continue;
-    const c = fbm2(x * 0.22 + 7, z * 0.22, 3),
-      tall = sstep(0.42, 0.62, fbm2(x * 0.31, z * 0.31 + 9, 3)),
+    const tall = sstep(0.42, 0.62, fbm2(x * 0.31, z * 0.31 + 9, 3)),
       burrow = Math.exp(-((x - SPOT.stump.x) ** 2 + (z - SPOT.stump.z - 0.6) ** 2) * 0.1);
     A.push(
       x,
       groundH(x, z) - 0.02,
       z,
-      rnd(0.1, 0.22) * (1 + tall * 1.5 + burrow * 1.3) * (z > 5.5 ? 1.35 : 1),
+      rnd(0.1, 0.22) *
+        (1 + tall * 1.5 + burrow * 1.3 + rim * rnd(0.2, 1.3) + at * rnd(0, 1.6)) *
+        (z > 5.5 ? 1.35 : 1) *
+        (1 - Math.min(1, p * 2.4) * 0.55), // trodden down beside the path
     );
     B.push(
       rnd(0, 6.28),
       rnd(0.1, 0.6),
-      Math.min(1, Math.max(0, sstep(0.4, 0.6, c) + rnd(-0.25, 0.25))),
+      Math.min(1, Math.max(0, dryness(x, z) + p * 0.9 + rnd(-0.25, 0.25))),
       rnd(),
     );
     n++;

@@ -148,6 +148,12 @@ export class Sound extends Music {
         rev: 1,
       });
   }
+  /** A key of a tape player, or a switch: it goes in, and something behind it falls into place. */
+  click(k = 1, p = 1) {
+    this.hiss("highpass", 2400 * p, 0.8, 0.03, 0.4 * k);
+    this.tone("square", 170 * p, 80 * p, 0.05, 0.16 * k);
+    this.hiss("bandpass", 1500 * p, 1.2, 0.04, 0.3 * k, { t: 0.05 });
+  }
   accent(miss) {
     if (!this.c || !this.volume || this.c.currentTime < this.nextAccent) return;
     this.nextAccent = this.c.currentTime + 0.3;

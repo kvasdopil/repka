@@ -1,13 +1,15 @@
 // The disco is shot like a music video: the lens never rests, every cut falls on a bar of the track, and the name of the
 // show stands over the first pass in iron letters that burn in the colours of the lamps.
+import * as THREE from "three";
 import { calm } from "../engine/calm.js";
 import { clamp } from "../engine/rig.js";
 import { SHAPE } from "../game/travel.js";
-import { DROP } from "./opening.js";
+import { DROP, TURN } from "./opening.js";
 import { tr } from "../lang/index.js";
 import { el } from "../ui/ui.js";
 
-const GLOW = ["#ff2f8a", "#2f9dff", "#ffa81c", "#3dff5a"],
+const LOOK = { key: 1.2, aperture: 0.1, lamps: 0.8 }, // the boombox from near by
+  GLOW = ["#ff2f8a", "#2f9dff", "#ffa81c", "#3dff5a"],
   /** Shapes of a pass of four beats that never quite rests: a creep, and then most of the way at once. */
   jolt = (u, k) => 0.12 * u + 0.88 * k,
   /** One hit in the middle, when the dance changes too. */
@@ -42,13 +44,15 @@ const GLOW = ["#ff2f8a", "#2f9dff", "#ffa81c", "#3dff5a"],
       [[0.5, 1.7, 1.5, 0.45, 36, 0.12], [-0.12, 2.5, 0.06, 0.78, 44, 0], SMASH],
     ],
   },
+  /** How high the opening in the handle of the kettlebell on the stump is. */
+  HANDLE = 1.72,
   /** The same for whoever is called by name: a punch at the face, from the right and from the left in turn. */
   CALL = [
     [[0.5, 1.9, 0.5, 0.66, 40, 0.1], [0.24, 1.15, 0.62, 0.8, 38, -0.04], SHAPE.whip],
     [[-0.5, 1.9, 0.5, 0.66, 40, -0.1], [-0.24, 1.15, 0.62, 0.8, 38, 0.04], SHAPE.whip],
   ],
-  /** The first two of the opening, slowly: the goose out of the dark, and Ded from below when the song calls him. */
-  WAKE = [[0.5, 2.7, 0.62, 0.6, 38, 0.05], [0.12, 1.5, 0.66, 0.72, 36, 0], SHAPE.even],
+  /** Of the opening, slowly: the goose when he has turned round, and Ded from below when the song calls him. */
+  WAKE = [[-0.16, 2.2, 0.66, 0.62, 38, 0], [0.12, 1.5, 0.66, 0.72, 36, 0], SHAPE.glide],
   SWING = [[0.17, 1.14, 0.26, 0.6, 52, -0.06], [0.04, 0.88, 0.36, 0.61, 50, 0.02], SHAPE.even],
   /** She stands behind the others and dances with an arm before her chin: the lens goes in between them, as high as her eyes. */
   CALL_KOSHKA = [[-0.1, 1.35, 0.8, 0.74, 46, -0.1], [-0.2, 0.85, 1, 0.86, 44, 0.04], SHAPE.whip];
@@ -56,10 +60,10 @@ const GLOW = ["#ff2f8a", "#2f9dff", "#ffa81c", "#3dff5a"],
 /**
  * The passes one after another; call the result with the beat. Places are metres from the stump: across, up, towards the
  * player. `calls` is who is called by name and when, each at his place in the crowd, `row(a)`; `solos` is who dances alone;
- * the ring comes after them, and at beat `pose` everybody poses. `lamps` of a shot is how much of the coloured light
+ * the ring comes after them, at beat `pose` everybody poses, and at beat `end` the boombox is alone again. `lamps` of a shot is how much of the coloured light
  * it can take: from above or near by, whoever is white burns out.
  */
-export function passes(g, mid, second, solos, calls, row, pose) {
+export function passes(g, mid, second, solos, calls, row, pose, end) {
   const { cam } = g,
     upright = cam.portrait(),
     place = ([x, y, z]) => [mid.x + x, mid.y + y, mid.z + z],
@@ -187,11 +191,80 @@ export function passes(g, mid, second, solos, calls, row, pose) {
             [[0, 1.7, 9.6], [0, 2.1, 0], 40],
           ],
         ];
-  const { gus, ded } = g.cast,
+  const { gus, ded, myshka } = g.cast,
+    box = g.W.props.boombox,
+    face = box.position
+      .clone()
+      .sub(mid)
+      .setY(box.position.y - mid.y + 0.24), // the cassette
+    out = new THREE.Vector3(Math.sin(box.rotation.y), 0, Math.cos(box.rotation.y)),
+    /** So far from the boombox, a hand higher than its middle. */
+    before = (far) =>
+      face
+        .clone()
+        .addScaledVector(out, far)
+        .setY(face.y + 0.05 * far),
+    snug = upright ? 0.95 : 0.72, // where one sees the red light as well
+    close = () => {
+      fly(
+        1,
+        [before(snug).toArray(), face.toArray(), upright ? 44 : 30],
+        [before(snug).toArray(), face.toArray(), upright ? 44 : 30],
+        LOOK,
+      );
+    },
+    /**
+     * From the boombox to the goose in one take: the lens backs away between the two mountains that stand there in the dark,
+     * through the handle of the kettlebell, and past the shoulder of the goose. What it looks at stays in sight all the way. It goes by the beat, so that it arrives with the lamp.
+     */
+    retreat = () => {
+      const at = row(gus).sub(mid),
+        tall = 1.72 * gus.scale,
+        [turn, far, up, look, fov] = WAKE[0],
+        hole = new THREE.Vector3(0, HANDLE, 0),
+        gap = (at.x + row(myshka).sub(mid).x) / 2,
+        lens = upright ? fov * 1.45 : fov,
+        rest = at
+          .clone()
+          .add(
+            new THREE.Vector3(Math.sin(turn) * far * tall, up * tall, Math.cos(turn) * far * tall),
+          ),
+        way = new THREE.CatmullRomCurve3([
+          before(snug + 0.3),
+          ...[-3, 0, at.z - 0.6].map((z) =>
+            face.clone().lerp(hole, (z - face.z) / (hole.z - face.z)),
+          ),
+          new THREE.Vector3(gap, 1.75, at.z + 0.4),
+          rest,
+        ]),
+        goose = at.clone().setY(at.y + look * tall);
+      close();
+      Object.assign(cam.shot, {
+        from: null,
+        follow: (s) => {
+          const gone = SHAPE.glide(clamp((now - 2.2) / (TURN - 2.4)));
+          if (gone) way.getPointAt(gone, s.pos);
+          else s.pos.copy(before(snug + 0.3 * SHAPE.glide(clamp((now + 2) / 4.2))));
+          s.at.copy(face).lerp(goose, SHAPE.glide(clamp((now - 4.6) / (TURN - 4.6))));
+          s.pos.add(mid);
+          s.at.add(mid);
+          s.key = LOOK.key - 1.7 * gone; // whoever stands in the dark stays dark until the lamp comes
+          s.fov = (upright ? 44 : 30) + (lens - (upright ? 44 : 30)) * gone;
+        },
+      });
+    },
     list = [
       // the opening gets nearer to nobody in a hurry
-      [0, () => near(gus, row(gus), 8, WAKE)],
-      [8, () => fly(16, ...early[0])],
+      ...(calm.matches
+        ? [
+            [-9, close],
+            [TURN - 1, () => near(gus, row(gus), 5, WAKE)],
+          ]
+        : [
+            [-9, retreat],
+            [TURN, () => near(gus, row(gus), 4, WAKE)],
+          ]),
+      [12, () => fly(12, ...early[0])],
       [24, () => near(ded, row(ded), 8, SWING)],
       [32, () => fly(8, ...early[1])],
       [40, () => fly(8, ...early[2], { shape: SHAPE.settle })],
@@ -212,9 +285,12 @@ export function passes(g, mid, second, solos, calls, row, pose) {
       [solos.end + 8, () => fly(8, ...above, { lamps: 0.4 })],
       [pose, () => fly(8, ...family[0])],
       [pose + 8, () => fly(8, ...family[1], { shape: SHAPE.settle, key: 3.4 })],
+      [end, close],
     ];
-  let next = 0;
+  let next = 0,
+    now = 0;
   return (beat) => {
+    now = beat;
     if (beat >= list[next]?.[0]) list[next++][1]();
   };
 }
