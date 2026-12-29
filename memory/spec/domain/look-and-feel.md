@@ -48,6 +48,7 @@ Related documents:
 
 - Every control is forged iron, scorched oak or oxblood leather with rivets. No default browser look, no flat buttons.
 - A line never touches the medal of whoever says it: there is about a letter and a half of dark wood between them, and on a phone held upright the line starts below the medal.
+- A gauge is full when what it measures is full, not earlier. The loading bar goes by time: it moves all the way and ends when the game is ready.
 - The pointer is a fist or a hand that says what a click will do.
 - Everything fits a phone at 390 px wide. A shot of something tall has a framing of its own there: moving back alone leaves half of the picture to the sand.
 

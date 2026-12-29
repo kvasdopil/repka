@@ -9,6 +9,8 @@ const el = (tag, cls, text) => {
   if (text !== undefined) e.textContent = text;
   return e;
 };
+/** A gauge from 0 to 1. */
+const fill = (id, x) => $(id).style.setProperty("--full", Math.max(0, Math.min(1, x)));
 export const NAMES = {
   ded: "Дед",
   babka: "Бабка",
@@ -107,7 +109,7 @@ export class UI {
   }
   setTest(v, quiet) {
     this.test = v;
-    $("testfill").style.width = Math.min(100, (v / 9000) * 100) + "%";
+    fill("testfill", v / 9000);
     $("testnum").textContent = tr("{0} нг/дл", num(v));
     if (!quiet) {
       $("test").classList.remove("bump");
@@ -287,7 +289,7 @@ export class UI {
     this.fill(0);
   }
   fill(x) {
-    $("mfill").style.width = Math.max(0, Math.min(1, x)) * 100 + "%";
+    fill("mfill", x);
   }
   /** The balance beam: the needle at −1..1, a safe zone of ±zone that fills up with progress. */
   beam(x, zone, k, inside, push = 0) {
@@ -324,7 +326,7 @@ export class UI {
     }
   }
   progress(x) {
-    $("loadfill").style.width = x * 100 + "%";
+    fill("loadfill", x);
   }
 }
 export { $, el };

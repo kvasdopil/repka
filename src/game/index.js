@@ -27,6 +27,9 @@ const PEOPLE = [
   "kolobok",
 ];
 
+/** What part of the wait it is to unpack the yard and the people; the rest is shaders. */
+const UNPACK = 0.2;
+
 /** The house and the barn: nobody walks through them, and no lens looks out from inside. */
 const houses = (nav) =>
   nav.box(SPOT.izba.x, SPOT.izba.z, 3.4, 2.7, 0.32).box(SPOT.barn.x, SPOT.barn.z, 3.7, 2.8, -0.24);
@@ -54,7 +57,7 @@ export async function startGame(app) {
     total = PEOPLE.length + 3;
   let n = 0;
   const bump = () => {
-    g.ui.progress(++n / total);
+    g.ui.progress((++n / total) * UNPACK);
     return new Promise((r) => setTimeout(r, 0));
   };
   bump();
@@ -95,7 +98,7 @@ export async function startGame(app) {
   g.cam.target = g.ded;
   if (app.ease) thin();
   if (app.ease > 1) app.onLighten();
-  await warm(g, PEOPLE);
+  await warm(g, PEOPLE, (k) => g.ui.progress(UNPACK + k * (1 - UNPACK)));
   app.start();
   if (app.ease > 1) count("picture-back");
   let looking;

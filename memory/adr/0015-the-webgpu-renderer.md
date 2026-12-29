@@ -28,6 +28,7 @@ Related documents:
 ## Trade-offs
 
 - The code did not get shorter: the renderer lost thirty lines and the shaders of materials gained almost five hundred, since a TSL formula takes more lines than a GLSL one. `game.js` grew from 273 to 464 KB as sent.
-- `Cinema` reaches into two private fields of the renderer, `_nodes` and `_pipelines`. An upgrade of three has to check them.
+- `Cinema` reaches into two private fields of the renderer, `_nodes` and `_pipelines`, and while the shaders are written it puts its own `renderObject` and `backend.draw` in front of three's. An upgrade of three has to check them.
+- Shaders are written in slices of 100 ms, and the page draws itself in between: in one piece they froze the loading bar for four seconds. The first start takes about 5 % longer for it.
 - The shadow map cannot change its size while the game runs: three holds on to the old one and the picture turns black.
 - three's shafts end at the edge of the shadow map, so the dust beyond it is counted in `Cinema.beyond`.

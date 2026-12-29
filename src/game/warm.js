@@ -7,8 +7,11 @@ import { thing } from "../world/thing.js";
 const LENS = 0.5,
   PINHOLE = 0;
 
+/** What part of all the shaders the yard needs; the rest is for the burrow. */
+const YARD = 0.65;
+
 /** The scene with everything in `all`, wherever the camera looks. */
-function prepare(app, all, aperture) {
+async function prepare(app, all, aperture, jobs, tick) {
   const culled = [];
   for (const root of all)
     root.traverse((o) => {
@@ -16,12 +19,12 @@ function prepare(app, all, aperture) {
     });
   for (const o of culled) o.frustumCulled = false;
   app.cinema.look.aperture = aperture;
-  const ready = app.cinema.prepare();
+  await app.cinema.prepare(jobs, tick);
   for (const o of culled) o.frustumCulled = true;
-  return ready;
 }
 
-export async function warm(g, names) {
+/** `tick` hears how far it is, from 0 to 1. */
+export async function warm(g, names, tick) {
   const { app } = g,
     { scene, camera } = app;
   const planet = buildPlanet(),
@@ -40,7 +43,29 @@ export async function warm(g, names) {
   g.decals.put(here, 0.1, 1, 0.1, 0);
   for (const o of shown) o.visible = true;
   scene.add(...yardSets);
-  const yard = prepare(app, [scene], LENS);
+  // half of the work is to write a shader, the other half is what the card makes of it, and that goes on at the same time
+  const jobs = [];
+  let written = 0,
+    heard = 0,
+    built = 0,
+    far = 0;
+  const tell = () => {
+    far = Math.max(far, (written * (1 + built / (jobs.length || 1))) / 2);
+    tick(far);
+  };
+  const wrote = (k) => {
+    written = k;
+    for (; heard < jobs.length; heard++)
+      jobs[heard].then(
+        () => {
+          built++;
+          tell();
+        },
+        () => {}, // whoever waits for all of them below will hear it
+      );
+    tell();
+  };
+  await prepare(app, [scene], LENS, jobs, (k) => wrote(k * YARD));
   scene.remove(...yardSets);
   // the burrow brings lamps of its own, and whoever they shine on needs shaders for that many
   const { krot } = g.cast,
@@ -50,12 +75,12 @@ export async function warm(g, names) {
   krot.group.position.copy(here);
   camera.position.set(here.x, here.y + 2, here.z + 10);
   camera.updateMatrixWorld();
-  const burrow = prepare(app, [lair.group, krot.group], PINHOLE);
+  await prepare(app, [lair.group, krot.group], PINHOLE, jobs, (k) => wrote(YARD + k * (1 - YARD)));
   scene.remove(lair.group);
   krot.group.position.copy(home);
   camera.position.copy(eye);
   shown.forEach((o, i) => {
     o.visible = before[i];
   });
-  await Promise.all([yard, burrow]);
+  await Promise.all(jobs);
 }

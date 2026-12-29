@@ -8,6 +8,14 @@ import { dof } from "three/addons/tsl/display/DepthOfFieldNode.js";
 import { godrays } from "three/addons/tsl/display/GodraysNode.js";
 
 const { float, vec2, vec3, vec4, mix, smoothstep } = T;
+/** For how long shaders are written before the page may draw itself, in ms. */
+const SLICE = 100;
+/** Lets the page draw itself. A hidden one draws nothing and is not waited for. */
+const breath = () =>
+  new Promise((done) => {
+    requestAnimationFrame(() => setTimeout(done));
+    setTimeout(done, 50);
+  });
 /** Radius of the widest blur, in heights of the picture. */
 const BOKEH = 1 / 62;
 /** How far away dust in the sun still counts, and how much light a metre of it gives. */
@@ -274,14 +282,40 @@ export class Cinema {
 
   /**
    * Renders for the sake of the shaders: the card builds all the missing ones at once instead of one after another,
-   * and what waits for them is not drawn. Resolves when they are ready.
+   * and what waits for them is not drawn. Resolves when all are written; `jobs` gets what the card still works on.
+   * Writing them takes seconds, so it goes in slices and the page breathes in between. Nothing is drawn meanwhile:
+   * the same frame is walked through many times. `tick` hears how far it is.
    */
-  prepare() {
-    const p = this.r._pipelines,
-      jobs = [];
+  async prepare(jobs, tick) {
+    const { r } = this,
+      { backend } = r,
+      p = r._pipelines;
+    let known = 0, // so many objects of the frame are ready: they cost next to nothing and do not count
+      i,
+      until,
+      left;
     p.getForRender = (o) => Object.getPrototypeOf(p).getForRender.call(p, o, jobs);
-    this.render(0);
-    delete p.getForRender;
-    return Promise.all(jobs);
+    backend.draw = () => {};
+    r.renderObject = (...a) => {
+      if (i === known) until = performance.now() + SLICE;
+      if (i > known && performance.now() > until) left++;
+      else {
+        i++;
+        Object.getPrototypeOf(r).renderObject.apply(r, a);
+      }
+    };
+    try {
+      do {
+        i = left = 0;
+        this.render(0);
+        known = i;
+        tick(known / (known + left));
+        await breath();
+      } while (left);
+    } finally {
+      delete p.getForRender;
+      delete r.renderObject;
+      delete backend.draw;
+    }
   }
 }
