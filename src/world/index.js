@@ -9,16 +9,18 @@ import { barn } from "./barn.js";
 import { fence } from "./fence.js";
 import { grass } from "./grass.js";
 import { buildGround, scatterStones } from "./ground.js";
+import { growth } from "./growth.js";
 import { izba } from "./izba.js";
+import { LIMBS, straighten } from "./limbs.js";
 import { props } from "./props.js";
 import { buildSky } from "./sky.js";
 import { torches } from "./torches.js";
 import { groundH, SPOT } from "./terrain.js";
 
-/** A static sculpt with its baked occlusion. */
+/** A static sculpt with its baked occlusion; one that has a skeleton gets its bark along it. */
 async function rock(name, mat) {
   const { parts } = await loadModel(name),
-    g = parts[0].g;
+    g = LIMBS[name] ? straighten(parts[0].g, LIMBS[name]()) : parts[0].g;
   const m = new THREE.Mesh(g, mat);
   m.castShadow = m.receiveShadow = true;
   return m;
@@ -58,6 +60,7 @@ export async function buildWorld(scene, sunDir) {
   bar.position.y = groundH(SPOT.bar.x, SPOT.bar.z);
   scene.add(bar);
   W.bar = bar;
+  growth(scene);
   W.izba = await izba(scene, SPOT.izba, 0.32);
   W.barn = barn(scene, SPOT.barn, -0.24);
   reseed(41);
