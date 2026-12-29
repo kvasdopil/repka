@@ -1,39 +1,34 @@
-/** The tracks that are mixed like records: the beats in the loop, and the second its first one falls on. The others start and stop at once. */
+/**
+ * The tracks that are mixed like records: how many beats they have, the second the first one falls on, and how many of them are
+ * an opening that is not repeated. The others start and stop at once.
+ */
 const RECORDS = {
     calm: [64, 0.012],
     pull: [64, 0.008],
     talk: [12, 0.008],
-    riff: [16, 0.008],
-    growl: [76, 0.008],
+    workout: [64, 0.008, 8],
   },
-  /** One song in three parts: the guitars alone while people talk, the riff with drums, and everything at once with the voice. */
-  SONG = ["talk", "riff", "growl"],
+  /** Two parts of one song: the guitars alone while people talk, and the rest of it. */
+  SONG = ["talk", "workout"],
   BAR = 4,
   /** The least time the bass needs to drain away. A bar that ends sooner is let go. */
   LEAD = 0.4,
   /** Hertz below which a record has nothing left to cut. */
   FLOOR = 10;
 
-// The scene can change while a track is decoding. Only the current cue gets a player.
+// The scene can change while a track is decoding. Only the current mode gets a player.
 export class Music {
   mode = "calm";
   level = 0;
-
-  /** The record that should be playing. A workout has two, and the hot one starts at its third step. */
-  get cue() {
-    if (this.mode !== "workout") return this.mode;
-    return this.level > 0.5 ? "growl" : "riff";
-  }
 
   set(mode, level = 0) {
     this.mode = mode;
     this.level = level;
     if (!this.c) return;
-    const t = this.c.currentTime,
-      { cue } = this;
-    if (this.track?.name !== cue) this.unmix();
-    if (this.track && this.track.name !== cue && !this.mix(cue)) this.cut();
-    this.track ??= this.playClip(cue, 0, 1, true);
+    const t = this.c.currentTime;
+    if (this.track?.name !== mode) this.unmix();
+    if (this.track && this.track.name !== mode && !this.mix(mode)) this.cut();
+    this.track ??= this.playClip(mode, 0, 1, true);
     // Turning up the heat mid-set keeps the riff on its beat.
     const volume = { calm: 0.6, talk: 0.28, pull: 0.36, disco: 0.58, workout: 0.23 + level * 0.23 };
     if (!this.track) return;
@@ -60,8 +55,8 @@ export class Music {
 
   /**
    * The way a DJ does it. The bass of the old record drains away until the bar is over, and the new one brings its own on the
-   * first beat. For the next bar both run at one tempo, which glides from the old one to the new. Parts of one song need no
-   * such bar, and the stops in the growl have to stay empty: there the old one is gone in a beat.
+   * first beat. For the next bar both run at one tempo, which glides from the old one to the new. Two parts of one song need no
+   * such bar: there the old one waits for half a bar at most and is gone in a beat.
    */
   mix(name) {
     const old = this.track,
@@ -69,12 +64,13 @@ export class Music {
       b = this.beat(name);
     if (!a || !b) return false;
     const t = this.c.currentTime,
-      bar = BAR * a.long,
+      close = SONG.includes(old.name) && SONG.includes(name),
+      bar = (close ? BAR / 2 : BAR) * a.long,
       first = old.at + a.first,
       // a record whose tempo is still gliding has no bars to count yet
       soonest = Math.max(t + LEAD, old.steady ?? 0),
       start = first + Math.ceil((soonest - first) / bar - 1e-4) * bar,
-      beats = SONG.includes(old.name) && SONG.includes(name) ? 1 : BAR,
+      beats = close ? 1 : BAR,
       over = (2 * beats * a.long * b.long) / (a.long + b.long),
       end = start + over,
       slow = b.long / a.long;
@@ -184,7 +180,7 @@ export class Music {
   chew(name) {
     if (!this.c) return;
     const t = this.c.currentTime,
-      clip = this.playClip(name, 1); // it starts quietly
+      clip = this.playClip(name, 1, 1, true); // it starts quietly
     this.track?.gain.setTargetAtTime(0.1, t, 0.05);
     if (!clip) return;
     const rate = clip.source.playbackRate;
@@ -203,7 +199,7 @@ export class Music {
         .decodeAudioData(bytes.buffer)
         .then((buffer) => {
           this.clips.set(name, buffer);
-          if (name === this.cue) this.set(this.mode, this.level);
+          if (name === this.mode) this.set(this.mode, this.level);
         })
         .catch(() => console.warn("Could not decode audio", name));
     }
@@ -218,8 +214,14 @@ export class Music {
     source.loop = loop;
     source.playbackRate.value = rate;
     channel.gain.value = volume;
-    channel.connect(this.master);
-    source.start(from);
+    channel.connect(loop ? this.master : this.effects); // whatever is played once is an effect
+    const [beats, , opening] = RECORDS[name] ?? [];
+    if (opening) {
+      source.loopStart = (opening * buffer.duration) / beats;
+      source.loopEnd = buffer.duration;
+    }
+    // what begins hot has no time for an opening
+    source.start(from, this.level > 0.5 ? source.loopStart : 0);
     const clip = { name, source, channel, gain: channel.gain, from, at: from };
     if (!RECORDS[name]) {
       source.connect(channel);

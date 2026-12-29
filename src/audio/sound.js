@@ -1,6 +1,8 @@
 import { Music } from "./music.js";
 
-const N = (m) => 440 * 2 ** ((m - 69) / 12);
+const N = (m) => 440 * 2 ** ((m - 69) / 12),
+  /** All effects together against the music, which leads. */
+  EFFECTS = 0.4;
 
 export class Sound extends Music {
   on = true;
@@ -26,6 +28,9 @@ export class Sound extends Music {
     for (let i = 0; i < curve.length; i++) curve[i] = 0.92 * Math.tanh((i / 1024 - 1) * 2.3);
     cap.curve = curve;
     m.connect(k).connect(trim).connect(cap).connect(c.destination);
+    this.effects = c.createGain();
+    this.effects.gain.value = EFFECTS;
+    this.effects.connect(m);
     const len = c.sampleRate * 2,
       b = (this.noise = c.createBuffer(1, len, c.sampleRate)),
       d = b.getChannelData(0);
@@ -39,7 +44,7 @@ export class Sound extends Music {
     this.rev.buffer = ir;
     const rg = c.createGain();
     rg.gain.value = 0.32;
-    this.rev.connect(rg).connect(m);
+    this.rev.connect(rg).connect(this.effects);
     this.loadClips();
     // wind
     const w = c.createBufferSource();
@@ -93,7 +98,7 @@ export class Sound extends Music {
     o.frequency.setValueAtTime(f0, s);
     o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), s + dur);
     this.env(g, s, a, vol, dur);
-    o.connect(g).connect(this.master);
+    o.connect(g).connect(this.effects);
     if (rev) g.connect(this.rev);
     o.start(s);
     o.stop(s + dur + a + 0.05);
@@ -111,7 +116,7 @@ export class Sound extends Music {
     b.frequency.exponentialRampToValueAtTime(Math.max(20, f1), s + dur);
     b.Q.value = q;
     this.env(g, s, a, vol, dur);
-    n.connect(b).connect(g).connect(this.master);
+    n.connect(b).connect(g).connect(this.effects);
     if (rev) g.connect(this.rev);
     n.start(s, Math.random());
     n.stop(s + dur + a + 0.05);
@@ -141,18 +146,18 @@ export class Sound extends Music {
     this.thud(0.45 * k);
   }
   crack(k = 1) {
-    if (this.playClip("snap", 0.8 * k)) return;
+    if (this.playClip("snap", 0.55 * k)) return;
     for (let i = 0; i < 5; i++)
       this.hiss("bandpass", 900 + Math.random() * 1500, 1.4, 0.05 + Math.random() * 0.07, 0.4 * k, {
         t: i * 0.04 * Math.random() * 3,
         rev: 1,
       });
   }
-  /** A key of a tape player, or a switch: it goes in, and something behind it falls into place. */
+  /** A key of a tape player, or a switch: it goes in, and something behind it falls into place. It is heard in silence. */
   click(k = 1, p = 1) {
-    this.hiss("highpass", 2400 * p, 0.8, 0.03, 0.4 * k);
-    this.tone("square", 170 * p, 80 * p, 0.05, 0.16 * k);
-    this.hiss("bandpass", 1500 * p, 1.2, 0.04, 0.3 * k, { t: 0.05 });
+    this.hiss("highpass", 2400 * p, 0.8, 0.03, k);
+    this.tone("square", 170 * p, 80 * p, 0.05, 0.4 * k);
+    this.hiss("bandpass", 1500 * p, 1.2, 0.04, 0.75 * k, { t: 0.05 });
   }
   accent(miss) {
     if (!this.c || !this.volume || this.c.currentTime < this.nextAccent) return;
@@ -164,7 +169,7 @@ export class Sound extends Music {
     // At high tap rates the hits would blur together and cover the beat.
     if (!this.c || !this.volume || this.c.currentTime < this.nextTap) return;
     this.nextTap = this.c.currentTime + 0.13;
-    this.playClip("punch", 0.32, 1 + progress * 0.45);
+    this.playClip("punch", 0.45, 1 + progress * 0.45);
   }
   clap() {
     this.playClip("clap", 0.8, 0.93 + Math.random() * 0.14);
