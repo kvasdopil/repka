@@ -15,7 +15,7 @@ export class Music {
     }
     this.track ??= this.playClip(mode, 0, 1, true);
     // Turning up the heat mid-set keeps the riff on its beat.
-    const volume = { calm: 0.92, pull: 0.42, disco: 0.58, workout: 0.23 + level * 0.23 };
+    const volume = { calm: 0.6, pull: 0.42, disco: 0.58, workout: 0.23 + level * 0.23 };
     this.track?.gain.setTargetAtTime(volume[mode], t, 0.08);
   }
 

@@ -61,7 +61,7 @@ Related documents:
 
 ## Sound
 
-- The yard, the pull and the workout share a 76 BPM blues guitar and hip-hop pulse. Raising the heat within a workout keeps the music in time.
+- The yard has a slow swamp blues of its own at 71 BPM: a dirty slide guitar leads, and the plucks that may pass for a balalaika only answer it. It stays level, because it plays for minutes. The pull and the workout share a 76 BPM blues guitar and hip-hop pulse. Raising the heat within a workout keeps the music in time.
 - The secret disco starts straight on the beat with a hardbass song at 145.5 BPM. A gopnik shouts over it, and he is Gus: his beak opens on the beat. Everybody dances to it, and the lights follow the beat.
 - Both languages use the same music and effects. Dialogue and shouts are text only. There are no voices, grunts or simulated speech, except in the song of the disco, which stays Russian in both.
 - A short impact marks a large caption. A miss sounds like a skid. Rep counts use the movement sound alone. Fast taps leave space for the beat.
