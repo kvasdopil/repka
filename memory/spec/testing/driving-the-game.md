@@ -1,6 +1,6 @@
 # Driving the game
 
-Status: Active (2026-12-28)
+Status: Active (2026-12-29)
 
 How to play the built game without hands. Works in any browser console; `tools/shot.mjs` does it headless.
 
@@ -16,6 +16,7 @@ Related documents:
 | `APP.speed = 6`     | game time runs six times faster; 6 is safe in exercises, 12 in dialogue                    |
 | `APP.tier = 9`      | keeps full picture quality on a slow run                                                   |
 | `GAME.use(hotspot)` | walks up and does it; find one with `GAME.input.hots.find((h) => h.id === "turnip")`       |
+| `GAME.day.jump()`   | goes to the hour of the present `quest` at once; do it after setting `quest` by hand       |
 | `GAME.mode`         | `title`, `play`, `scene` or `pick`                                                         |
 | `GAME.finished`     | true on the credits, where `mode` stays `scene`                                            |
 | `READY`             | true when loading is over                                                                  |
@@ -25,6 +26,8 @@ Related documents:
 `node tools/shot.mjs - <outdir> 1280x720 < steps.json`, where a step is `{ "js", "until", "wait", "shot" }`: run, wait for a condition (26 s at most), pause, take a picture. One run lasts 55 s at most, so long flows are split and started from seeds.
 
 After the size come flags. The page is Russian unless `en` is among them. With `webgl` it draws as in a browser without WebGPU. With `touch` it sees a phone, and a step may carry `fingers`: an expression that returns the points where fingers are now, `[[x, y, id], ...]`. An empty list lifts them all.
+
+`index.html?time=night` holds one hour whatever the tale says; `morning`, `noon`, `evening` and `dusk` work as well.
 
 ## Traps
 

@@ -38,8 +38,11 @@ Related documents:
 
 ## Picture
 
-- Low golden light from behind, a thin haze, deep shadows that are blue and not brown, crimson and ochre. The grass is green with rusty patches, as in the original clip. When the whole frame turns into one brown, there is too much haze or dust, or the shade is too warm.
+- The day goes by while the tale is told, from morning to night ([The tale](tale.md)). An hour is one set of numbers in `src/world/daytime.js`, and two neighbours melt into each other. In the evening, the hour the pictures were painted for, the light is low, golden and from behind. The morning is pink and gold with long shadows from the left, noon is blue and clear. At every hour there is a thin haze, and shadows are blue and not brown, next to crimson and ochre. The grass is green with rusty patches, as in the original clip. When the whole frame turns into one brown, there is too much haze or dust, or the shade is too warm.
 - Everybody in the yard is lit like the lead of a film: a warm key from the front, a cold rim from behind, wherever the camera stands. Ded gets most of it, white skin and feathers little, Мышка and Крот none. Faces, eyes and fists read at any distance. The cuts between the muscles stay dark.
+- Torches are tied to the fence. By day they are bare poles; at dusk they catch fire one after another from the hut to the kennel, and Ded's window lights up. At night they carry the yard: whoever stands in it is warm against a blue sky, and a face is as easy to read as at noon.
+- At night a low, torn mist drifts over the meadow behind the fence (`src/engine/mist.js`). The hilltops look out of it, torches shine through it, and none of it comes into the yard, where it would cover faces.
+- The burrow, the planet and, by day, the disco were lit for the evening and keep that light at any hour.
 - In hell the key moves below him and turns to fire. Where the sun is dim, it dims too.
 - Fur is fur and not a shiny skin: one sees locks, the way they are combed, their pointed tips against the sky, and the light lies across them in bands. That goes for Koshka, Ded's bear, Zhuchka's mantle and Myshka's white down. The muscles still read through it. Only Krot is wet and bare, with plush on his skull.
 - White does not burn out in the low sun: the down on Myshka's shoulders keeps its hairs.

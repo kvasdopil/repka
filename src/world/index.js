@@ -12,6 +12,7 @@ import { buildGround, scatterStones } from "./ground.js";
 import { izba } from "./izba.js";
 import { props } from "./props.js";
 import { buildSky } from "./sky.js";
+import { torches } from "./torches.js";
 import { groundH, SPOT } from "./terrain.js";
 
 /** A static sculpt with its baked occlusion. */
@@ -78,5 +79,7 @@ export async function buildWorld(scene, sunDir) {
   W.hot.turnip = t;
   await props(W, scene, rock);
   W.sky = buildSky(scene, sunDir);
+  W.glow = MAT.glow;
+  W.torches = torches(scene);
   return W;
 }

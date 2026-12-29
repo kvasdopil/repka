@@ -71,6 +71,7 @@ export function checkpoint(g, at) {
 export function restore(g, s) {
   const { ui, ded, cast } = g;
   g.flags = s.flags;
+  g.day.jump();
   g.eggs = new Set(s.eggs);
   ui.setTest(s.test, true);
   if (s.goal) ui.goal(s.goal); // in Russian, whatever the language was

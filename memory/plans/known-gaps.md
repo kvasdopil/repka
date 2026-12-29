@@ -10,6 +10,7 @@ Related documents:
 
 ## Not checked
 
+- **Night on a real phone.** Torches and mist make a night frame about 1.5 ms longer than a morning one at 1920×1080 on an M5 Pro; no phone was measured.
 - **Real phones and weak machines.** Touch is played through in headless Chrome that pretends to be a phone; a real device, its heat, its frame rate and iOS Safari were not tried.
 - **The phone that lost its picture.** An iPhone 12 Pro Max with iOS 27.2, in Chrome, on WebGPU, went black on 2026-12-29; Safari on a Mac gives the same error when its graphics process is killed. Why the phone killed it is a guess: memory. Phones have been drawn lighter and on WebGL since ([ADR 0017](../adr/0017-a-lost-card-is-a-reload.md)). Nobody has tried that phone again; `picture-lost` and `picture-lost-again` in the [statistics](../spec/project/statistics.md) will tell.
 - **Memory of a real phone.** It was measured in Safari's engine on a Mac; the simulator draws with the card of the Mac as well.
@@ -27,6 +28,8 @@ Related documents:
 - **Gus's shoulder feathers** lift off with a dark edge when both his arms are up.
 - **Kolobok with both arms up** pulls the crust beside his face up into two walls. He only stands and rolls, so nobody sees it unless he flexes.
 - **Myshka's ears** glow through also when the shade of a house or of Ded lies on them: the light in them does not ask the shadow map.
+
+- **The torches cast no shadows.** Whoever stands between a torch and somebody else does not shade them; only the moon draws shadows at night.
 
 ## Not decided
 

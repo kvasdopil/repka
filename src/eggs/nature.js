@@ -1,15 +1,17 @@
 // Sun, mountain and pike.
 import { SUN } from "../world/sky.js";
 import { SPOT } from "../world/terrain.js";
+import { EVENING } from "../world/daytime.js";
 
 export function nature(g) {
   const { ui, input } = g,
     gora = g.W.hot.gora,
     s0 = gora.scale.x,
-    S = SPOT;
+    S = SPOT,
+    moon = () => g.day.hour > EVENING + 0.6; // it hangs where the sun has set
   input.add({
     id: "sun",
-    label: "Солнце",
+    label: () => (moon() ? "Луна" : "Солнце"),
     kind: "look",
     back: 0.5,
     at: SUN,
@@ -18,7 +20,12 @@ export function nature(g) {
     act: async () => {
       g.app.cinema.flash = 0.7;
       g.sound.ding(1);
-      await ui.say("ded", "Витамин D пошёл. Прямо в дельту.");
+      await ui.say(
+        "ded",
+        moon()
+          ? "Лунный загар. Ложится ровно, рельеф не прячет."
+          : "Витамин D пошёл. Прямо в дельту.",
+      );
       if (g.egg("sun", "витамин D усвоен")) await g.grow(100);
     },
   });

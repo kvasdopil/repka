@@ -6,6 +6,7 @@ import * as P from "../game/poses.js";
 import { texture } from "../engine/textures.js";
 import { G } from "../materials/globals.js";
 import { tri } from "../materials/noise.js";
+import { EVENING } from "../world/daytime.js";
 
 const AT = new THREE.Vector3(0, -300, 0),
   R = 5;
@@ -89,6 +90,7 @@ export async function planet(g, st, { mash }) {
   await g.cut(() => {
     set = g.sets.planet;
     scene.add(set);
+    g.day.stage(EVENING);
     L.fogDen = 0;
     L.dust = 0;
     st.follow = 16;
@@ -142,6 +144,7 @@ export async function planet(g, st, { mash }) {
     scene.remove(set);
     L.fogDen = old.fog;
     L.dust = old.dust;
+    g.day.stage();
     st.each = null;
     d.group.position.copy(home);
     d.group.position.y = old.y;

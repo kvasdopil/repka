@@ -8,6 +8,7 @@ import { G } from "../materials/globals.js";
 import { mesh } from "../kit/shapes.js";
 import { MAT } from "../kit/mats.js";
 import { v } from "../kit/random.js";
+import { EVENING } from "../world/daytime.js";
 
 const AT = v(0, -200, 0),
   /** From the middle of his grip into the ring that the two claws make, close to where they meet. */
@@ -194,6 +195,7 @@ export class Lair {
     k.script = true;
     k.group.position.set(AT.x, AT.y, AT.z - 0.55);
     k.group.rotation.y = k.heading = 0;
+    g.day.stage(EVENING);
     this.old = { fog: L.fogDen, dust: L.dust };
     L.fogDen = 0.0;
     L.dust = 0.004;
@@ -263,6 +265,7 @@ export class Lair {
     g.cast.hide("krot");
     L.fogDen = this.old.fog;
     L.dust = this.old.dust;
+    g.day.stage();
     g.fx.sun = 1;
     g.focus = null;
   }

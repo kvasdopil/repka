@@ -82,7 +82,7 @@ const THINGS = {
   "izba-normal": [2048, 80],
   "izba-surface": [1024, 80],
 };
-const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
+const VIEWS = { backdrop: [3072, 78], "backdrop-sky": [1536, 82], lair: [1536, 78] };
 
 /** Two leaves side by side in colour, then the same two as white shapes on black: a JPEG has no transparency of its own. */
 async function leafAtlas(find) {

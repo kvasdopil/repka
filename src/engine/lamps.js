@@ -13,9 +13,16 @@ export class Lamps extends THREE.Light {
     this.data = new SpotLightDataNode(MOST);
   }
 
+  /** What burns whenever nobody asks for a show. */
+  always(lights) {
+    this.own = lights;
+    if (!this.show?.length) this.data.setLights(lights);
+  }
+
   /** `lights` are three's spot lights. They stay out of the scene, and whoever moves them updates their matrices. */
   shine(lights) {
-    this.data.setLights(lights);
+    this.show = lights;
+    this.data.setLights(lights.length ? lights : (this.own ?? []));
   }
 }
 

@@ -1,6 +1,6 @@
 # The tale
 
-Status: Active (2026-12-28)
+Status: Active (2026-12-29)
 
 The order of the quest. `g.flags.quest` names the person Ded needs next.
 
@@ -30,6 +30,7 @@ Related documents:
 - The sixth pull is the first beat of the finale. Мышка joins, the six of them take hold and pull, and the next shot is Крот: the player does not go to the turnip again. Clicking it with `quest` at `final` starts the same finale, for a record that was left in the yard.
 - Whoever is asked too early says so and points at the right person; whoever has already joined has small talk.
 - An errand item can be seen before it is needed, but Ded takes it only after he was asked for it.
+- The hour follows `quest` (`QUEST` in `src/world/daytime.js`): Дед pulls alone in the morning, Бабка comes before noon, Внучка at noon, Жучка in the afternoon, Кошка in the evening, Мышка at dusk, and the finale is at night. It moves on slowly while the family pulls. A visit that is picked up again opens at its own hour.
 - The goal line always names the next step and where to find it.
 
 ## The finale

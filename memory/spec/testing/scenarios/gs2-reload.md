@@ -1,6 +1,6 @@
 # GS2 - Reload
 
-Status: Active (2026-12-28)
+Status: Active (2026-12-29)
 
 Related documents:
 
@@ -10,6 +10,7 @@ Related documents:
 
 1. S1; send Ded somewhere; reload.
 2. No title, same goal, Ded stands where he was.
+3. With `quest` at `myshka` the yard opens at dusk with the torches burning.
 
 ## In an exercise
 

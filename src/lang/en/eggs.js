@@ -49,6 +49,9 @@ export default {
   "сложный углевод на кардио": "a complex carb doing cardio",
 
   Солнце: "Sun",
+  Луна: "Moon",
+  "Лунный загар. Ложится ровно, рельеф не прячет.":
+    "Moon tan. Goes on even, hides none of the cuts.",
   "Витамин D пошёл. Прямо в дельту.": "Here comes the vitamin D. Straight to the delts.",
   "витамин D усвоен": "vitamin D absorbed",
   "Кхрррр. (Перевод: видал? Складка местности.)":

@@ -6,6 +6,7 @@ import { count } from "../stats/index.js";
 import { story } from "../story/index.js";
 import { $ } from "../ui/ui.js";
 import { SPOT } from "../world/terrain.js";
+import { Daytime, HOURS } from "../world/daytime.js";
 import { buildWorld } from "../world/index.js";
 import { Game } from "./game.js";
 import { menu } from "./menu.js";
@@ -62,6 +63,8 @@ export async function startGame(app) {
   };
   bump();
   g.W = await buildWorld(app.scene, app.sunDir);
+  g.day = new Daytime(g);
+  g.tick.add((dt, t) => g.day.update(dt, t));
   g.cam.sight = new Sight(app.scene);
   await bump();
   for (const name of PEOPLE) {
@@ -99,6 +102,8 @@ export async function startGame(app) {
   if (app.ease) thin();
   if (app.ease > 1) app.onLighten();
   await warm(g, PEOPLE, (k) => g.ui.progress(UNPACK + k * (1 - UNPACK)));
+  const hour = new URLSearchParams(location.search).get("time");
+  if (hour in HOURS) g.day.pin(hour);
   app.start();
   if (app.ease > 1) count("picture-back");
   let looking;

@@ -11,6 +11,7 @@ import { SPOT } from "../world/terrain.js";
 import { passes, title } from "./clip.js";
 import { Solos } from "./solo.js";
 import { Spotlights } from "./spotlights.js";
+import { EVENING } from "../world/daytime.js";
 
 const BEAT = 60 / 128, // of the track
   CROWD = 8, // beats, before the first of them dances alone
@@ -219,6 +220,7 @@ export async function dance(g) {
     await g.wait(0.12); // until the dark is on the screen
     app.scene.add(rig.group, bell);
     app.lamps.shine(rig.lights);
+    if (g.day.hour < EVENING) g.day.stage(EVENING); // by daylight nobody would see the beams
     fx.sun = 0.22;
     L.dust = 0.002;
     cut(0);
@@ -245,6 +247,7 @@ export async function dance(g) {
     settle();
     app.scene.remove(rig.group, bell);
     Object.assign(L, { exposure: was.exposure, dust: was.dust });
+    g.day.stage();
     fx.sun = was.sun;
     fx.clear(null);
     g.W.props.boombox.scale.setScalar(1);

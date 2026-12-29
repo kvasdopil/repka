@@ -4,7 +4,7 @@ import { Cinema } from "./cinema.js";
 import { Lamps } from "./lamps.js";
 import { G } from "../materials/globals.js";
 
-/** The sun of an ordinary evening. */
+/** The sun of the present hour (world/daytime.js); an ordinary evening to begin with. */
 export const DAYLIGHT = [7.6, 5.7, 3.7];
 
 /** Renderer, sun and frame loop, shared by the game and the studio. */
@@ -92,15 +92,31 @@ export class App {
     const { mix, pow, smoothstep, vec3 } = T,
       r = T.positionGeometry.normalize(),
       m = r.dot(T.uniform(this.sunDir)).max(0),
-      sky = mix(vec3(0.19, 0.17, 0.15), vec3(0.22, 0.26, 0.36), smoothstep(0, 0.8, r.y)),
+      low = T.uniform(new THREE.Color(0.19, 0.17, 0.15)),
+      high = T.uniform(new THREE.Color(0.22, 0.26, 0.36)),
+      spot = T.uniform(new THREE.Color(1, 0.72, 0.42)),
+      sky = mix(low, high, smoothstep(0, 0.8, r.y)),
       dome = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide });
     dome.colorNode = mix(vec3(0.03, 0.022, 0.014), sky, smoothstep(-0.12, 0.12, r.y)).add(
-      vec3(1, 0.72, 0.42).mul(pow(m, 6).mul(0.55).add(pow(m, 60).mul(5))),
+      spot.mul(pow(m, 6).mul(0.55).add(pow(m, 60).mul(5))),
     );
     const s = new THREE.Scene();
     s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), dome));
-    this.scene.environment = new THREE.PMREMGenerator(this.renderer).fromScene(s, 0.03).texture;
+    const maker = new THREE.PMREMGenerator(this.renderer);
+    let kept;
+    const paint = () => {
+      kept = maker.fromScene(s, 0.03, 0.1, 100, { renderTarget: kept });
+      this.scene.environment = kept.texture; // always the same one: another would make every shader anew
+    };
+    paint();
     this.scene.environmentIntensity = 0.75;
+    /** Another sky for the lights and the wet skin; the sun in it stands where `sunDir` says. */
+    this.dome = (a, b, c) => {
+      low.value.setRGB(...a);
+      high.value.setRGB(...b);
+      spot.value.setRGB(...c.slice(0, 3)).multiplyScalar(c[3]);
+      paint();
+    };
   }
 
   resize() {

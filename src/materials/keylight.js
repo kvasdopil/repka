@@ -5,8 +5,13 @@ import * as THREE from "three";
 import { diffuseColor, mix, smoothstep, uniform, vec3 } from "three/tsl";
 
 const V3 = THREE.Vector3;
-const DAY = { dir: new V3(0.62, 0.62, 0.55), key: [2.5, 1.86, 1.36], rim: [0.5, 0.72, 1.05] },
-  HELL = { dir: new V3(0.42, -0.62, 0.62), key: [3.6, 0.92, 0.24], rim: [2.6, 0.42, 0.1] }; // from below, as from a furnace
+/** `key` and `rim` change with the hour (world/daytime.js). */
+export const DAY = {
+  dir: new V3(0.62, 0.62, 0.55),
+  key: [2.5, 1.86, 1.36],
+  rim: [0.5, 0.72, 1.05],
+};
+const HELL = { dir: new V3(0.42, -0.62, 0.62), key: [3.6, 0.92, 0.24], rim: [2.6, 0.42, 0.1] }; // from below, as from a furnace
 
 export const KEY = {
   uKeyD: uniform(new V3().copy(DAY.dir).normalize()),

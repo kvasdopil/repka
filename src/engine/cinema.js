@@ -6,6 +6,7 @@ import { ao } from "three/addons/tsl/display/GTAONode.js";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { godrays } from "three/addons/tsl/display/GodraysNode.js";
 import { lens } from "./lens.js";
+import { mist } from "./mist.js";
 
 const { float, vec2, vec3, vec4, mix, smoothstep } = T;
 /** For how long shaders are written before the page may draw itself, in ms. */
@@ -85,6 +86,10 @@ export class Cinema {
       fogCol: new THREE.Color(0.1, 0.12, 0.12),
       fogDen: 0.02,
       dust: 0.0032, // twice as much of it lies on the yard as a brown veil
+      mist: 0, // on the meadow at night, `mistTop` metres deep, with the light of the moon and of the torches (mist.js)
+      mistTop: 1.5,
+      mistCol: new THREE.Color(0.13, 0.2, 0.36),
+      mistFire: new THREE.Color(0.4, 0.16, 0.03),
       ao: 1,
       aoRadius: 0.55,
       focus: 8,
@@ -209,7 +214,14 @@ export class Cinema {
           c = this.circle(z.negate()).toConst();
         blur.assign(c.abs().lessThan(blur.abs()).select(c, blur));
       }
-      return vec4(mix(lit, haze, raw.lessThan(1).select(fog, 0)).add(sunCol.mul(dust)), blur);
+      const veil = mist(eye, dir, dist, this.knob("mist"), this.knob("mistTop")).toConst(),
+        white = this.knob("mistCol", "color")
+          .add(this.knob("mistFire", "color").mul(veil.y))
+          .add(sunCol.mul(glow.pow(4).mul(0.1).add(0.03))),
+        seen = mix(lit, haze, raw.lessThan(1).select(fog, 0)).toConst(),
+        // fire writes no depth, and the mist behind it would put it out: whatever burns shines through
+        burns = smoothstep(0.35, 1.4, seen.r.max(seen.g));
+      return vec4(mix(seen, white, veil.x.mul(burns.oneMinus())).add(sunCol.mul(dust)), blur);
     })();
   }
 
