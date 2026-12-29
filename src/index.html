@@ -104,8 +104,12 @@
       REPKA_LANG.page();
     </script>
     <script>
-      // a phone runs out of graphics memory with the full pictures: the screen turns black and the tale goes on
-      const art = matchMedia("(pointer: coarse)").matches ? "art-small" : "art";
+      // a phone does not have the memory for the full pictures, nor does a machine that has lost its graphics card once
+      let lost = false;
+      try {
+        lost = sessionStorage.getItem("repka-lost") > 0;
+      } catch {} // storage may be refused
+      const art = lost || matchMedia("(pointer: coarse)").matches ? "art-small" : "art";
       for (const name of [art, "models", "audio", "game"]) {
         const s = document.createElement("script");
         s.src = name + ".js";

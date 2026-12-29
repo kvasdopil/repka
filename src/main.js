@@ -1,11 +1,14 @@
 import { App } from "./engine/app.js";
-import { studio } from "./studio/view.js";
+import { comeBack, ease } from "./game/comeback.js";
 import { startGame } from "./game/index.js";
+import { studio } from "./studio/view.js";
 import { tr } from "./lang/index.js";
 import { count } from "./stats/index.js";
 
+let app;
 async function main() {
-  const app = (globalThis.APP = await App.open(document.getElementById("c")));
+  app = globalThis.APP = await App.open(document.getElementById("c"), ease);
+  app.onLost = () => comeBack(app);
   const m = location.hash.match(/^#view-([a-z-]+)/);
   if (!m) return startGame(app);
   document.body.classList.add("studio");
@@ -16,6 +19,7 @@ async function main() {
 
 main().catch((e) => {
   console.error(e); // the statistics hear it as well
+  if (app?.gone) return comeBack(app);
   count("failed");
   document.getElementById("title").querySelector(".hint").textContent = tr(
     "Не поднялось: {0}",

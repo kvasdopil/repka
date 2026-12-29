@@ -2,6 +2,7 @@
 import { nape } from "../characters/nape.js";
 import { texturesReady } from "../engine/textures.js";
 import { materials } from "../kit/mats.js";
+import { count } from "../stats/index.js";
 import { story } from "../story/index.js";
 import { $ } from "../ui/ui.js";
 import { SPOT } from "../world/terrain.js";
@@ -80,17 +81,23 @@ export async function startGame(app) {
           Math.hypot(x - me.group.position.x, z - me.group.position.z) < 0.55 + me.scale * 0.55,
       );
   }
-  app.onLighten = () => {
+  const thin = () => {
     g.W.grass.geometry.instanceCount = Math.floor(g.W.grass.geometry.instanceCount * 0.55);
-    g.cam.aperture = 0;
     for (const name of PEOPLE) g.cast[name].thinCoat?.();
+  };
+  app.onLighten = () => {
+    if (!app.ease) thin();
+    g.cam.aperture = 0;
     app.scene.traverse((o) => {
       if (o.geometry?.attributes.st) o.castShadow = false;
     });
   };
   g.cam.target = g.ded;
+  if (app.ease) thin();
+  if (app.ease > 1) app.onLighten();
   await warm(g, PEOPLE);
   app.start();
+  if (app.ease > 1) count("picture-back");
   let looking;
   $("look").addEventListener("click", () => {
     clearTimeout(looking);

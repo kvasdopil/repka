@@ -12,6 +12,8 @@ export default {
   "Тап — идти и трогать. Держи палец — пойдёт за ним. Двойной тап — нестись тараном.":
     "Tap to walk and touch things. Hold, and he walks after your finger. Double-tap to charge.",
   "Не поднялось: {0}": "Failed to lift: {0}",
+  "Видеокарта не взяла вес. Закрой лишние вкладки и программы, потом ещё подход.":
+    "The graphics card failed the lift. Close spare tabs and apps, then go for another set.",
   Цель: "Goal",
   Тестостерон: "Testosterone",
   Осмотреться: "Look around",

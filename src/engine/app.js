@@ -5,23 +5,33 @@ import { G } from "../materials/globals.js";
 
 /** Renderer, sun and frame loop, shared by the game and the studio. */
 export class App {
-  /** The graphics card answers later, so an app is opened and not made. */
-  static async open(canvas) {
+  /**
+   * The graphics card answers later, so an app is opened and not made. `ease` spares its memory: 1 keeps the look,
+   * 2 gives up pixels too.
+   */
+  static async open(canvas, ease = 0) {
     const renderer = new THREE.WebGPURenderer({
       canvas,
       antialias: false,
       alpha: false,
       powerPreference: "high-performance",
       stencil: false,
-      // a browser without WebGPU falls back to WebGL 2 by itself; this is for looking at that picture here
-      forceWebGL: /[?&]webgl\b/.test(location.search),
+      // a browser without WebGPU falls back to WebGL 2 by itself; WebGL draws the same picture in less memory
+      forceWebGL: ease > 0 || /[?&]webgl\b/.test(location.search),
     });
     await renderer.init();
-    return new App(renderer);
+    return new App(renderer, ease);
   }
 
-  constructor(renderer) {
+  constructor(renderer, ease) {
     this.renderer = renderer;
+    this.ease = ease;
+    const { onDeviceLost } = renderer;
+    renderer.onDeviceLost = (info) => {
+      onDeviceLost.call(renderer, info);
+      this.lost = true;
+      this.onLost?.();
+    };
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene();
@@ -30,7 +40,7 @@ export class App {
     this.cinema = new Cinema(this.renderer, this.scene, this.camera, this.sun);
     this.sunDir = this.cinema.look.sunDir.set(-0.52, 0.5, -0.7).normalize();
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(4096, 4096);
+    this.sun.shadow.mapSize.setScalar(ease ? 2048 : 4096);
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.02;
     this.sun.shadow.radius = 2.2;
@@ -51,14 +61,15 @@ export class App {
     this.buildEnv();
     this.t = 0;
     this.update = () => {};
-    this.quality = 1;
+    this.quality = this.best = ease > 1 ? 0.6 : 1;
+    if (ease > 1) this.tier = 3; // the steps of `lighten` that are taken already
     this.slow = 0;
     this.timeScale = 1;
     this.paused = false; // the last picture stays, nothing moves
     this.ft = 16;
     addEventListener("resize", () => {
       this.resize();
-      if (this.paused) this.cinema.render(this.t); // a canvas of a new size is empty until something is drawn
+      if (this.paused) this.draw(); // a canvas of a new size is empty until something is drawn
     });
     this.resize();
   }
@@ -99,7 +110,7 @@ export class App {
   focusShadow(p, r) {
     const s = this.sun,
       c = s.shadow.camera,
-      k = (r * 2) / 4096;
+      k = (r * 2) / s.shadow.mapSize.x;
     const f = new THREE.Vector3(Math.round(p.x / k) * k, 0, Math.round(p.z / k) * k);
     s.target.position.copy(f);
     s.position.copy(f).addScaledVector(this.sunDir, 80);
@@ -113,6 +124,25 @@ export class App {
     s.updateMatrixWorld();
   }
 
+  /** The system may have taken the card away. Safari tells nobody, it only refuses the next order. */
+  get gone() {
+    try {
+      this.renderer.backend.device?.createCommandEncoder();
+    } catch {
+      return true;
+    }
+    return !!this.lost;
+  }
+
+  draw() {
+    try {
+      this.cinema.render(this.t);
+    } catch (e) {
+      if (this.gone) this.onLost?.();
+      throw e;
+    }
+  }
+
   frame(dt) {
     const t0 = performance.now();
     dt = Math.min(dt, 0.05) * this.timeScale * (this.speed ?? 1);
@@ -121,7 +151,7 @@ export class App {
     this.update(dt, this.t);
     this.camera.updateMatrixWorld();
     this.fill.position.set(-2.5, 1.5, 0).applyMatrix4(this.camera.matrixWorld);
-    this.cinema.render(this.t);
+    this.draw();
     this.cpu = (this.cpu ?? 0) * 0.95 + (performance.now() - t0) * 0.05;
   }
 
@@ -137,7 +167,7 @@ export class App {
     if (n > 5) return;
     if (was && this.ft > was * 0.9) {
       this.tier = 9;
-      this.quality = 1;
+      this.quality = this.best;
       this.resize();
       return;
     }

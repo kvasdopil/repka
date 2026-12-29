@@ -7,7 +7,7 @@ const KEY = "repka-1",
 const PROPS = ["bone", "cream", "chalk", "cheese"];
 
 /** Storage may be switched off or full, and then the tale simply is not remembered. */
-const attempt = (f) => {
+export const attempt = (f) => {
   try {
     return f();
   } catch {
@@ -25,6 +25,8 @@ export const saved = () =>
 /** True when this tab was already playing before it was reloaded. */
 export const returning = () => attempt(() => sessionStorage.getItem(LIVE)) === "1";
 export const playing = () => attempt(() => sessionStorage.setItem(LIVE, "1"));
+/** The next load of this tab stops at the title. */
+export const leave = () => attempt(() => sessionStorage.removeItem(LIVE));
 
 export function forget() {
   attempt(() => localStorage.removeItem(KEY));

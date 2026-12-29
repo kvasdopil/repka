@@ -11,7 +11,8 @@ Related documents:
 ## Not checked
 
 - **Real phones and weak machines.** Touch is played through in headless Chrome that pretends to be a phone; a real device, its heat, its frame rate and iOS Safari were not tried.
-- **A black picture on an iPhone.** Seen in Chrome on 2026-12-29: the plates and the lines work, the yard is black. A graphics card lost on purpose looks the same, so the guess is memory; phones have had half-size pictures since. Nobody has tried that phone again, and the [statistics](../spec/project/statistics.md) will show `Device Lost` if it goes on.
+- **The phone that lost its picture.** An iPhone 12 Pro Max with iOS 27.2, in Chrome, on WebGPU, went black on 2026-12-29; Safari on a Mac gives the same error when its graphics process is killed. Why the phone killed it is a guess: memory. Phones have been drawn lighter and on WebGL since ([ADR 0017](../adr/0017-a-lost-card-is-a-reload.md)). Nobody has tried that phone again; `picture-lost` and `picture-lost-again` in the [statistics](../spec/project/statistics.md) will tell.
+- **Memory of a real phone.** It was measured in Safari's engine on a Mac; the simulator draws with the card of the Mac as well.
 - **iOS before 16.4** cannot start the game, because `DecompressionStream` is missing there.
 - **Browsers other than Chrome.** WebGPU in Safari and Firefox was not tried, nor on a card that is not Apple's.
 - **English by a native lifter.** The jokes and the slang were written and reread by a machine only.
