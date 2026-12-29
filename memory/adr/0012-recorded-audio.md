@@ -15,5 +15,5 @@ Use original Sound recordings for the instrumental score, movement, iron, impact
 ## Trade-offs
 
 - The bundle grows by about 3.2 MB. Decoded buffers cost additional memory after the first gesture.
-- `disco.mp3` is 43.1 s from 29.775 s of the song «Сельская дискотека — Гусь-гопник» (Suno `af2911d6-67d1-4b7f-9d41-f3cf74dd4553`). Its beat wanders by up to 35 ms around 145.5 BPM, which nobody sees. Another cut or another song needs the numbers in `dance.js` counted again.
-- Only the final MP3s belong directly in `audio/`. The filename without its extension is the playback key.
+- `disco.mp3` is 43.1 s from 29.775 s of the song «Сельская дискотека — Гусь-гопник» (Suno `af2911d6-67d1-4b7f-9d41-f3cf74dd4553`), which lies whole in `audio/source/disco.wav`. Its beat wanders by up to 35 ms around 145.5 BPM, which nobody sees. Another cut or another song needs the numbers in `dance.js` counted again.
+- Only the final MP3s belong directly in `audio/`; what they were cut from goes to `audio/source`, which the build does not read. The filename without its extension is the playback key.
