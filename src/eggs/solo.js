@@ -20,10 +20,11 @@ const PI = Math.PI,
     ["ded", 8, 2.4],
   ];
 
+/** 1 on the beat, 0 between two of them; `off` is the other way round. */
+export const hit = (b) => 0.5 + 0.5 * Math.cos(2 * PI * b);
+
 /** From one side to the other and there on every beat, quick in between. */
 const swing = (b) => Math.sin((PI / 2) * Math.cos(PI * b)),
-  /** 1 on the beat, 0 between two of them; and the other way round. */
-  hit = (b) => 0.5 + 0.5 * Math.cos(2 * PI * b),
   off = (b) => Math.abs(Math.sin(PI * b)),
   mix = (a, b, k) => a + (b - a) * k;
 
@@ -218,6 +219,11 @@ export class Solos {
     );
     this.end = t;
   }
+  /** When the song calls whom: in the same order, but twice as fast. */
+  calls(from) {
+    return this.list.map(({ a, beats }) => ({ a, from, to: (from += beats / 2) }));
+  }
+
   /** Whose turn it is. */
   now(beat) {
     return this.list.find((s) => beat < s.to);

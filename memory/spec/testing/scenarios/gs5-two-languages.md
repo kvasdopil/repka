@@ -23,7 +23,7 @@ Related documents:
 ## Assertions
 
 - The observer has collected nothing.
-- Both languages have the same music and effects with no voices. Large captions land with a short impact. Switching languages leaves the track playing. Mute silences everything and unmuting resumes the current mix.
+- Both languages have the same music and effects. Nobody has a voice except in the song of the disco. Large captions land with a short impact. Switching languages leaves the track playing. Mute silences everything and unmuting resumes the current mix.
 - After the switch the line, the name, the goal, the plates and the sign are in the other language, and the reload keeps it.
 - No plate covers a button. No line leaves its panel, no shout or caption leaves the screen.
 - Pictures: the sign can be read, the logo is the right one on the title and on the end card.

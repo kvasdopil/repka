@@ -40,14 +40,22 @@ const GLOW = ["#ff2f8a", "#2f9dff", "#ffa81c", "#3dff5a"],
       [[0.9, 2.5, 0.16, 0.4, 36, 0], [-0.45, 1.8, 0.16, 0.42, 38, 0], SHAPE.even],
       [[0.5, 1.7, 1.5, 0.45, 36, 0.12], [-0.12, 2.5, 0.06, 0.78, 44, 0], SMASH],
     ],
-  };
+  },
+  /** The same for whoever is called by name: a punch at the face, from the right and from the left in turn. */
+  CALL = [
+    [[0.5, 1.9, 0.5, 0.66, 40, 0.1], [0.24, 1.15, 0.62, 0.8, 38, -0.04], SHAPE.whip],
+    [[-0.5, 1.9, 0.5, 0.66, 40, -0.1], [-0.24, 1.15, 0.62, 0.8, 38, 0.04], SHAPE.whip],
+  ],
+  /** She stands behind the others and dances with an arm before her chin: the lens goes in between them, as high as her eyes. */
+  CALL_KOSHKA = [[-0.1, 1.35, 0.8, 0.74, 46, -0.1], [-0.2, 0.85, 1, 0.86, 44, 0.04], SHAPE.whip];
 
 /**
  * The passes one after another; call the result with the beat. Places are metres from the stump: across, up, towards the
- * player. `solos` is who dances alone and when; the ring comes after them, and at beat `pose` everybody poses. `lamps` of a
- * shot is how much of the coloured light it can take: from above or near by, whoever is white burns out.
+ * player. `calls` is who is called by name and when, each at his place in the crowd, `row(a)`; `solos` is who dances alone;
+ * the ring comes after them, and at beat `pose` everybody poses. `lamps` of a shot is how much of the coloured light
+ * it can take: from above or near by, whoever is white burns out.
  */
-export function passes(g, mid, second, solos, pose) {
+export function passes(g, mid, second, solos, calls, row, pose) {
   const { cam } = g,
     upright = cam.portrait(),
     place = ([x, y, z]) => [mid.x + x, mid.y + y, mid.z + z],
@@ -68,22 +76,22 @@ export function passes(g, mid, second, solos, pose) {
       });
       Object.assign(cam.shot, { shadow: 8, focus: mid, key, lamps });
     },
-    alone = (a, [from, to, shape]) => {
+    near = (a, spot, beats, [from, to, shape], dark = 4) => {
       const tall = (a.rig.quad ? 1.35 : 1.72) * a.scale,
-        [, y, z] = solos.at.clone().sub(mid).toArray(),
+        [x, y, z] = spot.clone().sub(mid).toArray(),
         lens = ([turn, far, up, look, fov]) => [
           [
-            Math.sin(turn) * far * tall,
+            x + Math.sin(turn) * far * tall,
             y + Math.max(0.35, up * tall), // over the grass that lies down
             z + Math.cos(turn) * far * tall,
           ],
-          [0, y + look * tall, z],
+          [x, y + look * tall, z],
           upright ? fov * Math.min(1.45, 74 / fov) : fov,
         ];
-      fly(4, lens(from), lens(to), {
+      fly(beats, lens(from), lens(to), {
         shape,
         roll: [from[5], to[5]],
-        key: a === g.cast.koshka ? 4 : a.scale > 1.5 ? 2.6 : 1.4, // the two largest are dark
+        key: a === g.cast.koshka ? dark : a.scale > 1.5 ? 2.6 : 1.4, // the two largest are dark
         lamps: 0.48,
       });
     };
@@ -116,7 +124,7 @@ export function passes(g, mid, second, solos, pose) {
             [[-1.4, 9.4, 1.7], [0, 0.6, -0.2], 46],
           ],
         ],
-    row = upright
+    family = upright
       ? [
           [
             [[-4, 1.9, 7.6], [-2.6, 1.7, 0], 50],
@@ -139,13 +147,18 @@ export function passes(g, mid, second, solos, pose) {
         ];
   const list = [
     [0, () => fly(8, ...crane)],
+    ...calls.map(({ a, from, to }, i) => [
+      from,
+      () => near(a, row(a), to - from, a === g.cast.koshka ? CALL_KOSHKA : CALL[i % 2], 1.8),
+    ]),
+    [calls.at(-1).to, () => fly(8, ...family[0].toReversed())],
     ...solos.list.flatMap(({ a, from }) =>
-      SOLO[a.name].map((pass, k) => [from + k * 4, () => alone(a, pass)]),
+      SOLO[a.name].map((pass, k) => [from + k * 4, () => near(a, solos.at, 4, pass)]),
     ),
     [solos.end, () => fly(8, ...grass)],
-    [solos.end + 8, () => fly(4, ...above, { lamps: 0.4 })],
-    [pose, () => fly(4, ...row[0])],
-    [pose + 4, () => fly(8, ...row[1], { shape: SHAPE.settle, key: 3.4 })],
+    [solos.end + 8, () => fly(8, ...above, { lamps: 0.4 })],
+    [pose, () => fly(8, ...family[0])],
+    [pose + 8, () => fly(8, ...family[1], { shape: SHAPE.settle, key: 3.4 })],
   ];
   let next = 0;
   return (beat) => {
@@ -161,7 +174,7 @@ export function passes(g, mid, second, solos, pose) {
 export function title(g, end) {
   const times = [
       [0, 7.4],
-      [end - 4, end],
+      [end - 8, end],
     ],
     box = g.ui.letters("", "sign"),
     words = tr("сельская дискотека")

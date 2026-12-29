@@ -22,7 +22,7 @@ Decisions:
 - [0009 All sound is synthesised](0009-synthesised-sound.md): Deprecated. See 0012 for how recordings now join the mix.
 - [0010 Russian lines are the keys of the English ones](0010-russian-lines-are-the-keys.md): Lines stay in the scenes; a dictionary and a check do the rest. Read this before adding a line or a language.
 - [0011 The hero carries his light and his weight with him](0011-the-hero-carries-his-light.md): A key and a rim in his material, springs on top of poses. Read this before adding a lamp or an animation.
-- [0012 Recorded audio in Web Audio](0012-recorded-audio.md) covers the instrumental score and effects. Read this before adding a clip.
+- [0012 Recorded audio in Web Audio](0012-recorded-audio.md) covers the score, the song of the disco and effects. Read this before adding a clip.
 - [0013 The posing and the swagger are recorded, the steps are not](0013-poses-from-a-recording.md): Two motion capture clips, turned into our poses ahead of time. Read this before adding a recorded movement.
 - [0014 Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok are generated, then finished by code](0014-a-generated-hero.md): Tripo meshes, `tools/hero.sh`, pictures, what is stiff and what hangs. Read this before changing one of these bodies.
 - [0015 three's WebGPU renderer, its effects, our materials](0015-the-webgpu-renderer.md): WebGPU with WebGL 2 behind it, shaders in TSL, and what keeps the start fast. Read this before touching a shader, an effect or the warm-up.

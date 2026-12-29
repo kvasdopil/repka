@@ -19,6 +19,11 @@ export class Music {
     this.track?.gain.setTargetAtTime(volume[mode], t, 0.08);
   }
 
+  /** Seconds since the track began. */
+  get time() {
+    return this.track ? this.c.currentTime - this.track.at : 0;
+  }
+
   /** A tape that runs down: the music starts, slows to a growl and stops. */
   chew(name) {
     if (!this.c) return;
@@ -59,6 +64,6 @@ export class Music {
     channel.gain.value = volume;
     source.connect(channel).connect(this.master);
     source.start();
-    return { name, source, gain: channel.gain };
+    return { name, source, gain: channel.gain, at: this.c.currentTime };
   }
 }

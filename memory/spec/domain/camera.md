@@ -64,7 +64,7 @@ While the refrain is read, the lens goes along with it, from the last one to the
 
 ## The disco
 
-It is cut like a music video (`src/eggs/clip.js`): the lens never rests, and every cut falls on a bar of the track. A crane comes down on the crowd, then the lens goes from one dancer to the next. Each has a pass of his own (`SOLO`): the feet and then all of him, a step nearer on every beat, half way round, from above, from between the blades of grass. At some moment of it he is seen whole, and no two in a row are alike. The ring gets a pass through the grass and a look from above. The name of the show stands under the crane and under the last picture.
+It is cut like a music video (`src/eggs/clip.js`): the lens never rests, and every cut falls on a bar of the track. A crane comes down on the crowd. Whoever the song calls by name gets a punch at the face (`CALL`), from the right and from the left in turn, and a pass along the crowd ends the roll call. Then the lens goes from one dancer to the next. Each has a pass of his own (`SOLO`): the feet and then all of him, a step nearer on every beat, half way round, from above, from between the blades of grass. At some moment of it he is seen whole, and no two in a row are alike. The ring gets a pass through the grass and a look from above. The name of the show stands under the crane and under the last picture.
 
 ## Less motion
 

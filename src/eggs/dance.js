@@ -9,13 +9,16 @@ import { SHAPE } from "../game/travel.js";
 import { kettlebell } from "../world/iron.js";
 import { SPOT } from "../world/terrain.js";
 import { passes, title } from "./clip.js";
-import { Solos } from "./solo.js";
+import { hit, Solos } from "./solo.js";
 import { Spotlights } from "./spotlights.js";
 import { EVENING } from "../world/daytime.js";
 
-const BEAT = 60 / 128, // of the track
-  CROWD = 8, // beats, before the first of them dances alone
-  HOPS = 3, // one way; a hop takes two beats
+// The song is played as it is, so the show is cut to it: the end of a chorus, the goose calls everybody by name, a stretch
+// without a voice for the dances, «Тянем-потянем» for the ring, and the name of the show, shouted, over the last picture.
+const BEAT = 60 / 145.5, // of the track
+  CALLS = 8, // the beat of the first name
+  CROWD = 32, // beats, before the first of them dances alone
+  HOPS = 4, // one way; a hop takes two beats
   STEP = (Math.PI * 2) / 15,
   BACK = HOPS * 2,
   RINGS = HOPS * 4, // beats, there and back
@@ -68,8 +71,9 @@ export async function dance(g) {
     home = people.map((a) => [a.group.position.x, a.group.position.z, a.heading]),
     { R, angles } = ring(people),
     solos = new Solos(g, mid, CROWD),
+    calls = solos.calls(CALLS),
     POSE = solos.end + RINGS,
-    END = POSE + 12,
+    END = POSE + 16,
     was = { sun: fx.sun, exposure: L.exposure, dust: L.dust },
     rig = (g.lamps ??= new Spotlights(mid, mid.z - 5.45, 3.5));
   bell.position.set(mid.x, top, mid.z);
@@ -193,23 +197,25 @@ export async function dance(g) {
         o["f" + k] = [f.x, f.y + air * 0.2, f.z + air * 0.16];
         p = r.over(P.stand(r), o);
       }
+      if (a === cast.gus) p = r.over(p, { jaw: 0.7 * hit(beat) }); // the voice of the song is his
       a.to(p, cut ? 0 : 16, dt);
     });
     const kick = Math.max(0, 1 - (beat % 1) * 1.6) ** 2;
     g.W.props.boombox.scale.setScalar(1 + 0.07 * kick);
     bell.position.y = top + (posing ? 0 : 0.16 * Math.max(0, Math.sin((u - 0.52) * 6.5)));
     bell.rotation.y = beat * 0.12;
-    const alone = beat >= CROWD && beat < solos.end;
+    const alone = beat >= CROWD && beat < solos.end,
+      called = calls.find((s) => beat >= s.from && beat < s.to);
     rig.update(
       beat,
       (calm.matches ? 0.8 : 0.62 + 0.38 * kick) * cam.shot.lamps,
-      alone ? solos.at : mid,
-      alone ? 0.6 : 1,
+      alone ? solos.at : called ? row(called.a, spot) : mid,
+      alone || called ? 0.6 : 1,
     );
     if (dt) name.update(beat, kick);
     fx.clear(alone ? solos.lawn : mid, alone ? 6.5 : R + 2.2);
   };
-  const cut = passes(g, mid, BEAT, solos, POSE),
+  const cut = passes(g, mid, BEAT, solos, calls, (a) => row(a, new THREE.Vector3()), POSE),
     name = title(g, END);
   let enough = false;
   const settle = g.ui.skip(() => (enough = true));
@@ -233,7 +239,8 @@ export async function dance(g) {
     C.flash = 0.35;
     C.fade = 1;
     await g.clock.loop((dt, t) => {
-      const beat = t / BEAT;
+      // a slow phone stretches the time of the game, never the song, and the song calls people by name
+      const beat = Math.max(t, sound.time) / BEAT;
       cut(beat);
       step(dt, beat);
       return enough || beat >= END;
