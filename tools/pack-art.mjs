@@ -201,6 +201,32 @@ async function cutouts(find, img) {
   );
 }
 
+/** What a messenger shows under a link to the game: the poster with the logo in its dark foot. A JPEG, because not all of them read webp. */
+async function preview(find, img) {
+  const W = 1200,
+    H = 630,
+    logo = await sharp(find("logo"))
+      .resize({ width: 500 })
+      .png()
+      .toBuffer({ resolveWithObject: true });
+  await sharp(find("poster"))
+    .resize({ width: W, height: H, fit: "cover", position: "top" })
+    .composite([
+      {
+        input: Buffer.from(
+          `<svg width="${W}" height="${H}"><linearGradient id="g" x2="0" y2="1"><stop offset="0.5" stop-opacity="0"/><stop offset="0.85" stop-opacity="0.8"/></linearGradient><rect width="${W}" height="${H}" fill="url(#g)"/></svg>`,
+        ),
+      },
+      {
+        input: logo.data,
+        left: (W - logo.info.width) >> 1,
+        top: H - logo.info.height - 14,
+      },
+    ])
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toFile(path.join(img, "preview.jpg"));
+}
+
 export async function packArt(root, dist) {
   const src = path.join(root, "art/src");
   const img = path.join(dist, "img");
@@ -218,6 +244,7 @@ export async function packArt(root, dist) {
   );
 
   await cutouts(find, img);
+  await preview(find, img);
 
   const uri = async (n, file, w, q) => [
     n,
