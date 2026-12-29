@@ -4,6 +4,9 @@ import { Cinema } from "./cinema.js";
 import { Lamps } from "./lamps.js";
 import { G } from "../materials/globals.js";
 
+/** The sun of an ordinary evening. */
+export const DAYLIGHT = [7.6, 5.7, 3.7];
+
 /** Renderer, sun and frame loop, shared by the game and the studio. */
 export class App {
   /**
@@ -57,10 +60,11 @@ export class App {
     this.scene.add(this.fill);
     this.lamps = new Lamps(renderer);
     this.scene.add(this.lamps);
-    this.setSun([6.6, 4.7, 3.0]);
-    this.hemi.color.setRGB(0.42, 0.43, 0.52);
-    this.hemi.groundColor.setRGB(0.26, 0.17, 0.12);
-    this.hemi.intensity = 1.0;
+    this.setSun(DAYLIGHT);
+    // shade is blue and what grass throws back is green: with a warm sky everything was one brown
+    this.hemi.color.setRGB(0.5, 0.62, 0.86);
+    this.hemi.groundColor.setRGB(0.24, 0.22, 0.12);
+    this.hemi.intensity = 1.25;
     this.buildEnv();
     this.t = 0;
     this.update = () => {};

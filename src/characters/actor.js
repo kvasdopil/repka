@@ -16,6 +16,7 @@ import { turnipLeaves } from "./leaves.js";
 import { LOOKS } from "./looks.js";
 import { ribbons, rnd } from "./ribbons.js";
 import { Sway } from "./sway.js";
+import { coatTufts, peltTufts } from "./tufts.js";
 
 const V3 = THREE.Vector3;
 
@@ -52,14 +53,16 @@ export class Actor {
       contact: L.contact,
       thin: L.thin,
       coat: !!L.coat,
+      mild: L.mild,
       bump,
       paint,
     });
     this.U = this.mat.userData.U;
     // faces sit deep between shoulders and hair, so they get a material with gentler occlusion
-    this.faceMat = bodyMaterial({ U: this.U, face: true, bump, paint });
+    this.faceMat = bodyMaterial({ U: this.U, face: true, bump, paint, mild: L.mild });
     this.U.uPecC.value.set(this.rig.rest.armL.x * 0.45, this.rig.rest.chest.y + 0.1, 0.19);
-    if (L.coat) combed(parts[0].g, meta, L.coat);
+    const hair = L.coat ?? L.down;
+    if (hair) combed(parts[0].g, meta, hair);
     this.meshes = parts.map(({ tag, g }) => {
       const m = new THREE.SkinnedMesh(g, tag === "head" ? this.faceMat : this.mat);
       m.name = tag;
@@ -75,6 +78,8 @@ export class Actor {
     addEyes(this);
     addHair(this);
     if (L.coat) addCoat(this, paint);
+    if (L.tufts) coatTufts(this, L.tufts);
+    for (const pelt of L.pelts ?? []) peltTufts(this, pelt);
     this.base = this.rig.base();
     this.pose = Float32Array.from(this.base);
     this.phase = rnd(0, 9);
@@ -101,6 +106,12 @@ export class Actor {
     for (const q of this.glow) q.material.userData.U.uS.value *= s / this.scale;
     this.scale = s;
     this.group.scale.setScalar(s);
+  }
+
+  /** For slower machines: less fur. */
+  thinCoat() {
+    this.thinPile?.();
+    for (const m of this.tufts ?? []) m.userData.share = 0.6;
   }
 
   onBone(bone, mesh) {

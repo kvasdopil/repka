@@ -10,6 +10,8 @@ import { hash2, noise } from "./noise.js";
 const { mix, smoothstep, uniform, vec2, vec3 } = T;
 /** Hairs across the picture of a body. */
 const HAIRS = 620;
+/** The pile is the undercoat, this much of the length of the hair; the locks over it (tuft.js) are the coat one sees. */
+const UNDER = 0.4;
 
 /** Where the painted skin is black: claws, teeth, cloth and iron are lighter and grow nothing. */
 const hairy = (rgb) => smoothstep(0.03, 0.05, rgb.r.max(rgb.g).max(rgb.b)).oneMinus();
@@ -35,7 +37,7 @@ export function furMaterial({ U, paint, layers, root, tip }) {
       return T.normalGeometry
         .mul(up.sub(up.mul(up).mul(0.35)))
         .add(comb.xyz.mul(up.mul(up).mul(sway.add(0.85))))
-        .mul(comb.w);
+        .mul(comb.w.mul(UNDER));
     }),
     paint() {
       const uv = T.uv(),

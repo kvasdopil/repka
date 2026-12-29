@@ -28,8 +28,8 @@ function groundMaterial() {
         ).toConst(),
         dirt = tx.mul(vec3(1.25, 1.0, 0.82)).mul(n1.r.add(n2.g.mul(0.4)).add(0.5)),
         turf = mix(
-          vec3(0.03, 0.04, 0.01),
-          vec3(0.115, 0.07, 0.022),
+          vec3(0.032, 0.07, 0.012),
+          vec3(0.1, 0.1, 0.022),
           smoothstep(0.36, 0.62, n0.r),
         ).mul(n2.r.mul(0.8).add(n3.b.mul(0.4)).add(0.4));
       const s = smoothstep(

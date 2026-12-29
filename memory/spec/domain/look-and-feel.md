@@ -38,9 +38,12 @@ Related documents:
 
 ## Picture
 
-- Low golden light from behind, dusty haze, deep warm shadows, crimson and ochre.
-- Ded is lit like the lead of a film: a warm key from the front, a cold rim from behind, wherever the camera stands. His face, eyes and fists read at any distance. The cuts between his muscles stay dark.
+- Low golden light from behind, a thin haze, deep shadows that are blue and not brown, crimson and ochre. The grass is green with rusty patches, as in the original clip. When the whole frame turns into one brown, there is too much haze or dust, or the shade is too warm.
+- Everybody in the yard is lit like the lead of a film: a warm key from the front, a cold rim from behind, wherever the camera stands. Ded gets most of it, white skin and feathers little, Мышка and Крот none. Faces, eyes and fists read at any distance. The cuts between the muscles stay dark.
 - In hell the key moves below him and turns to fire. Where the sun is dim, it dims too.
+- Fur is fur and not a shiny skin: one sees locks, the way they are combed, their pointed tips against the sky, and the light lies across them in bands. That goes for Koshka, Ded's bear, Zhuchka's mantle and Myshka's white down. The muscles still read through it. Only Krot is wet and bare, with plush on his skull.
+- White does not burn out in the low sun: the down on Myshka's shoulders keeps its hairs.
+- What is sharp stays sharp up to its edge: a face in front of a soft background wears no halo.
 - A cut finds its focus at once: some lines are one word long, and a lens that searches would miss the face.
 - Shouts are huge forged letters across the screen. They never cover the control the player needs next, and go to the lower edge when the picture itself is the news.
 

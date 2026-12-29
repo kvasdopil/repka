@@ -10,7 +10,7 @@ Related documents:
 ## Decision
 
 - When the system takes the graphics card away, the page loads itself again from the last save. The picture is then the lightest one: WebGL, 0.6 of the pixels, no blur, no shadows of hair.
-- A phone starts one step lighter than a computer: WebGL, a shadow map of 2048 instead of 4096, about half the grass and fewer layers of fur. Pixels and blur stay.
+- A phone starts one step lighter than a computer: WebGL, a shadow map of 2048 instead of 4096, about half the grass, fewer layers of fur and 0.6 of its locks. Pixels and blur stay.
 - `src/game/comeback.js` holds the rules, `ease` in `App` the three steps.
 
 ## Why

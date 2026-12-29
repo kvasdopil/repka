@@ -6,7 +6,11 @@ const V3 = THREE.Vector3;
 const LAYERS = 20,
   FEWER = 6; // ten cost a graphics card as much as twenty
 
-const step = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
+/** From 0 at `a` to 1 at `b`, also when `b` is the smaller one, which three's own does not do. */
+const step = (a, b, x) => {
+  const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
 
 /** Writes `comb` on the body: a direction along the skin and, in `w`, the length of the hair. */
 export function combed(g, meta, coat) {
@@ -54,7 +58,7 @@ export function combed(g, meta, coat) {
     const hill = step(at.chest.y, at.neck.y, p.y) * step(at.armL.x + 0.1, 0.1, Math.abs(p.x));
     // shackles sit tight on the wrists, and long hair would come through the iron
     const wrist = Math.min(p.distanceTo(at.handL), p.distanceTo(at.handR));
-    if (long > coat.hand) long += (coat.cuff - long) * step(0.2, 0.13, wrist);
+    if (long > coat.hand) long += (coat.cuff - long) * step(0.15, 0.1, wrist);
     const behind = step(0.06, -0.04, p.z);
     if (long < coat.back) long += (coat.back - long) * behind * step(at.hips.y, at.chest.y, p.y);
     long += (coat.mane - coat.back) * hill * behind;
@@ -84,8 +88,7 @@ export function addCoat(actor, paint) {
   m.frustumCulled = false;
   m.bind(actor.rig.skeleton, new THREE.Matrix4());
   actor.group.add(m);
-  /** For slower machines. */
-  actor.thinCoat = () => {
+  actor.thinPile = () => {
     g.instanceCount = material.userData.uLayers.value = FEWER;
   };
 }

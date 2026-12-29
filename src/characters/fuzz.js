@@ -7,7 +7,7 @@ import { rnd } from "./ribbons.js";
 const V3 = THREE.Vector3;
 
 /** Picks a place anywhere on the triangles, larger ones more often; returns the nearest corner. */
-function onTriangles(g) {
+export function onTriangles(g) {
   const I = g.index,
     P = g.attributes.position,
     N = g.attributes.normal,

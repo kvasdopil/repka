@@ -150,7 +150,7 @@ export function addHair(actor) {
       w,
       {
         ...(cat
-          ? { color: lin(0.75, 0.7, 0.62), tip: lin(0.98, 0.95, 0.9), width: 0.001, back: 2.4 }
+          ? { color: lin(0.6, 0.56, 0.5), tip: lin(0.85, 0.82, 0.77), width: 0.0009, back: 1.6 }
           : { color: lin(0.1, 0.08, 0.08), tip: lin(0.2, 0.17, 0.16), width: 0.001, back: 0.5 }),
         sway: 0.15,
       },
@@ -173,10 +173,10 @@ export function addHair(actor) {
                   ? 0.06
                   : 0.6;
       fuzz(
-        24000,
+        12000,
         0.024,
         [0.05, 0.05, 0.06],
-        1.5,
+        0.7,
         (p, q, i) => {
           const face = p.z > c.z + (q.z > 0.3 ? 0 : 0.07) && p.y > chin && p.y < brow;
           return !face && aux.getZ(i) > 0.9 && aux.getW(i) < 0.1 && rnd() < thick(p);

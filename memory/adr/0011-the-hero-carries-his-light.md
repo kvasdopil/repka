@@ -1,10 +1,10 @@
 # ADR 0011 - The hero carries his light and his weight with him
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-29)
 
 ## Decision
 
-- Ded gets a key and a rim light inside his skin and hair shaders (`src/materials/keylight.js`), with directions fixed to the lens. There are no lamps for them in the scene. `shine` in `src/characters/looks.js` says how much of it a person takes.
+- Ded and the others in the yard get a key and a rim light inside their skin and hair shaders (`src/materials/keylight.js`), with directions fixed to the lens. There are no lamps for them in the scene. `shine` in `src/characters/looks.js` says how much of it a person takes.
 - Weight comes from springs on top of the poses: `src/characters/follow.js` between two poses, `src/characters/heft.js` on top of the result. Poses and scenes stay as they were written.
 
 ## Why
@@ -16,5 +16,5 @@ Status: Active (2026-12-27)
 ## Trade-offs
 
 - The key casts no shadow. The baked occlusion holds it back in the cuts between muscles instead.
-- Only Ded has both. Koshka takes a part of the light (`shine: 0.6`): black fur in the shade of the tree was a hole in the picture. Anybody else gets them with one word in `looks.js`, after a look at every scene that person is in.
+- Only Ded has both the light and the springs. The light goes to the others by one number in `looks.js`: without it Babka and Vnuchka had grey faces in front of the sun. Koshka takes the most (`shine: 1.1`), because black fur in the shade was a hole in the picture; Zhuchka and Gus little, because white gets blown out. Myshka has none for the same reason, Krot has a lamp in his room. After changing a number, look at every scene that person is in.
 - Whatever has to stay on an exact spot (feet, fists on a bar) must not go through a spring. A new contact needs the same care.

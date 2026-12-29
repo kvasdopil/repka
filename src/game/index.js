@@ -50,8 +50,8 @@ function solids(nav) {
 
 export async function startGame(app) {
   const L = app.cinema.look;
-  L.fogDen = 0.0125;
-  L.fogCol.setRGB(0.08, 0.088, 0.086);
+  L.fogDen = 0.006;
+  L.fogCol.setRGB(0.05, 0.085, 0.115);
   materials();
   const g = (globalThis.GAME = new Game(app)),
     total = PEOPLE.length + 3;
@@ -86,7 +86,7 @@ export async function startGame(app) {
   }
   const thin = () => {
     g.W.grass.geometry.instanceCount = Math.floor(g.W.grass.geometry.instanceCount * 0.55);
-    for (const name of PEOPLE) g.cast[name].thinCoat?.();
+    for (const name of PEOPLE) g.cast[name].thinCoat();
   };
   app.onLighten = () => {
     if (!app.ease) thin();

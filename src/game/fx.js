@@ -1,5 +1,6 @@
 // What weight and rage look like: dents, dust, hopping crockery, embers, a red sky and a trembling frame.
 import * as THREE from "three";
+import { DAYLIGHT } from "../engine/app.js";
 import { calm } from "../engine/calm.js";
 import { clamp, damp } from "../engine/rig.js";
 import { rnd } from "../kit/random.js";
@@ -7,8 +8,7 @@ import { G } from "../materials/globals.js";
 import { keyLight } from "../materials/keylight.js";
 import { groundH } from "../world/terrain.js";
 
-const SUN = [6.6, 4.7, 3.0],
-  HELL = [9.0, 2.3, 0.6];
+const HELL = [9.0, 2.3, 0.6];
 
 export class Fx {
   constructor(game) {
@@ -89,7 +89,7 @@ export class Fx {
     if (calm.matches) C.flash = Math.min(C.flash, 0.15);
     C.flash = Math.max(0, C.flash - dt * 1.8);
     cam.rumble = this.hell;
-    app.setSun(SUN.map((x, i) => (x + (HELL[i] - x) * h * 0.85) * this.sun));
+    app.setSun(DAYLIGHT.map((x, i) => (x + (HELL[i] - x) * h * 0.85) * this.sun));
     keyLight(h, this.sun);
     C.look.fogCol
       .copy(this.fog)

@@ -50,9 +50,9 @@ function grassMaterial() {
       return root.add(vec3(flat.x, up, flat.y));
     },
     paint() {
-      const green = mix(vec3(0.028, 0.06, 0.01), vec3(0.075, 0.105, 0.02), gb.w),
-        dry = mix(vec3(0.17, 0.075, 0.018), vec3(0.3, 0.17, 0.05), gb.w);
-      T.diffuseColor.rgb.assign(mix(green, dry, gb.z).mul(t.mul(0.95).add(0.25)));
+      const green = mix(vec3(0.03, 0.1, 0.012), vec3(0.075, 0.165, 0.022), gb.w),
+        dry = mix(vec3(0.24, 0.085, 0.018), vec3(0.42, 0.19, 0.045), gb.w);
+      T.diffuseColor.rgb.assign(mix(green, dry, gb.z.mul(0.8)).mul(t.mul(0.95).add(0.25)));
     },
     lit({ out, L, S, V }) {
       const bk = V.negate().dot(L).max(0).pow(1.5);

@@ -1,6 +1,6 @@
 # Generated bodies
 
-Status: Active (2026-12-28)
+Status: Active (2026-12-29)
 
 How a person, an animal or [a thing](#a-thing) comes out of Tripo, from the drawing to the yard. Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok came this way.
 
@@ -104,18 +104,22 @@ Between the lips there is only a painted line. A jaw then drags the skin round i
 - `turn` in `eyes()` turns the eyes outwards on a face as narrow as a wedge; `ember` in `looks.js` is the fire that never goes out, `fire: "cold"` makes it white.
 - Black fur comes out grey and turns brown in a low sun; `paint.py` brings it down to soot. White skin comes out pink; there it goes white with a little blue.
 - What the sun shines through, ears and a tail, is named in `<name>.py` (the `tuck` of `save()`), and `thin` in `looks.js` is the colour of that light.
-- Down on a painted body: `fuzz(…, true)` in `hair.js` shows hairs only round the outline. On skin that faces the lens they look like scratches.
+- Single hairs round the outline of a painted body: `fuzz(…, true)` in `hair.js`. On skin that faces the lens they look like scratches; there it takes [locks](#a-coat-of-fur).
 
 ### A coat of fur
 
-Koshka's skin came out like latex, whatever its roughness: black shows only by its highlights. Her fur is drawn, not modelled.
+Koshka's skin came out like latex, whatever its roughness: black shows only by its highlights. Fur is drawn, not modelled, in two storeys: a dense short pile, and locks over it.
 
-- `coat` in `looks.js` gives the length of the hair by bone, on her front, back and nape apart, and the colours of root and tip. `src/characters/coat.js` turns that into `comb`, a direction and a length for every vertex: down the limbs, back over the skull, along the tail, up the ears.
-- `src/materials/fur.js` draws the body twenty times, each time a little further out and with fewer hairs left. The outermost layer goes first, so that the card skips what it hides. Muscles, breath and bones move the layers with the same `move` as the skin.
+- `coat` in `looks.js` gives the length of the hair by bone, on her front, back and nape apart, and the colours of root and tip. `src/characters/coat.js` turns that into `comb`, a direction and a length for every vertex: down the limbs, back over the skull, along the tail, up the ears. Myshka has the same lengths in `down` and no pile, only locks.
+- The pile, `src/materials/fur.js`, draws the body twenty times, each time a little further out and with fewer hairs left. The outermost layer goes first, so that the card skips what it hides. It is the undercoat: nearly black and 0.4 of the length. Alone it looks like noise.
+- The locks, `src/characters/tufts.js` and `src/materials/tuft.js`, are what one sees: nine flat hairs that stand apart at the root and meet at the tip. One lock is one instance on a triangle of the skin. Muscles, breath and bones move both storeys with the same `move` as the skin.
+- `tufts` in `looks.js` are the locks of a body that is combed all over. `pelts` are locks on a part of the paint: Ded's bear and his own hair, Zhuchka's mantle. `grows` picks the place by colour, roughness and mask, and the hair takes the colour of the skin under it. They also hide the large triangles.
 - Hair grows only where the picture is black: claws, fangs, eyes, cloth and shackles stay bare without a mask of their own.
-- The muscles have to stay readable: short hair on chest and belly, the relief of the skin in the light on the fur. Longer than about 0.02 there and she is a bear.
-- Hairs thinner than a pixel would glitter, so from afar they melt into an even pile.
-- From across the yard the coat costs nothing, a close-up 3 to 4 ms at 1920×1080 on an M5 Pro on battery. `lighten` leaves six layers of it; ten were no faster than twenty.
+- The muscles have to stay readable. Locks twice as long as `coat` says are enough; with 2.7 times she is a bear.
+- White hair needs light roots (`deep`), or it looks like dirt, and `mild`, or the sun burns it out.
+- A lock has eight vertex buffers, all that WebGPU promises. One more attribute means packing two into one.
+- `addTufts` draws fewer and wider locks the further away the camera is, and a hair is never thinner than a pixel, or it glitters. `thinCoat` leaves six layers of the pile and 0.6 of the locks.
+- What it costs at 1920×1080 on an M5 Pro: the yard about 1 ms, a close-up of somebody with fur 1.5 to 3. The number of locks (`count`) is what counts, not the pixels.
 
 ### A beak
 

@@ -63,3 +63,8 @@ export function keyOnHair({ out, N }, shine) {
       ),
   );
 }
+
+/** White skin and hair in the low sun: the brighter the light, the more of it is taken away, so that the shape stays. */
+export function soothe({ directDiffuse, directSpecular }, k) {
+  for (const light of [directDiffuse, directSpecular]) light.divAssign(light.mul(k).add(1));
+}

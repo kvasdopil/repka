@@ -1,11 +1,11 @@
 // The film look: HDR scene, contact occlusion, sun shafts through the shadow map, bokeh, bloom, grade.
-// Occlusion, shafts, bokeh and bloom are three's own; the air between them and the grade at the end are ours.
+// Occlusion, shafts, bokeh (but for two passes, lens.js) and bloom are three's own; the air between them and the grade at the end are ours.
 import * as THREE from "three/webgpu";
 import * as T from "three/tsl";
 import { ao } from "three/addons/tsl/display/GTAONode.js";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
-import { dof } from "three/addons/tsl/display/DepthOfFieldNode.js";
 import { godrays } from "three/addons/tsl/display/GodraysNode.js";
+import { lens } from "./lens.js";
 
 const { float, vec2, vec3, vec4, mix, smoothstep } = T;
 /** For how long shaders are written before the page may draw itself, in ms. */
@@ -84,18 +84,18 @@ export class Cinema {
       sunCol: new THREE.Color(1, 0.8, 0.55),
       fogCol: new THREE.Color(0.1, 0.12, 0.12),
       fogDen: 0.02,
-      dust: 0.0062,
+      dust: 0.0032, // twice as much of it lies on the yard as a brown veil
       ao: 1,
       aoRadius: 0.55,
       focus: 8,
       aperture: 0,
-      exposure: 1,
+      exposure: 1.08,
       bloom: 0.5,
-      vig: 0.75,
-      grain: 0.055,
-      sat: 0.92,
-      lift: new THREE.Color(0.03, 0.026, 0.04),
-      tint: new THREE.Color(1.02, 1.0, 0.95),
+      vig: 0.45,
+      grain: 0.018,
+      sat: 1.12,
+      lift: new THREE.Color(0, 0.006, 0.014),
+      tint: new THREE.Color(1.01, 1.0, 0.99),
     };
     this.fade = 1;
     this.rage = 0;
@@ -107,15 +107,11 @@ export class Cinema {
     this.air = new THREE.QuadMesh(new THREE.NodeMaterial());
     this.air.material.fragmentNode = this.haze(camera, sun);
     this.aired = new THREE.RenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
-    const air = T.texture(this.aired.texture),
-      far = T.reference("aperture", "float", this.look),
-      z = this.scene.getViewZNode().negate(),
-      // a thin lens: the circle grows with the distance from the focus and stops growing far behind it
-      circle = far.mul(float(1).sub(this.knob("focus").div(z)));
+    const air = T.texture(this.aired.texture);
     this.maxR = T.uniform(1);
     /** One film for a shot with depth, another for a camera with a pinhole, which does not pay for the blur. */
     this.films = {
-      lens: this.film(dof(air, circle.negate(), 0, 1, this.maxR)),
+      lens: this.film(lens(air, this.maxR)),
       pinhole: this.film(air),
     };
   }
@@ -125,7 +121,15 @@ export class Cinema {
     return T.reference(name, type, this.look);
   }
 
-  /** The scene seen through dusty air. */
+  /**
+   * How far out of focus something `z` metres away is, from 0 to the aperture, below zero in front of the focus.
+   * A thin lens: the circle grows with the distance from the focus and stops growing far behind it.
+   */
+  circle(z) {
+    return this.knob("aperture").mul(float(1).sub(this.knob("focus").div(z)));
+  }
+
+  /** The scene seen through dusty air; the alpha says how far out of focus it is. */
   haze(camera, sun) {
     const colour = this.scene.getTextureNode(),
       depth = this.scene.getTextureNode("depth"),
@@ -195,7 +199,17 @@ export class Cinema {
           .oneMinus()
           .mul(phase)
           .mul(thinning(dir.y.max(0).mul(0.13).mul(dist.min(DUSTY)))); // it hangs low
-      return vec4(mix(lit, haze, raw.lessThan(1).select(fog, 0)).add(sunCol.mul(dust)), 1);
+      // a whisker covers a part of a pixel and the depth misses it: next to something sharp everything counts as sharp
+      const px = vec2(1)
+          .div(vec2(T.textureSize(colour, 0)))
+          .toConst(),
+        blur = this.circle(view.z.negate()).toVar();
+      for (const o of [vec2(1, 0), vec2(-1, 0), vec2(0, 1), vec2(0, -1)]) {
+        const z = T.perspectiveDepthToViewZ(depth.sample(T.uv().add(px.mul(o))).r, near, far),
+          c = this.circle(z.negate()).toConst();
+        blur.assign(c.abs().lessThan(blur.abs()).select(c, blur));
+      }
+      return vec4(mix(lit, haze, raw.lessThan(1).select(fog, 0)).add(sunCol.mul(dust)), blur);
     })();
   }
 

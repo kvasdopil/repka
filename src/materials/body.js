@@ -2,11 +2,11 @@
 import * as THREE from "three";
 import * as T from "three/tsl";
 import { G } from "./globals.js";
-import { keyOnSkin } from "./keylight.js";
+import { keyOnSkin, soothe } from "./keylight.js";
 import { LitMaterial } from "./lit.js";
 import { bumpN, tri } from "./noise.js";
 
-const { mix, smoothstep, uniform, vec3 } = T;
+const { float, mix, smoothstep, uniform, vec3 } = T;
 const rest = T.positionGeometry,
   restN = T.normalGeometry,
   /** Painted colour and baked occlusion. */
@@ -19,7 +19,10 @@ export { comb };
 // what the paint finds out and the light needs
 const height = T.property("float", "bodyHeight"),
   wet = T.property("float", "bodyWet"),
-  rough = T.property("float", "bodyRough");
+  rough = T.property("float", "bodyRough"),
+  pores = T.property("float", "bodyPores");
+/** How deep the pores of skin and the grain of leather are: the pictures are too coarse for them. Four times as much and skin turns to sandpaper. */
+const PORES = 0.22;
 const skin = aux.z.clamp(),
   shade = acol.a.clamp(),
   veins = aux.w.clamp();
@@ -108,6 +111,11 @@ export function bodyMaterial(o = {}) {
           skin.mul(smoothstep(0.25, 0.55, n1.r).oneMinus()).mul(0.7),
         ),
       );
+      if (o.paint) {
+        const n3 = tri(rest.mul(34), restN).toConst();
+        pores.assign(n3.b.mul(0.6).add(n3.g.mul(0.5)).add(n3.a.mul(0.35)));
+        base.mulAssign(mix(1, pores.mul(0.55).add(0.62), PORES * 0.6));
+      }
       T.diffuseColor.rgb.assign(base);
       height.assign(
         mix(
@@ -118,7 +126,14 @@ export function bodyMaterial(o = {}) {
       );
       wet.assign(skin.mul(U.uSweat).mul(smoothstep(0.4, 0.62, n1.r.add(n2.b.mul(0.25)))));
       if (o.coat) wet.mulAssign(grown.oneMinus());
-      rough.assign(aux.y.clamp().mul(n2.b.mul(0.35).add(0.86)).sub(wet.mul(0.18)).clamp(0.08, 1));
+      rough.assign(
+        aux.y
+          .clamp()
+          .mul(n2.b.mul(0.35).add(0.86))
+          .sub(wet.mul(0.18))
+          .sub(o.paint ? pores.sub(0.7).mul(PORES * 0.35) : 0)
+          .clamp(0.08, 1),
+      );
       if (o.coat) rough.assign(mix(rough, 1, grown));
     },
     lit(sun) {
@@ -148,6 +163,7 @@ export function bodyMaterial(o = {}) {
       out.directDiffuse.addAssign(
         alb.mul(vec3(1.6, 0.28, 0.08)).mul(NV.oneMinus().max(0).pow(2.2).mul(U.uHell).mul(1.4)),
       );
+      if (o.mild) soothe(out, o.mild);
     },
     // baked occlusion dims the sky fully and the lamps partly
     dim({ out, coat }) {
@@ -164,7 +180,9 @@ export function bodyMaterial(o = {}) {
   const film = wet.mul(0.45).add(skin.mul(U.uSweat).mul(0.06)).clamp();
   m.clearcoatNode = o.coat ? film.mul(grown.oneMinus()) : film;
   m.normalNode = bumpN(
-    o.paint ? T.normalMap(T.texture(o.paint.normal)) : T.normalView,
+    o.paint
+      ? bumpN(T.normalMap(T.texture(o.paint.normal)), T.positionView, pores, float(PORES * 0.0032))
+      : T.normalView,
     T.positionView,
     height,
     mix(0.0026, 0.005, cloth).mul(uniform(o.bump ?? 1)),

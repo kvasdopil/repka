@@ -34,7 +34,11 @@ function skyColour(sunDir) {
       T.atan(r.x, r.z.negate()).div(WIDE).add(AHEAD),
       r.y.clamp(-1, 1).asin().add(BELOW).div(TALL),
     ).toConst(),
-    pic = T.texture(texture("backdrop"), vec2(uv.x, uv.y.clamp(0.004, 0.996))).rgb.toConst(),
+    // the painting is warm all over; away from the sun its air is cooled
+    air = mix(vec3(0.7, 0.96, 1.4), vec3(1.12, 1, 0.88), smoothstep(0.55, 0.97, m)),
+    pic = T.texture(texture("backdrop"), vec2(uv.x, uv.y.clamp(0.004, 0.996)))
+      .rgb.mul(air)
+      .toConst(),
     q = r.xz.div(r.y.abs().add(0.22)).mul(1.5).add(G.time.mul(0.012)).toConst(),
     clouds = value2(q)
       .mul(0.5)
