@@ -36,7 +36,7 @@ for (const [folder, ext] of [
 
 fs.copyFileSync(path.join(root, "src/index.html"), path.join(dist, "index.html"));
 const css = path.join(root, "src/styles");
-const sheets = ["base", "title", "hud", "dialog", "minigame", "finale"];
+const sheets = ["base", "title", "hud", "dialog", "minigame", "finale", "menu"];
 fs.writeFileSync(
   path.join(dist, "style.css"),
   sheets.map((n) => fs.readFileSync(path.join(css, `${n}.css`), "utf8")).join("\n"),

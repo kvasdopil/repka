@@ -154,14 +154,6 @@
   border-image-width: 9px;
   opacity: 0.85;
 }
-#more {
-  display: none;
-}
-#restart.sure {
-  color: #fff;
-  filter: brightness(1.6) saturate(1.3);
-  opacity: 1;
-}
 #tools .plate::before,
 #tools .plate::after {
   width: 11px;
@@ -240,15 +232,6 @@
   #tools .plate {
     min-height: 46px;
     font-size: 17px;
-  }
-  #more {
-    display: inline-block;
-  }
-  #tools.open .plate {
-    opacity: 1;
-  }
-  #tools:not(.open) :is(#mute, #restart, [data-switch]) {
-    display: none;
   }
   #look {
     position: fixed;

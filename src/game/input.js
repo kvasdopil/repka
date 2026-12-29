@@ -48,6 +48,7 @@ export class Input {
       if (e.target === canvas) e.preventDefault();
     });
     addEventListener("keydown", (e) => {
+      if (game.app.paused) return;
       if (e.target.closest?.("button") && ["Space", "Enter"].includes(e.code)) return;
       this.keys.add(e.code);
       if (e.code === "Space") {
