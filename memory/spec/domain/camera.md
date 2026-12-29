@@ -62,6 +62,10 @@ While the refrain is read, the lens goes along with it, from the last one to the
 - The battle is cut like a duel: eyes, eyes, then both from far away.
 - During the photograph the lens goes along the row and cuts to everybody on the common bow.
 
+## The disco
+
+It is cut like a music video (`src/eggs/clip.js`): the lens never rests, and every cut falls on a bar of the track. A crane comes down on the crowd, then the lens goes from one dancer to the next. Each has a pass of his own (`SOLO`): the feet and then all of him, a step nearer on every beat, half way round, from above, from between the blades of grass. At some moment of it he is seen whole, and no two in a row are alike. The ring gets a pass through the grass and a look from above. The name of the show stands under the crane and under the last picture.
+
 ## Less motion
 
 With `prefers-reduced-motion` only the last quarter of each move is left. There is no tilt, no jump at a blow and no orbit, shaking is about a third, and shouts stand still but stay on the screen as long as for everybody.

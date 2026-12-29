@@ -1,6 +1,6 @@
 # ADR 0015 - three's WebGPU renderer, its effects, our materials
 
-Status: Active (2026-12-28)
+Status: Active (2026-12-29)
 
 Related documents:
 
@@ -23,6 +23,7 @@ Related documents:
 
 - A number that differs between materials is a `uniform`. Written into the shader it makes another program, and programs are what the first start waits for.
 - Everything that can appear later is drawn once in `src/game/warm.js`, with as many lamps as it will have.
+- One more lamp in the scene changes every shader: a phone with none of them built stands still for five seconds. Spot lamps for one scene go through `app.lamps.shine` instead (`src/engine/lamps.js`): room for four of them is in all shaders from the start, and it costs nothing while they are off.
 - `Batch` keeps room for more than 1024 pieces, or three writes the matrices into the shader and every batch gets its own.
 
 ## Trade-offs

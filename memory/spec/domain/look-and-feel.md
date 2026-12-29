@@ -47,6 +47,7 @@ Related documents:
 ## Interface
 
 - Every control is forged iron, scorched oak or oxblood leather with rivets. No default browser look, no flat buttons.
+- A scene that only plays, for longer than about a quarter of a minute, has a plate «Пропустить» in the lower right corner, on the black bar (`ui.skip`).
 - A line never touches the medal of whoever says it: there is about a letter and a half of dark wood between them, and on a phone held upright the line starts below the medal.
 - A gauge is full when what it measures is full, not earlier. The loading bar goes by time: it moves all the way and ends when the game is ready.
 - The pointer is a fist or a hand that says what a click will do.

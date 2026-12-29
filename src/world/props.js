@@ -266,7 +266,7 @@ export async function props(W, scene, rock) {
   P.sword.position.set(S.sword.x, P.stone.position.y + 0.2, S.sword.z);
   scene.add(P.sword);
 
-  // the music of the yard is a secret: small, in the shade of the eaves, on a block that keeps it just above the grass
+  // the music of the yard does not catch the eye: small, in the shade of the eaves, on a block that keeps it above the grass
   const tape = await thing("magnitofon");
   tape.scale.setScalar(0.55);
   put(scene, stump(0.4, 0.36), S.tape.x, S.tape.z);

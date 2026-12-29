@@ -1,6 +1,7 @@
 import * as THREE from "three/webgpu";
 import * as T from "three/tsl";
 import { Cinema } from "./cinema.js";
+import { Lamps } from "./lamps.js";
 import { G } from "../materials/globals.js";
 
 /** Renderer, sun and frame loop, shared by the game and the studio. */
@@ -54,6 +55,8 @@ export class App {
     this.fill.color.setRGB(0.9, 0.8, 0.74);
     this.fill.intensity = 1.15;
     this.scene.add(this.fill);
+    this.lamps = new Lamps(renderer);
+    this.scene.add(this.lamps);
     this.setSun([6.6, 4.7, 3.0]);
     this.hemi.color.setRGB(0.42, 0.43, 0.52);
     this.hemi.groundColor.setRGB(0.26, 0.17, 0.12);

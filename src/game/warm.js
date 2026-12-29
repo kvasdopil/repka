@@ -11,7 +11,7 @@ const LENS = 0.5,
 const YARD = 0.65;
 
 /** The scene with everything in `all`, wherever the camera looks. */
-async function prepare(app, all, aperture, jobs, tick) {
+export async function prepare(app, all, aperture, jobs, tick) {
   const culled = [];
   for (const root of all)
     root.traverse((o) => {

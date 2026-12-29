@@ -160,10 +160,28 @@ export class UI {
     setTimeout(() => d.remove(), egg ? 4900 : 3000);
   }
   shout(t, cls = "") {
-    const d = el("div", "shout " + cls, tr(t));
-    $("shouts").replaceChildren(d);
+    const d = this.letters(t, cls);
     if (!/^\d+$/.test(t)) this.s.accent(cls === "bad");
     setTimeout(() => d.remove(), 1900);
+  }
+  /** The same letters without the blow; whoever puts them up takes them away. */
+  letters(t, cls = "") {
+    const d = el("div", "shout " + cls, tr(t));
+    $("shouts").replaceChildren(d);
+    return d;
+  }
+  /** A plate at the lower edge that ends a long scene, as Escape does. Returns what takes it away again. */
+  skip(f) {
+    const b = $("skip"),
+      key = (e) => e.code === "Escape" && f();
+    b.hidden = false;
+    b.onclick = f;
+    addEventListener("keydown", key);
+    return () => {
+      b.hidden = true;
+      b.onclick = null;
+      removeEventListener("keydown", key);
+    };
   }
   /** Name plates hanging over things in the yard. With `all` they can be tapped and make room for each other. */
   labels(list, all) {

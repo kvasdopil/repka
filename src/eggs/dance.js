@@ -1,24 +1,28 @@
-// The village disco itself: a ring dance round a kettlebell on the stump, there and back again, then everybody poses.
+// The village disco itself: everybody's own dance, all at once and then one by one, a ring round a kettlebell on the stump,
+// there and back again, and then all of them pose.
 import * as THREE from "three";
 import { angle } from "../game/walker.js";
+import { prepare } from "../game/warm.js";
 import * as P from "../game/poses.js";
 import { calm } from "../engine/calm.js";
 import { SHAPE } from "../game/travel.js";
 import { kettlebell } from "../world/iron.js";
 import { SPOT } from "../world/terrain.js";
+import { passes, title } from "./clip.js";
+import { Solos } from "./solo.js";
 import { Spotlights } from "./spotlights.js";
 
 const BEAT = 60 / 128, // of the track
-  HOPS = 5, // one way; a hop takes two beats
+  CROWD = 8, // beats, before the first of them dances alone
+  HOPS = 3, // one way; a hop takes two beats
   STEP = (Math.PI * 2) / 15,
   BACK = HOPS * 2,
-  POSE = HOPS * 4,
-  END = POSE + 12,
+  RINGS = HOPS * 4, // beats, there and back
   /** From the front to the right and round: the small ones in front, the mountains behind. */
   RING = ["gus", "vnuchka", "ded", "koshka", "babka", "zhuchka", "myshka"],
   ARMS = 1.5, // how much of the ring one holds, in his own sizes
   LONG = 2.3, // and a dog, in metres
-  /** For the last picture everybody has a place where nobody hides him, counted from the stump. */
+  /** In the crowd and in the last picture everybody has a place where nobody hides him, counted from the stump. */
   ROW = {
     gus: [1.0, 2.5],
     vnuchka: [3.5, 0.9],
@@ -50,8 +54,8 @@ function ring(people) {
   };
 }
 
+/** Resolves to false when somebody has had enough of it. */
 export async function dance(g) {
-  g.egg("disco", "сельская дискотека");
   const { app, cam, cast, fx, sound } = g,
     C = app.cinema,
     L = C.look,
@@ -62,20 +66,18 @@ export async function dance(g) {
     people = RING.map((n) => cast[n]).filter((a) => cast.list.includes(a)),
     home = people.map((a) => [a.group.position.x, a.group.position.z, a.heading]),
     { R, angles } = ring(people),
+    solos = new Solos(g, mid, CROWD),
+    POSE = solos.end + RINGS,
+    END = POSE + 12,
     was = { sun: fx.sun, exposure: L.exposure, dust: L.dust },
     rig = (g.lamps ??= new Spotlights(mid, mid.z - 5.45, 3.5));
   bell.position.set(mid.x, top, mid.z);
-  // the lights go out: new lamps need new shaders, and the dark hides how long they take
-  C.fade = 0;
-  sound.clank(0.7, 0.5);
-  app.scene.add(rig.group, bell);
   for (const a of people) {
     a.script = true;
     a.look3 = null;
     a.fire = 0.8;
   }
-  const upright = cam.portrait(),
-    places = upright ? TALL : ROW,
+  const places = cam.portrait() ? TALL : ROW,
     spot = new THREE.Vector3(),
     hands = new THREE.Vector3(),
     spin = { at: 0, dir: 1 };
@@ -86,34 +88,53 @@ export async function dance(g) {
       z = mid.z + Math.cos(a) * R;
     return out.set(x, g.h(x, z), z);
   };
-  /** One frame of the dance for all of them; `dt` 0 puts them there at once. */
+  /** His place when all of them face the player. */
+  const row = (a, out) => {
+    const [x, z] = places[a.name];
+    return out.set(mid.x + x, g.h(mid.x + x, mid.z + z), mid.z + z);
+  };
+  /** What they do: the same thing until the next cut. */
+  const part = (beat) =>
+    beat < CROWD ? "crowd" : beat < solos.end ? solos.now(beat) : beat < POSE ? "ring" : "pose";
+  let act;
+  /** One frame of the dance for all of them. */
   const step = (dt, beat) => {
-    const posing = beat >= POSE,
-      hop = Math.floor(beat / 2),
-      u = beat / 2 - hop;
-    spin.dir = beat < BACK ? 1 : -1;
+    const last = act;
+    act = part(beat);
+    const cut = act !== last, // the lens is somewhere else already, and nobody sees them jump into place
+      posing = act === "pose",
+      own =
+        act === "crowd" ? (a) => solos.crowd(a, row(a, spot), beat) : (a) => solos.place(a, beat),
+      b = beat - solos.end, // of the ring
+      hop = Math.floor(b / 2),
+      u = b / 2 - hop;
+    spin.dir = b < BACK ? 1 : -1;
     const done = (h) => (h <= HOPS ? h : 2 * HOPS - h);
     people.forEach((a, i) => {
       const r = a.rig,
-        w = cast.w[a.name],
-        // a family is not a guard of honour: each of them is a little late in a way of their own
-        late = Math.min(1, Math.max(0, (u - i * 0.012) / 0.52)),
+        w = cast.w[a.name];
+      if (beat < solos.end) {
+        const p = own(a);
+        a.group.updateMatrixWorld(true);
+        a.to(p, cut ? 0 : 24, dt);
+        return;
+      }
+      // a family is not a guard of honour: each of them is a little late in a way of their own
+      const late = Math.min(1, Math.max(0, (u - i * 0.012) / 0.52)),
         air = posing ? 0 : 4 * late * (1 - late),
         dip = Math.abs(Math.sin(beat * Math.PI)) * 0.06,
         land = late >= 1 ? Math.exp(-(u - 0.52) * 9) : 0,
         side = Math.sin(beat * Math.PI);
       spin.at = STEP * (done(hop) + (done(hop + 1) - done(hop)) * SHAPE.glide(late));
-      if (posing) {
-        const [x, z] = places[a.name];
-        spot.set(mid.x + x, g.h(mid.x + x, mid.z + z), mid.z + z);
-      } else stand(i, spot);
+      if (posing) row(a, spot);
+      else stand(i, spot);
       const round = angles[i] + spin.at,
         to = posing
           ? 0
           : a.rig.quad
             ? round + (spin.dir * Math.PI) / 2 // a dog cannot hold hands, so she runs along
             : round + Math.PI;
-      a.heading = dt && !posing ? a.heading + angle(to - a.heading) * (1 - Math.exp(-9 * dt)) : to;
+      a.heading = cut || posing ? to : a.heading + angle(to - a.heading) * (1 - Math.exp(-9 * dt));
       a.group.position.copy(spot);
       a.group.position.y += air * (0.16 + 0.12 / a.scale);
       a.group.rotation.set(0, a.heading, 0);
@@ -171,87 +192,57 @@ export async function dance(g) {
         o["f" + k] = [f.x, f.y + air * 0.2, f.z + air * 0.16];
         p = r.over(P.stand(r), o);
       }
-      a.to(p, dt ? 16 : 0, dt);
+      a.to(p, cut ? 0 : 16, dt);
     });
     const kick = Math.max(0, 1 - (beat % 1) * 1.6) ** 2;
     g.W.props.boombox.scale.setScalar(1 + 0.07 * kick);
     bell.position.y = top + (posing ? 0 : 0.16 * Math.max(0, Math.sin((u - 0.52) * 6.5)));
     bell.rotation.y = beat * 0.12;
-    rig.update(beat, calm.matches ? 0.8 : 0.62 + 0.38 * kick);
+    const alone = beat >= CROWD && beat < solos.end;
+    rig.update(
+      beat,
+      (calm.matches ? 0.8 : 0.62 + 0.38 * kick) * cam.shot.lamps,
+      alone ? solos.at : mid,
+      alone ? 0.6 : 1,
+    );
+    if (dt) name.update(beat, kick);
+    fx.clear(alone ? solos.lawn : mid, alone ? 6.5 : R + 2.2);
   };
-  const x = mid.x,
-    z = mid.z,
-    shot = (pos, at, fov, from, beats, key = 1.6) => {
-      cam.frame(pos, at, fov, {
-        cut: true,
-        aperture: 0.12,
-        from,
-        over: beats * BEAT,
-        shape: SHAPE.even,
-      });
-      Object.assign(cam.shot, { shadow: 8, focus: mid, key });
-    },
-    up = (y) => mid.y + y,
-    SHOTS = [
-      // from above, where a ring is a ring
-      [
-        0,
-        () =>
-          shot(
-            [x + 1.5, up(upright ? 7 : 5.2), z + (upright ? 15 : 10.5)],
-            [x, up(1.5), z - 0.4],
-            upright ? 48 : 38,
-            { turn: -0.35, back: 1.12 },
-            BACK,
-          ),
-      ],
-      // from the grass, the other way round, against the lamps
-      [
-        BACK,
-        () =>
-          shot(
-            [x - 2, up(1.3), z + (upright ? 12 : 8.2)],
-            [x, up(2), z],
-            upright ? 56 : 46,
-            { turn: 0.5 },
-            POSE - BACK,
-          ),
-      ],
-      [
-        POSE,
-        () =>
-          shot(
-            [x, up(1.7), z + (upright ? 16.5 : 9.6)],
-            [x, up(2.1), z],
-            upright ? 50 : 40,
-            { back: 1.2 },
-            END - POSE,
-            3.4,
-          ),
-      ],
-    ];
+  const cut = passes(g, mid, BEAT, solos, POSE),
+    name = title(g, END);
+  let enough = false;
+  const settle = g.ui.skip(() => (enough = true));
   try {
+    // the lights go out, and the sign flickers until the beams have their shaders
+    C.fade = 0;
+    sound.clank(0.7, 0.5);
+    await g.wait(0.12); // until the dark is on the screen
+    app.scene.add(rig.group, bell);
+    app.lamps.shine(rig.lights);
     fx.sun = 0.22;
     L.dust = 0.002;
-    fx.clear(mid, R + 2.2);
-    SHOTS[0][1]();
+    cut(0);
     step(0, 0);
-    // The title's progress bar is gone, but the first beat still has to wait for the lamps.
     const jobs = [];
-    await C.prepare(jobs, () => {});
-    await Promise.all(jobs);
+    await prepare(app, [rig.group, bell], L.aperture, jobs, () => {});
+    await Promise.all([...jobs, g.wait(0.5)]);
+    cam.age = 0; // the first pass waited for the lamps as well
     sound.set("disco"); // from its first beat, which is the one they hop to
     C.flash = 0.35;
     C.fade = 1;
-    let next = 1;
     await g.clock.loop((dt, t) => {
       const beat = t / BEAT;
-      if (beat >= SHOTS[next]?.[0]) SHOTS[next++][1]();
+      cut(beat);
       step(dt, beat);
-      return beat >= END;
+      return enough || beat >= END;
     });
+    g.egg("disco", "сельская дискотека"); // only now: until here the letters say the same
+    return !enough;
   } finally {
     C.fade = 1;
+    app.lamps.shine([]);
+    name.remove();
+    settle();
     app.scene.remove(rig.group, bell);
     Object.assign(L, { exposure: was.exposure, dust: was.dust });
     fx.sun = was.sun;

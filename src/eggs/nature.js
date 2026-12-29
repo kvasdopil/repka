@@ -11,7 +11,6 @@ export function nature(g) {
     id: "sun",
     label: "Солнце",
     kind: "look",
-    secret: true,
     back: 0.5,
     at: SUN,
     h: 0,

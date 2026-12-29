@@ -42,7 +42,10 @@ function beamMaterial() {
 }
 
 export class Spotlights {
-  /** `at` is what they light, `z` the line they hang on, `w` half the distance between the logs. */
+  /**
+   * `at` is what they light, `z` the line they hang on, `w` half the distance between the logs. The group has the buckets
+   * and the beams; the light itself is `lights`, for `Lamps.shine`.
+   */
   constructor(at, z, w) {
     this.at = at;
     this.group = new THREE.Group();
@@ -69,13 +72,17 @@ export class Spotlights {
       beam.position.copy(light.position);
       head.position.copy(light.position);
       beam.frustumCulled = false;
-      this.group.add(light, light.target, beam, head);
+      this.group.add(beam, head);
       return { light, beam, head, glass };
     });
   }
 
-  /** Every bar the colours move on by one lamp. `power` 0 to 1 is how hard they burn. */
-  update(beat, power) {
+  get lights() {
+    return this.lamps.map((l) => l.light);
+  }
+
+  /** Every bar the colours move on by one lamp. `power` 0 to 1 is how hard they burn, `wide` how far from `on` they stray. */
+  update(beat, power, on = this.at, wide = 1) {
     const down = new THREE.Vector3(0, -1, 0),
       up = new THREE.Vector3(0, 1, 0),
       way = new THREE.Vector3();
@@ -83,10 +90,11 @@ export class Spotlights {
       const a = beat * 0.39 + i * 1.7,
         c = COLOURS[(i + Math.floor(beat / 4)) % COLOURS.length];
       light.target.position.set(
-        this.at.x + Math.sin(a) * 2.3,
-        this.at.y + 0.6,
-        this.at.z + Math.cos(a * 1.31) * 1.9,
+        on.x + Math.sin(a) * 2.3 * wide,
+        on.y + 0.6,
+        on.z + Math.cos(a * 1.31) * 1.9 * wide,
       );
+      for (const o of [light, light.target]) o.updateMatrixWorld();
       way.copy(light.target.position).sub(light.position);
       const far = way.length() * 1.12;
       way.normalize();

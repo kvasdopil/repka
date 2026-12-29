@@ -146,6 +146,13 @@
   align-items: flex-end;
   gap: 4px;
 }
+#skip {
+  position: fixed;
+  z-index: 10;
+  right: max(var(--pad), env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+}
+#skip,
 #tools .plate {
   font-size: 16px;
   min-height: 36px;
@@ -154,6 +161,8 @@
   border-image-width: 9px;
   opacity: 0.85;
 }
+#skip::before,
+#skip::after,
 #tools .plate::before,
 #tools .plate::after {
   width: 11px;

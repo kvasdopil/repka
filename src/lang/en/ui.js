@@ -18,6 +18,7 @@ export default {
   Тестостерон: "Testosterone",
   Осмотреться: "Look around",
   Меню: "Menu",
+  Пропустить: "Skip",
   "Звук: вкл": "Sound: on",
   "Звук: выкл": "Sound: off",
   "Начать заново": "Start again",

@@ -36,12 +36,11 @@ export function disco(g) {
     at: () => g.W.props.boombox.position,
     h: 0.5,
     r: 0.45,
-    secret: true,
     go: [S.x - 1.2, S.z + 0.4, Math.PI / 2 + 0.3],
     act: async () => {
       if (!n++ && !g.eggs?.has("disco")) return chewed(g);
       await thump(g);
-      await dance(g);
+      if (!(await dance(g))) return;
       await g.ui.say("ded", "Вот и запел. Техника как мышца: без стресса не растёт.");
     },
   });

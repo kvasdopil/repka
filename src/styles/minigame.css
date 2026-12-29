@@ -234,6 +234,52 @@
   margin-bottom: 9vh;
   font-size: clamp(50px, 10vw, 150px);
 }
+/* The name of a show: it stays, and somebody else moves it. */
+.shout.sign {
+  --glow: #ff2f8a;
+  align-self: end;
+  margin: 0 2vw max(7vh, env(safe-area-inset-bottom) + 48px); /* the plate that skips the scene is below */
+  font-size: clamp(62px, 8.4vw, 150px);
+  text-shadow:
+    0 6px 0 #2a0a1c,
+    0 0 14px var(--glow),
+    0 0 40px var(--glow);
+  animation: none;
+  rotate: -3deg;
+}
+.sign b {
+  display: inline-block;
+  margin: 0 0.12em;
+  animation: slam 0.4s cubic-bezier(0.1, 1.2, 0.3, 1) both;
+}
+.sign.cold {
+  color: #6d4a5c;
+  animation: neon 1.3s steps(1) infinite;
+}
+.sign.cold b {
+  animation: none;
+}
+@keyframes neon {
+  0%,
+  46%,
+  58% {
+    opacity: 0.25;
+  }
+  40%,
+  52%,
+  70% {
+    opacity: 1;
+  }
+}
+.sign b[hidden] {
+  display: none;
+}
+@keyframes slam {
+  from {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
 .shout.bad {
   color: #b9b1a6;
   text-shadow:
@@ -263,6 +309,13 @@
   .shout {
     animation: none;
     transform: rotate(-3deg);
+  }
+  .shout.sign {
+    transform: none;
+  }
+  .sign.cold,
+  .sign b {
+    animation: none;
   }
 }
 
