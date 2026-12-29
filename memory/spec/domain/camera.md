@@ -1,6 +1,6 @@
 # Camera
 
-Status: Active (2026-12-28)
+Status: Active (2026-12-29)
 
 What the lens does in the yard, in a conversation and in a scene.
 
@@ -13,6 +13,8 @@ Related documents:
 ## In the yard
 
 It follows Ded, looks slightly ahead of him, and shakes with weight. A step is one soft dip of a few millimetres, under a centimetre at a run, and never swings back: a bigger one that rang on was annoying within a minute of walking. When he takes something, there is a short close-up of the thing.
+
+At the left fence, from x = -15.2 to -17.2, the lens sits down and turns past Ded to the sun (`src/game/sunward.js`). Nowhere else in the yard is the sun in the frame. On every screen it has to be clear of the goal, and nobody may stand in front of Ded.
 
 ## Every shot
 

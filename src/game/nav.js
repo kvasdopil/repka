@@ -48,6 +48,11 @@ export class Nav {
       Math.min(H - 1, Math.max(0, Math.floor((z - Z0) / C))),
     ];
   }
+  /** The same spot, or the closest one that is still in the yard. */
+  inside(x, z) {
+    const h = C / 2;
+    return [Math.min(X1 - h, Math.max(X0 + h, x)), Math.min(Z1 - h, Math.max(Z0 + h, z))];
+  }
   point(i, j) {
     return [X0 + (i + 0.5) * C, Z0 + (j + 0.5) * C];
   }

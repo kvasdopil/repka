@@ -54,7 +54,7 @@ Related documents:
 
 ## Sound
 
-- The yard, the pull and the workout share a 76 BPM blues guitar and hip-hop pulse. The secret disco has its own faster beat. Raising the heat within a workout keeps the music in time.
+- The yard, the pull and the workout share a 76 BPM blues guitar and hip-hop pulse. The secret disco has its own faster beat, 128 BPM, and everybody hops to it. Raising the heat within a workout keeps the music in time.
 - Both languages use the same instrumental music and effects. Dialogue and shouts are text only. There are no voices, grunts or simulated speech.
 - A short impact marks a large caption. A miss sounds like a skid. Rep counts use the movement sound alone. Fast taps leave space for the beat.
 - [ADR 0012](../../adr/0012-recorded-audio.md) explains how to add a recording and keep the game playable from disk.

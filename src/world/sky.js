@@ -7,12 +7,32 @@ import { value2 } from "../materials/noise.js";
 
 const { mix, smoothstep, vec2, vec3 } = T;
 
+const R = 190,
+  /** How the painting hangs: radians across and up it, and where straight ahead and the horizon are in it. */
+  WIDE = 2.5,
+  AHEAD = 0.508,
+  TALL = 0.84,
+  BELOW = 0.13;
+
+/** Where a spot of the painting hangs in the world; `u` and `v` count from its lower left corner. */
+function hung(u, v) {
+  const a = (u - AHEAD) * WIDE,
+    e = v * TALL - BELOW;
+  return new THREE.Vector3(
+    Math.sin(a) * Math.cos(e),
+    Math.sin(e),
+    -Math.cos(a) * Math.cos(e),
+  ).multiplyScalar(R);
+}
+/** The painted sun. The sky does not travel with the lens, so this is a place and not a direction. */
+export const SUN = hung(0.247, 0.544);
+
 function skyColour(sunDir) {
   const r = T.positionGeometry.normalize().toConst(),
     m = r.dot(T.uniform(sunDir)).max(0).toConst(),
     uv = vec2(
-      T.atan(r.x, r.z.negate()).div(2.5).add(0.508),
-      r.y.clamp(-1, 1).asin().add(0.13).div(0.84),
+      T.atan(r.x, r.z.negate()).div(WIDE).add(AHEAD),
+      r.y.clamp(-1, 1).asin().add(BELOW).div(TALL),
     ).toConst(),
     pic = T.texture(texture("backdrop"), vec2(uv.x, uv.y.clamp(0.004, 0.996))).rgb.toConst(),
     q = r.xz.div(r.y.abs().add(0.22)).mul(1.5).add(G.time.mul(0.012)).toConst(),
@@ -36,7 +56,7 @@ function skyColour(sunDir) {
 export function buildSky(scene, sunDir) {
   const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false });
   m.colorNode = T.Fn(() => skyColour(sunDir))();
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(190, 48, 24), m);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 24), m);
   sky.frustumCulled = false;
   scene.add(sky);
   return sky;

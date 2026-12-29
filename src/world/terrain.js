@@ -13,6 +13,7 @@ export const SPOT = {
   sword: v(17.6, 0, 2.2),
   press: v(-7.2, 0, -2.9),
   fire: v(6.0, 0, 3.6),
+  tape: v(-14.9, 0, -2.9),
 };
 
 export const hash = (x, z) => {

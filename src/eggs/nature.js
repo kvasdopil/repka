@@ -1,5 +1,5 @@
 // Sun, mountain and pike.
-import * as THREE from "three";
+import { SUN } from "../world/sky.js";
 import { SPOT } from "../world/terrain.js";
 
 export function nature(g) {
@@ -7,16 +7,15 @@ export function nature(g) {
     gora = g.W.hot.gora,
     s0 = gora.scale.x,
     S = SPOT;
-  const far = (dir, d) => () => g.app.camera.position.clone().addScaledVector(dir, d);
   input.add({
     id: "sun",
     label: "Солнце",
     kind: "look",
     secret: true,
     back: 0.5,
-    at: far(new THREE.Vector3(-0.62, 0.3, -0.8).normalize(), 60),
-    h: 1,
-    r: 5,
+    at: SUN,
+    h: 0,
+    r: 19, // of which `back` leaves half, and that is the painted disc
     act: async () => {
       g.app.cinema.flash = 0.7;
       g.sound.ding(1);
