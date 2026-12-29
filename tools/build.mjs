@@ -39,16 +39,23 @@ fs.writeFileSync(
   sheets.map((n) => fs.readFileSync(path.join(css, `${n}.css`), "utf8")).join("\n"),
 );
 
-await build({
-  entryPoints: { lang: path.join(root, "src/lang/page.js"), game: path.join(root, "src/main.js") },
-  outdir: dist,
-  bundle: true,
-  minify: true,
-  format: "iife",
-  target: "es2022",
-  charset: "utf8",
-  logLevel: "warning",
+const bundle = (target, entryPoints) =>
+  build({
+    entryPoints,
+    outdir: dist,
+    bundle: true,
+    minify: true,
+    format: "iife",
+    target,
+    charset: "utf8",
+    logLevel: "warning",
+  });
+await bundle("es2022", {
+  lang: path.join(root, "src/lang/page.js"),
+  game: path.join(root, "src/main.js"),
 });
+// a browser that cannot read the game has to be able to say so
+await bundle("es2017", { early: path.join(root, "src/stats/page.js") });
 console.log(
   "game.js",
   size("game.js"),

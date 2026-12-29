@@ -1,6 +1,6 @@
 # Toolchain
 
-Status: Active (2026-12-28)
+Status: Active (2026-12-29)
 
 How sources become the page, and how the page gets online.
 
@@ -29,7 +29,7 @@ Related documents:
 
 ## What `dist/` holds
 
-`index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `lang.js` (English lines and the switch), `game.js`, `models.js` (packed bodies and recorded poses), `audio.js` (base64 MP3 clips from `audio/`), `art.js` (pictures that shaders read, as data URIs) and `img/` (pictures the page shows).
+`index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `early.js` ([statistics](statistics.md), written for older browsers), `lang.js` (English lines and the switch), `game.js`, `models.js` (packed bodies and recorded poses), `audio.js` (base64 MP3 clips from `audio/`), `art.js` (pictures that shaders read, as data URIs) and `img/` (pictures the page shows).
 
 - Pictures are repacked only when `art.js` is missing or `art` is named. After editing `art/src`, name it.
 - After Ded's skeleton changes, run `tools/motion.py` too: his recorded poses are made for one body, and so is the spare walk in `models/spare`. `tools/sculpt-all.sh` leaves Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok out; naming one of them brings the old sculpted body back.

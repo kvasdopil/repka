@@ -11,24 +11,25 @@ Related documents:
 
 ## Repository map
 
-| Folder                     | Holds                                                                                                       |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `src/engine`               | renderer, film look, skeleton, loading of models and textures, reduced motion                               |
-| `src/materials`, `src/kit` | our shaders: skin, hair, fur, surfaces, noise; particles, marks on the ground, shapes, random               |
-| `src/characters`           | how each person looks: size, eyes, hair, fur, leaves; the turnip's head in the bed                          |
-| `src/world`                | the yard: ground, grass, hut, barn, fence, iron, sky                                                        |
-| `src/game`                 | walking, running and jumping, camera, how talk is filmed, poses, clicks, clock, saving, statistics, warm-up |
-| `src/exercises`            | five exercises, one file each, the mini-games they share, and the stage they stand on                       |
-| `src/story`                | lines and the order of the tale: a file per person, entrances, a file per beat of the finale                |
-| `src/eggs`                 | ten easter eggs                                                                                             |
-| `src/lang`                 | the switch of languages and the English of every line                                                       |
-| `src/audio`                | Web Audio playback, mix and synthesis                                                                       |
-| `src/ui`, `src/styles`     | forged interface                                                                                            |
-| `src/studio`               | `index.html#view-ded`: one character on a turntable, for checking looks                                     |
-| `art`                      | picture sources (`src`), character sheets for people (`refs`) and the prompts that made them                |
-| `audio`                    | instrumental MP3 loops and sound effects                                                                    |
-| `models`                   | bodies and recorded poses, packed; `source` holds the generated meshes, not shipped                         |
-| `tools`                    | build, packers, headless driver, Blender (`sculpt`; `hero` for generated bodies), recorded poses            |
+| Folder                     | Holds                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `src/engine`               | renderer, film look, skeleton, loading of models and textures, reduced motion                    |
+| `src/materials`, `src/kit` | our shaders: skin, hair, fur, surfaces, noise; particles, marks on the ground, shapes, random    |
+| `src/characters`           | how each person looks: size, eyes, hair, fur, leaves; the turnip's head in the bed               |
+| `src/world`                | the yard: ground, grass, hut, barn, fence, iron, sky                                             |
+| `src/game`                 | walking, running and jumping, camera, how talk is filmed, poses, clicks, clock, saving, warm-up  |
+| `src/exercises`            | five exercises, one file each, the mini-games they share, and the stage they stand on            |
+| `src/story`                | lines and the order of the tale: a file per person, entrances, a file per beat of the finale     |
+| `src/eggs`                 | ten easter eggs                                                                                  |
+| `src/lang`                 | the switch of languages and the English of every line                                            |
+| `src/audio`                | Web Audio playback, mix and synthesis                                                            |
+| `src/ui`, `src/styles`     | forged interface                                                                                 |
+| `src/stats`                | what is counted and what broke; its `page.js` runs before the game                               |
+| `src/studio`               | `index.html#view-ded`: one character on a turntable, for checking looks                          |
+| `art`                      | picture sources (`src`), character sheets for people (`refs`) and the prompts that made them     |
+| `audio`                    | instrumental MP3 loops and sound effects                                                         |
+| `models`                   | bodies and recorded poses, packed; `source` holds the generated meshes, not shipped              |
+| `tools`                    | build, packers, headless driver, Blender (`sculpt`; `hero` for generated bodies), recorded poses |
 
 `dist/` (the built game) and `build/` (raw sculpts and audio working files) are never committed.
 

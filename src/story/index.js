@@ -4,8 +4,8 @@ import * as exercises from "../exercises/index.js";
 import { HOME } from "../game/cast.js";
 import { rewind } from "../game/rewind.js";
 import { forget, playing, restore, returning, saved } from "../game/save.js";
-import { count } from "../game/stats.js";
 import { put } from "../lang/index.js";
+import { count, ready } from "../stats/index.js";
 import { $ } from "../ui/ui.js";
 import { babka } from "./babka.js";
 import { finale } from "./finale.js";
@@ -73,6 +73,7 @@ export async function story(g) {
   g.nav.bake();
   g.cam.jump();
   globalThis.READY = true;
+  ready();
   const visit = await title(g);
   playing();
   g.startedAt = performance.now();

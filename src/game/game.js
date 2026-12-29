@@ -4,6 +4,7 @@ import { Decals } from "../kit/decals.js";
 import { Particles } from "../kit/particles.js";
 import { tr } from "../lang/index.js";
 import { G } from "../materials/globals.js";
+import { count } from "../stats/index.js";
 import { UI } from "../ui/ui.js";
 import { groundH } from "../world/terrain.js";
 import { CameraRig } from "./camera.js";
@@ -13,7 +14,6 @@ import { Fx } from "./fx.js";
 import { Input } from "./input.js";
 import { Nav } from "./nav.js";
 import { checkpoint, save } from "./save.js";
-import { count } from "./stats.js";
 import { Talk } from "./talk.js";
 
 export class Game {

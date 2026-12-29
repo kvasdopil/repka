@@ -26,4 +26,4 @@ Decisions:
 - [0013 The posing and the swagger are recorded, the steps are not](0013-poses-from-a-recording.md): Two motion capture clips, turned into our poses ahead of time. Read this before adding a recorded movement.
 - [0014 Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok are generated, then finished by code](0014-a-generated-hero.md): Tripo meshes, `tools/hero.sh`, pictures, what is stiff and what hangs. Read this before changing one of these bodies.
 - [0015 three's WebGPU renderer, its effects, our materials](0015-the-webgpu-renderer.md): WebGPU with WebGL 2 behind it, shaders in TSL, and what keeps the start fast. Read this before touching a shader, an effect or the warm-up.
-- [0016 Visits are counted by GoatCounter, without its script](0016-goatcounter-by-hand.md): A free service, no cookies, a dozen lines of ours. Read this before adding a counter or changing the service.
+- [0016 Visits are counted by GoatCounter, without its script](0016-goatcounter-by-hand.md): A free service, no cookies, a small script of ours, errors included. Read this before adding a counter or changing the service.
