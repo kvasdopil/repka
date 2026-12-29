@@ -23,7 +23,6 @@ Related documents:
 
 ## Seen, not repaired
 
-- **Zhuchka on the kennel** stands wider than its roof: from the side her hind paws are in the air. The sculpted body did the same.
 - **Ded's sideburns and the claws on his chest** show their large triangles when the camera is within a metre; the locks of fur cover the rest. A few white dots flicker at the corner of his mouth and under the brows.
 - **Gus's shoulder feathers** lift off with a dark edge when both his arms are up.
 - **Kolobok with both arms up** pulls the crust beside his face up into two walls. He only stands and rolls, so nobody sees it unless he flexes.
@@ -33,5 +32,5 @@ Related documents:
 
 ## Not decided
 
-- **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body and his walk have terms of their own: public, not for commercial use. The terms of Vnuchka's, Zhuchka's, Koshka's, Myshka's, Krot's, Repka's, Gus's and Kolobok's bodies, of the mole's armchair, of the rusty plate, of the kettlebells, of the mammoth bone, of the cheese, of the hut and of the boombox depend on the plan of the Tripo account they were made with, and nobody has looked that up ([ADR 0014](../adr/0014-a-generated-hero.md)).
+- **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body and his walk have terms of their own: public, not for commercial use. The terms of Vnuchka's, Zhuchka's, Koshka's, Myshka's, Krot's, Repka's, Gus's and Kolobok's bodies, of the mole's armchair, of the rusty plate, of the kettlebells, of the mammoth bone, of the cheese, of the hut, of the boombox, of the stump, of the well and of the kennel depend on the plan of the Tripo account they were made with, and nobody has looked that up ([ADR 0014](../adr/0014-a-generated-hero.md)).
 - **The bear on Ded's shoulder.** Its muzzle is a lump: the generator gave it no eyes and no teeth.

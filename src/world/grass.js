@@ -102,12 +102,14 @@ export function grass(scene, count) {
     if (Math.abs(x - SPOT.barn.x) < 3.4 && Math.abs(z - SPOT.barn.z) < 2.6) continue;
     const c = fbm2(x * 0.22 + 7, z * 0.22, 3),
       tall = sstep(0.42, 0.62, fbm2(x * 0.31, z * 0.31 + 9, 3)),
-      burrow = Math.exp(-((x - SPOT.stump.x) ** 2 + (z - SPOT.stump.z - 0.6) ** 2) * 0.1);
+      burrow = Math.exp(-((x - SPOT.stump.x) ** 2 + (z - SPOT.stump.z - 0.6) ** 2) * 0.1),
+      // a heavy dog lies before her kennel, or the grass would hide its door
+      trod = Math.exp(-((x - SPOT.kennel.x - 0.45) ** 2 + (z - SPOT.kennel.z - 0.75) ** 2) * 0.7);
     A.push(
       x,
       groundH(x, z) - 0.02,
       z,
-      rnd(0.1, 0.22) * (1 + tall * 1.5 + burrow * 1.3) * (z > 5.5 ? 1.35 : 1),
+      rnd(0.1, 0.22) * (1 + tall * 1.5 + burrow * 1.3) * (z > 5.5 ? 1.35 : 1) * (1 - 0.8 * trod),
     );
     B.push(
       rnd(0, 6.28),

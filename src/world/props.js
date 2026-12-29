@@ -132,44 +132,25 @@ const cup = () =>
     ),
   );
 
-function well() {
-  const g = new THREE.Group();
-  for (let i = 0; i < 4; i++)
-    for (let k = 0; k < 4; k++) {
-      const a = (k * Math.PI) / 2,
-        m = cyl(v(-0.52, 0, 0), v(0.52, 0, 0), 0.075, MAT.log);
-      const h = group(m);
-      h.position.set(Math.sin(a) * 0.42, 0.08 + i * 0.14 + (k % 2) * 0.07, Math.cos(a) * 0.42);
-      h.rotation.y = a;
-      g.add(h);
-    }
-  g.add(
+/** The generator left it hollow; the water is ours. Tarred logs under a roof are black from across the yard, so they are lifted. */
+async function well(h) {
+  const m = await thing("kolodec", { color: new THREE.Color(2.0, 1.9, 1.75) });
+  m.scale.setScalar(h);
+  return group(
+    m,
     mesh(
-      new THREE.CircleGeometry(0.4, 20).rotateX(-Math.PI / 2),
+      new THREE.PlaneGeometry(0.47 * h, 0.42 * h).rotateX(-Math.PI / 2),
       new THREE.MeshStandardMaterial({ color: 0x05080a, roughness: 0.06, metalness: 0.3 }),
-      [0, 0.42, 0],
+      [-0.015 * h, 0.27 * h, 0.01 * h],
     ),
   );
-  for (const x of [-1, 1]) g.add(cyl(v(x * 0.5, 0, 0), v(x * 0.5, 1.35, 0), 0.05, MAT.old));
-  g.add(cyl(v(-0.62, 1.1, 0), v(0.7, 1.1, 0), 0.06, MAT.old));
-  for (const s of [1, -1])
-    g.add(box(1.4, 0.04, 0.55, MAT.old, [0, 1.45, s * 0.22], [s * 0.6, 0, 0]));
-  return g;
 }
 
-function kennel() {
-  const g = group(
-    box(0.95, 0.62, 0.05, MAT.old, [0, 0.31, -0.5]),
-    box(0.05, 0.62, 1.0, MAT.old, [-0.46, 0.31, 0]),
-    box(0.05, 0.62, 1.0, MAT.old, [0.46, 0.31, 0]),
-    box(0.24, 0.62, 0.05, MAT.old, [-0.35, 0.31, 0.5]),
-    box(0.24, 0.62, 0.05, MAT.old, [0.35, 0.31, 0.5]),
-    box(0.95, 0.2, 0.05, MAT.old, [0, 0.62, 0.5]),
-  );
-  for (const s of [1, -1])
-    g.add(box(0.72, 0.05, 1.2, MAT.old, [s * 0.27, 0.86, 0], [0, 0, -s * 0.72]));
-  g.add(box(0.86, 0.6, 0.9, MAT.hole, [0, 0.3, 0]));
-  return g;
+/** Zhuchka has trampled its roof flat: in the push-ups she stands on it with all four paws. */
+async function kennel(h) {
+  const m = await thing("budka", { color: new THREE.Color(1.5, 1.42, 1.35) });
+  m.scale.setScalar(h);
+  return group(m);
 }
 
 function sign(lines) {
@@ -225,12 +206,16 @@ function rack() {
   return g;
 }
 
-/** A block to chop on, `h` high. */
-const stump = (h, r) =>
-  group(
-    cyl(v(0, -0.1, 0), v(0, h, 0), r, MAT.bark, r * 0.86),
-    mesh(new THREE.CylinderGeometry(r * 0.845, r * 0.845, 0.02, 28), MAT.end, [0, h + 0.005, 0]),
-  );
+/** Two of them stand in the yard: `h` high, `w` across the cut. */
+async function stumps() {
+  const m = await thing("pen"),
+    ACROSS = 1.14; // of one that is one unit high
+  return (h, w = h * ACROSS) => {
+    const o = m.clone();
+    o.scale.set(w / ACROSS, h, w / ACROSS);
+    return group(o);
+  };
+}
 
 export async function props(W, scene, rock) {
   MAT.clay = new THREE.MeshStandardMaterial({
@@ -241,18 +226,15 @@ export async function props(W, scene, rock) {
     color: new THREE.Color(0.82, 0.76, 0.64),
     roughness: 0.5,
   });
-  MAT.hole = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0.02, 0.012, 0.008),
-    roughness: 1,
-  });
   const P = (W.props = {}),
     loose = (W.loose = []),
-    S = SPOT;
+    S = SPOT,
+    stump = await stumps();
 
   P.bench = put(scene, bench(1.5, 0.34, 0.3), S.bench.x + 1.1, S.bench.z + 0.6, 0, 0.25);
-  P.stump = put(scene, stump(0.62, 0.42), S.stump.x, S.stump.z);
-  P.well = put(scene, well(), S.well.x, S.well.z + 1.4, 0, 0.3);
-  P.kennel = put(scene, kennel(), S.kennel.x + 0.9, S.kennel.z - 0.3, 0, -0.5);
+  P.stump = put(scene, stump(0.62), S.stump.x, S.stump.z);
+  P.well = put(scene, await well(1.65), S.well.x, S.well.z + 1.4, -0.03, 0.3);
+  P.kennel = put(scene, await kennel(1.05), S.kennel.x + 0.9, S.kennel.z - 0.3, -0.03, -0.5);
   P.rack = put(scene, rack(), S.press.x + 2.35, S.press.z - 1.3, 0, 0.1);
   P.bar = put(scene, barbell([], 3.4, 0.042), S.press.x + 1.5, S.press.z + 0.8, 0.06, 0.06);
 
@@ -270,7 +252,7 @@ export async function props(W, scene, rock) {
   // It looks a little to the left, or the low sun of the morning leaves its face black.
   const tape = await thing("magnitofon");
   tape.scale.setScalar(0.55);
-  put(scene, stump(0.4, 0.36), S.tape.x, S.tape.z);
+  put(scene, stump(0.4, 0.62), S.tape.x, S.tape.z);
   P.boombox = put(scene, group(tape), S.tape.x, S.tape.z, 0.41, -0.15);
 
   // quest things

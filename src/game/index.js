@@ -42,7 +42,7 @@ function solids(nav) {
     .circle(S.turnip.x, S.turnip.z, 1.15)
     .circle(S.stump.x, S.stump.z, 0.9)
     .circle(S.well.x, S.well.z + 1.4, 1.2)
-    .circle(S.kennel.x + 0.9, S.kennel.z - 0.3, 1.3)
+    .circle(S.kennel.x + 0.9, S.kennel.z - 0.3, 1.45)
     .circle(S.sword.x, S.sword.z, 1.25)
     .circle(S.bench.x + 1.1, S.bench.z + 0.6, 1.0)
     .box(S.press.x + 1.9, S.press.z - 0.3, 2.0, 1.3)

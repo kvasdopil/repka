@@ -8,6 +8,9 @@ import { balance, mash, reps, timing } from "./minigames.js";
 import { Stage } from "./stage.js";
 import { planet } from "./planet.js";
 
+/** How far towards his hips the dog stands, or her hind paws miss the roof. A share of the way from chest to hips. */
+const AFT = 0.15;
+
 export async function pushups(g) {
   const st = new Stage(g, 12.2, 1.0, -0.95).enter(),
     { d, r } = st,
@@ -51,18 +54,18 @@ export async function pushups(g) {
 
   // 2. passengers
   const stack = [];
-  const toss = (obj, up) => {
+  const toss = (obj, up, along) => {
     const from = obj.position.clone();
     return g.tween(0.6, (k) => {
-      obj.position.lerpVectors(from, back(up), k);
+      obj.position.lerpVectors(from, back(up, along), k);
       obj.position.y += Math.sin(k * Math.PI) * 1.4;
     });
   };
-  const jump = async (_, up) => {
+  const jump = async (_, up, along) => {
     const { rig } = dog;
     await during(g, dog, () => coil(rig), 0.3, 13);
     await leap(g, dog, {
-      to: () => back(up),
+      to: () => back(up, along),
       time: 0.8,
       high: 0.45,
       quick: 15,
@@ -70,10 +73,10 @@ export async function pushups(g) {
     });
     void settle(g, dog, coil(rig), rig.base());
   };
-  const board = async (obj, up, label, tag, come = toss) => {
+  const board = async (obj, up, label, tag, come = toss, along = 0) => {
     g.sound.whoosh(0.8);
-    await come(obj, up);
-    stack.push({ obj, up });
+    await come(obj, up, along);
+    stack.push({ obj, up, along });
     g.fx.impact(st.world(0, 0, 0.3), 0.6, 1.3);
     g.sound.clank(0.8, 0.8);
     ui.weight(label);
@@ -84,7 +87,7 @@ export async function pushups(g) {
   };
   st.each = () => {
     for (const s of stack) {
-      const p = back(s.up);
+      const p = back(s.up, s.along);
       s.obj.position.copy(p);
       s.obj.rotation.set(
         s.obj === dog.group ? 0 : 0.02 * Math.sin(g.t * 9),
@@ -95,17 +98,17 @@ export async function pushups(g) {
   };
   st.shot([-4.6, 1.1, 10.4], [0, 2.45, 0], 40);
   st.hell(2);
-  kennel.rotation.set(0, -0.95 + Math.PI, 0);
+  kennel.rotation.set(0, st.yaw, 0); // its door over his head, where the lens sees it
   await board(kennel, 0.02, "+ будка", "Будка!");
   dog.script = true;
   dog.to(dog.rig.base(), 0);
-  await board(dog.group, 1.02 * 1.0, "+ будка + Жучка", "Гав!", jump);
+  await board(dog.group, 0.98, "+ будка + Жучка", "Гав!", jump, AFT);
   const bells = [0, 1].map((i) => {
     const b = kettlebell(0.26 + i * 0.05, i ? "gold" : "iron");
     b.position.set(st.x + 3, st.y, st.z + 2);
     return st.add(b);
   });
-  await board(bells[1], 2.75, "+ гиря на Жучку", "И гирю!");
+  await board(bells[1], 2.71, "+ гиря на Жучку", "И гирю!", toss, AFT);
   await reps(g, "С пассажирами", "Плавно! На спине живые люди. Точнее, собака", {
     count: 3,
     up: 0.8,

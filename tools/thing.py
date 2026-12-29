@@ -62,7 +62,31 @@ def izba(c, s, x, y, z):
     c[:] = c * (1 + frame[..., None] * np.array([.12, -.3, -.3]))
 
 
-REPAIR = {"kreslo": kreslo, "disk": disk, "syr": syr, "izba": izba}
+def pen(c, s, x, y, z):
+    """No view shows the cut from above. It is drawn on its own, crack to the front, and laid on what is level."""
+    im = bpy.data.images.load(os.path.join(ROOT, "art", "refs", "pen-top.jpg"))
+    n = im.size[0]
+    px = np.empty(n * n * 4, np.float32)
+    im.pixels.foreach_get(px)
+    cut = px.reshape(n, n, 4)[..., :3]
+    seen = c.max(-1) > .02
+    high = seen & (y > .955)
+    wide = [np.percentile(abs(q[high]), 99.5) for q in (x, z)]
+    u, v = x / wide[0], z / wide[1]
+    k = (ss(.968, .984, y) * ss(1.02, .93, np.hypot(u, v)) * seen)[..., None]
+    at = lambda q: np.clip(((q * .47 + .5) * n).astype(int), 0, n - 1)  # without the rim of bark in the drawing
+    c[:] = c * (1 - k) + cut[at(-v), at(u)] * k
+    s[..., 1] = s[..., 1] * (1 - k[..., 0]) + .62 * k[..., 0]
+
+
+def budka(c, s, x, y, z):
+    """The hole came out as grey as a shut door. The gnawed frame in front of it is lighter and stays."""
+    k = ss(.225, .20, abs(x)) * ss(.56, .52, y) * (z > .1) * ss(.24, .14, c.max(-1))
+    c[:] = c * (1 - .88 * k[..., None])
+    s[..., 1] = s[..., 1] * (1 - k) + k
+
+
+REPAIR = {"kreslo": kreslo, "disk": disk, "syr": syr, "izba": izba, "pen": pen, "budka": budka}
 
 
 # --- the shape, where the three views did not say it: in the axes of the game, before anything is measured or baked
@@ -78,8 +102,8 @@ def slice_of(x, y, z):
 
 
 SHAPE = {"syr": slice_of}
-# what stands without its bottom: nobody drew it, and the game has its own there
-OPEN = {"izba"}
+# what stands without its bottom: nobody drew it, and either the game has its own there or nobody ever sees it
+OPEN = {"izba", "pen", "kolodec"}
 
 
 def alone(*all_, active):
