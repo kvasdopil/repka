@@ -4,14 +4,14 @@ export default {
   "{0}, {1} кг": "{0}, {1} kg",
   "Свой вес": "Bodyweight",
   "Ещё!!!": "One more!!!",
-  "Мимо!": "Missed!",
+  "Мимо!": "No rep!",
   "Не дышишь!": "Breathe!",
-  "Техника!": "Form!",
+  "Техника!": "Sloppy!",
   "Спину держи!": "Chest up!",
   "Где амплитуда?!": "Half rep!",
-  "Держи!": "Hold it!",
-  "Ровнее!": "Steady!",
-  "Кор! Где кор?!": "Core! Where's your core?!",
+  "Держи!": "Fight it!",
+  "Ровнее!": "Stay tight!",
+  "Кор! Где кор?!": "Brace! Brace!",
 
   // barbell
   "Блин овсяный": "Oat pancake",
@@ -21,13 +21,13 @@ export default {
   "Жёрнов с мельницы": "Millstone",
   "Масленичный, чугунный": "Pancake Day special, cast iron",
   "Блины мои. На чугуне, на опаре, на совесть. Вешай, пока гриф не заплачет.":
-    "My own pancakes. Made with iron, sourdough and pride. Load them till the bar weeps.",
+    "My own pancakes. Iron, sourdough, no mercy. Load them till the bar begs.",
   "Блины на гриф!": "Load the bar!",
-  "Дёргай!": "Rip it!",
+  "Дёргай!": "Grip and rip!",
   "Долби по экрану или пробелу, пока гриф не оторвётся":
     "Mash the screen or Space until the bar breaks off the floor",
   "Оторвал!": "Off the floor!",
-  "Жми!": "Press!",
+  "Жми!": "Drive!",
   "Жми, когда стрелка входит в раскалённую дугу": "Tap when the needle enters the red-hot arc",
   "Есть!": "Lockout!",
   "А теперь одной!": "Now one arm!",
@@ -51,7 +51,7 @@ export default {
   "Бревно!": "The log!",
   "Колени наружу. Зажми — вверх, отпусти — вниз": "Knees out. Hold to go up, let go to go down",
   "Дед, это несерьёзно. Возьми нормальный вес. Вон дом стоит, прохлаждается.":
-    "Grandpa, be serious. Put some real weight on. There's a whole house over there, slacking off.",
+    "Grandpa, my warm-ups are heavier. There's a whole house over there, skipping leg day.",
   "Изба!": "The house!",
   "Вставай с домом!": "Up with the house!",
   "Долби! Внутри, между прочим, печь": "Mash! There's a brick oven in there, by the way",
@@ -59,7 +59,7 @@ export default {
   "Пистолетик на цыпочках": "Pistol squat on tiptoe",
   "Не расплещи избу: зажимай левую или правую сторону":
     "Don't spill the house: hold the left or right side",
-  "Подкинь!": "Toss it!",
+  "Подкинь!": "Send it!",
   "Лови!": "Catch!",
   "Дом сейчас вернётся": "The house is on its way back",
   "Поймал!": "Caught it!",
@@ -128,7 +128,7 @@ export default {
   "Долби! Это всего лишь мышь": "Mash! It's only a mouse",
   "Та же рука, тот же пенёк. А пахнет почему-то праздником.":
     "Same arm, same stump. So why does it smell like a party?",
-  "Ты уже начал? Скажи, когда начнёшь.": "Have you started? Tell me when you do.",
+  "Ты уже начал? Скажи, когда начнёшь.": "Was that the warm-up? Tell me when you start.",
   "Ладно. Моя очередь.": "Right. My turn.",
   "Бам!": "Bam!",
   "Доставай сыр!": "Get the cheese!",
@@ -137,6 +137,7 @@ export default {
     "Is that… is that Maasdam? An aged one?.. No. Get a grip, you marshmallow. Get a gri-i-ip…",
   "Дави! Дави!": "Now! Pin her!",
   "Дожимай!": "Finish the pin!",
-  "Последние три процента. Самые дорогие в жизни": "The last three percent. Always the hardest",
+  "Последние три процента. Самые дорогие в жизни":
+    "The last three percent. The only ones that count",
   "Уложил!": "Pinned!",
 };

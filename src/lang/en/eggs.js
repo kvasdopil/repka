@@ -19,7 +19,7 @@ export default {
 
   "Гиря в камне": "Kettlebell in the stone",
   "Уже достал. Теперь она моя, а я, выходит, король.":
-    "Already pulled it out. So it's mine, and I suppose I'm king.",
+    "Already pulled it. No straps. So it's mine, and I suppose I'm king.",
   "Сидит крепко. «Кто достанет — тому и грядка». Рано мне.":
     "Stuck fast. “Whoso pulleth out this kettlebell shall rule the turnip patch.” Too soon for me.",
   "Не идёт. Тестостерона маловато. Надо четыре с половиной тысячи.":

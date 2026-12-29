@@ -4,13 +4,13 @@ export default {
   "Посадил дед репку.": "Once upon a time, Grandpa planted a turnip.",
   "Выросла репка большая-пребольшая. Плечи — во. Широчайшие — во. Ботва натуральная.":
     "And the turnip grew big, enormously big. Shoulders out to here. Lats out to there. And natty, right down to the leaves.",
-  "Ну что, корнеплод. Сегодня день спины.": "Well now, root vegetable. It's back day.",
+  "Ну что, корнеплод. Сегодня день спины.": "Listen up, root vegetable. It's back day.",
   "Подойди к репке и потяни её": "Go to the turnip and pull it",
   "Стал дед репку из земли тянуть. Тянет-потянет…":
     "So Grandpa took hold of the turnip. He pulled and he pulled…",
   "…вытянуть не может.": "…but he couldn't pull it out.",
   "Двести восемьдесят становой. А овощ не идёт.":
-    "I pull two-eighty for reps. And a vegetable won't budge.",
+    "I pull two-eighty for reps. And this vegetable is stapled to the floor.",
   "Понятно. Не хватает объёма. И людей.": "I see. Not enough volume. Or people.",
   "Кто у нас отвечает за базу?": "Who's got a solid base in this family?",
   Фундамент: "The house",
@@ -26,10 +26,11 @@ export default {
   // Grandma
   "Сначала репку пощупай. Потом приходи с выводами.":
     "Go and feel that turnip first. Then come back with your findings.",
-  "Бабка! Репка не идёт. Становись за мной.": "Grandma! The turnip won't budge. Get behind me.",
+  "Бабка! Репка не идёт. Становись за мной.":
+    "Grandma! The turnip won't break the floor. Get behind me.",
   "За тобой? Дед, за тобой только сквозняк стоит.":
     "Behind you? The only thing standing behind you is a draught.",
-  "Ты когда последний раз базу делал?": "When did you last train compounds?",
+  "Ты когда последний раз базу делал?": "When did you last hit heavy compounds?",
   "В понедельник": "On Monday",
   "При Рюриковичах": "Under the Vikings",
   "Что такое база?": "What's a compound?",
@@ -42,7 +43,7 @@ export default {
   "Вот гриф. Вот блины. Сорок кило, восемьдесят и дальше по рецепту. Поднимешь — встану за тобой.":
     "Here's the bar. Here are the pancakes. Forty kilos, eighty, then follow the recipe. Lift it and I'll stand behind you.",
   "…Одной рукой. На шпагате. Ну, для разминки сойдёт.":
-    "…One-handed. In the splits. Well, it'll do for a warm-up.",
+    "…One-handed. In the splits. Cute. That's you warmed up.",
   "Для какой ещё разминки?!": "A warm-up for what?!",
   "Для той, что перед репкой. Держись, старый. Был за тобой сквозняк, теперь — несущая стена.":
     "For the turnip. Hold on, old man. You had a draught behind you. Now you've got a load-bearing wall.",
@@ -54,7 +55,7 @@ export default {
 
   // Granddaughter
   "Я после Бабки. У нас очередь по весу.": "I go after Grandma. We queue by weight.",
-  "Внучка, пойдём репку тянуть.": "Come on, kiddo. Let's pull the turnip.",
+  "Внучка, пойдём репку тянуть.": "Kiddo, heavy pull today. It's a turnip.",
   "Дед, у меня вообще-то сессия. Силовая.": "Grandpa, it's exam week. I'm training to failure.",
   "И без магнезии я ни за что не хватаюсь. Руки скользят от ответственности.":
     "And I don't grip anything without chalk. Responsibility makes my palms sweat.",
@@ -68,15 +69,15 @@ export default {
   "О, моя. Мелкий помол, горный сбор, послевкусие турника.":
     "Oh, that's mine. Fine grind, mountain-grown, with a finish of pull-up bar.",
   "Но за спасибо я в цепь не встаю. Ты приседаешь, я считаю.":
-    "But I don't join a chain for a thank-you. You squat, I count.",
+    "But a thank-you won't get me in the chain. Quads will. You squat, I count.",
   "Что на плечи?": "What's going on your back?",
   Коромысло: "A water yoke",
   Бревно: "The log",
   Избу: "The house",
-  "Им начнём. Закончим не им.": "We'll start with that. We won't finish with it.",
+  "Им начнём. Закончим не им.": "That's your warm-up. It gets worse.",
   "Бревно будет. На второе.": "You'll get your log. As a main course.",
   "Ипотеку, значит. Уважаю. Но сперва разогреемся.":
-    "A mortgage, then. Respect. But first we warm up.",
+    "Squatting a house. Illegal in most places. Respect. But first we warm up.",
   "Глубина есть. Печь не расплескал. Засчитано.":
     "Good depth. Didn't spill the oven. Three white lights.",
   "Там Бабкины банки внутри были.": "Grandma's pickle jars were in there.",
@@ -85,7 +86,7 @@ export default {
   "Внучка за бабку, бабка за дедку, дедка за репку. Тянут-потянут…":
     "Granddaughter pulls Grandma, Grandma pulls Grandpa, Grandpa pulls the turnip. They pull and they pull…",
   "…вытянуть не могут. Зато какая спина у всех.":
-    "…but they can't pull it out. Gorgeous backs all round, though.",
+    "…but they can't pull it out. Backs like barn doors, though, every one of them.",
   "Позови Жучку: она у будки справа": "Call Bug the dog: she's by the doghouse on the right",
 
   // Bug, whose Russian name is a small beetle and whose neck is not
@@ -170,12 +171,12 @@ export default {
   "Забери сыр у амбара и вызови Мышку на реванш":
     "Take the cheese from the barn and challenge Mouse to a rematch",
   "Реванш? Рука зажила? Приходи подготовленным.":
-    "A rematch? Has the arm healed? Come back prepared.",
+    "A rematch? Did the tendons grow back? Come prepared.",
   "Реванш.": "Rematch.",
   "Чем это пахнет?": "What's that smell?",
   "Техникой.": "Technique.",
   "Нечестно. Но вкусно.": "Unfair. But tasty.",
-  "Идём. Сделаем последний повтор.": "Come on. Let's do that last rep.",
+  "Идём. Сделаем последний повтор.": "Come on. Let's grind out that last rep.",
   "Мышка за кошку, кошка за Жучку, Жучка за внучку, внучка за бабку, бабка за дедку, дедка за репку…":
     "Mouse pulls Cat, Cat pulls Bug, Bug pulls Granddaughter, she pulls Grandma, Grandma pulls Grandpa, Grandpa pulls the turnip…",
   "Репка пошла! …И встала. Как будто снизу кто-то держит.":
@@ -241,7 +242,7 @@ export default {
     "The rest are holding the cup. Pinky out. We live underground, but we're not savages.",
   "С чабрецом. И с люстрой, если ещё раз дёрнете.":
     "Thyme. And chandelier, if you yank it once more.",
-  "Мужик, отпусти. Нас там шестеро.": "Let go, man. There are six of us up there.",
+  "Мужик, отпусти. Нас там шестеро.": "Let go, big man. There are six of us up there.",
   "Я заметил. Штукатурка сыплется. Вшестером, а спины круглые.":
     "I noticed. My plaster's coming down. Six of you, and not one neutral spine.",
   "Уговор такой. Вытянете чисто, без рывков, — ваша. Прольёте чай — обижусь.":
@@ -294,7 +295,7 @@ export default {
   "Раунд первый!": "Round one!",
   "Жим бабкин, стоя": "Grandma's strict press",
   "Жми в раскалённой дуге. Тесто ждать не будет": "Tap in the red-hot arc. Dough waits for no one",
-  "Гантелька!": "Cute dumbbell!",
+  "Гантелька!": "Light weight!",
   "Ровнее держи. Тесто осядет.": "Hold it level. You'll sink my dough.",
   "Теперь ноги. Жучка, на ручки. Будешь отягощением.":
     "Legs next. Bug, up you come. You're the load.",
@@ -304,7 +305,7 @@ export default {
   "Присед с собакой": "Dog squat",
   "Зажми — вверх, отпусти — вниз. Отягощение виляет хвостом":
     "Hold to go up, let go to go down. The load is wagging its tail",
-  "До земли!": "Below parallel!",
+  "До земли!": "Arse to grass!",
   "Снизу стучат. А снизу живу я.": "Someone's banging from downstairs. Downstairs is me.",
   "Кто третий? Не вижу.": "Who's third? I don't see anybody.",
   "Под ноги смотри.": "Watch your step.",
@@ -322,7 +323,7 @@ export default {
   "Как тянули, так и встанем. Только вверх.": "We'll line up the way we pulled. Only upwards.",
   "Бабка на дедке, внучка на бабке, Жучка на внучке, кошка на Жучке, мышка на кошке. Встают-встают — встать не могут.":
     "Grandma on Grandpa, Granddaughter on Grandma, Bug on Granddaughter, Cat on Bug, Mouse on Cat. They rise and they rise, and they can't rise up.",
-  "Вставай, дед!": "Stand up, Grandpa!",
+  "Вставай, дед!": "Up! Up! Up!",
   "Долби! На тебе вся семья": "Mash! The whole family is on you",
   "Встал!": "He's up!",
   "Держи семью!": "Hold the family!",
