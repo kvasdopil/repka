@@ -1,6 +1,6 @@
 # Look and feel
 
-Status: Active (2026-12-28)
+Status: Active (2026-12-29)
 
 What "hellish brutality" means here.
 
@@ -54,7 +54,8 @@ Related documents:
 
 ## Sound
 
-- The yard, the pull and the workout share a 76 BPM blues guitar and hip-hop pulse. The secret disco has its own faster beat, 128 BPM, and everybody hops to it. Raising the heat within a workout keeps the music in time.
+- The yard, the pull and the workout share a 76 BPM blues guitar and hip-hop pulse. Raising the heat within a workout keeps the music in time.
+- The secret disco starts straight on the beat with a 128 BPM hardbass loop. Everybody hops to it, and the lights follow the beat.
 - Both languages use the same instrumental music and effects. Dialogue and shouts are text only. There are no voices, grunts or simulated speech.
 - A short impact marks a large caption. A miss sounds like a skid. Rep counts use the movement sound alone. Fast taps leave space for the beat.
 - [ADR 0012](../../adr/0012-recorded-audio.md) explains how to add a recording and keep the game playable from disk.
