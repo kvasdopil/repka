@@ -174,8 +174,8 @@ export class UI {
     box.classList.toggle("all", !!all);
     // what hangs there already, the frame of the screen included
     const put = all
-      ? [$("goalbox"), $("test"), $("team"), ...$("tools").children].map((e) =>
-          e.getBoundingClientRect(),
+      ? [$("goalbox"), $("test"), $("team"), ...$("inv").children, ...$("tools").children].map(
+          (e) => e.getBoundingClientRect(),
         )
       : [];
     [...box.children].forEach((d, i) => {
