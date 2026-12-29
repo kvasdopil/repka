@@ -266,11 +266,12 @@ export async function props(W, scene, rock) {
   P.sword.position.set(S.sword.x, P.stone.position.y + 0.2, S.sword.z);
   scene.add(P.sword);
 
-  // the music of the yard does not catch the eye: small, in the shade of the eaves, on a block that keeps it above the grass
+  // the music of the yard does not catch the eye: small, in the shade of the eaves, on a block that keeps it above the grass.
+  // It looks a little to the left, or the low sun of the morning leaves its face black.
   const tape = await thing("magnitofon");
   tape.scale.setScalar(0.55);
   put(scene, stump(0.4, 0.36), S.tape.x, S.tape.z);
-  P.boombox = put(scene, group(tape), S.tape.x, S.tape.z, 0.41, 0.2);
+  P.boombox = put(scene, group(tape), S.tape.x, S.tape.z, 0.41, -0.15);
 
   // quest things
   P.bone = put(scene, await bone(1.3), 10.2, 2.9, 0.3, -0.15);

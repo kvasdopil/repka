@@ -9,17 +9,20 @@ import { SHAPE } from "../game/travel.js";
 import { kettlebell } from "../world/iron.js";
 import { SPOT } from "../world/terrain.js";
 import { passes, title } from "./clip.js";
+import { DROP, Opening } from "./opening.js";
 import { hit, Solos } from "./solo.js";
 import { Spotlights } from "./spotlights.js";
 import { EVENING } from "../world/daytime.js";
 
-// The song is played as it is, so the show is cut to it: the end of a chorus, the goose calls everybody by name, a stretch
-// without a voice for the dances, «Тянем-потянем» for the ring, and the name of the show, shouted, over the last picture.
-const BEAT = 60 / 145.5, // of the track
-  CALLS = 8, // the beat of the first name
-  CROWD = 32, // beats, before the first of them dances alone
+// The song is played as it is, so the show is cut to it: twelve bars without a bass, a chorus, the goose calls everybody by
+// name, a stretch without a voice for the dances, «Тянем-потянем» for the ring, and the name of the show, shouted, over the
+// last picture.
+const BEAT = 60 / 145.25, // of the track
+  CALLS = 80, // the beat of the first name
+  CROWD = 104, // beats, before the first of them dances alone
   HOPS = 4, // one way; a hop takes two beats
   STEP = (Math.PI * 2) / 15,
+  SUN = 0.22, // what is left of it, or nobody would see the lamps
   BACK = HOPS * 2,
   RINGS = HOPS * 4, // beats, there and back
   /** From the front to the right and round: the small ones in front, the mountains behind. */
@@ -98,10 +101,12 @@ export async function dance(g) {
     const [x, z] = places[a.name];
     return out.set(mid.x + x, g.h(mid.x + x, mid.z + z), mid.z + z);
   };
+  const opening = new Opening(g, mid, solos, (a) => row(a, new THREE.Vector3()));
   /** What they do: the same thing until the next cut. */
   const part = (beat) =>
     beat < CROWD ? "crowd" : beat < solos.end ? solos.now(beat) : beat < POSE ? "ring" : "pose";
-  let act;
+  let act,
+    landed = false;
   /** One frame of the dance for all of them. */
   const step = (dt, beat) => {
     const last = act;
@@ -109,7 +114,11 @@ export async function dance(g) {
     const cut = act !== last, // the lens is somewhere else already, and nobody sees them jump into place
       posing = act === "pose",
       own =
-        act === "crowd" ? (a) => solos.crowd(a, row(a, spot), beat) : (a) => solos.place(a, beat),
+        act !== "crowd"
+          ? (a) => solos.place(a, beat)
+          : beat < opening.end
+            ? (a) => opening.place(a, row(a, spot), beat)
+            : (a) => solos.crowd(a, row(a, spot), beat),
       b = beat - solos.end, // of the ring
       hop = Math.floor(b / 2),
       u = b / 2 - hop;
@@ -206,17 +215,37 @@ export async function dance(g) {
     bell.rotation.y = beat * 0.12;
     const alone = beat >= CROWD && beat < solos.end,
       called = calls.find((s) => beat >= s.from && beat < s.to);
-    rig.update(
-      beat,
-      (calm.matches ? 0.8 : 0.62 + 0.38 * kick) * cam.shot.lamps,
-      alone ? solos.at : called ? row(called.a, spot) : mid,
-      alone || called ? 0.6 : 1,
-    );
+    const dawn = opening.dawn(beat);
+    fx.sun = SUN * dawn;
+    L.exposure = was.lit * dawn;
+    const burn = (calm.matches ? 0.8 : 0.62 + 0.38 * kick) * cam.shot.lamps;
+    if (beat < DROP) {
+      const { power, on, wide } = opening.light(beat);
+      rig.update(
+        beat,
+        power.map((x) => (x * burn) / dawn), // the picture is dark, the lamps are not
+        on,
+        wide,
+      );
+    } else
+      rig.update(
+        beat,
+        burn,
+        alone ? solos.at : called ? row(called.a, spot) : mid,
+        alone || called ? 0.6 : 1,
+      );
+    if (dt && beat >= opening.end && !landed) {
+      landed = true;
+      for (const a of people)
+        g.particles.dust(row(a, spot), 4 + Math.round(a.scale * 4), 0.5 * a.scale);
+      cam.shake(0.5);
+      fx.hop(mid, 1.8);
+    }
     if (dt) name.update(beat, kick);
     fx.clear(alone ? solos.lawn : mid, alone ? 6.5 : R + 2.2);
   };
   const cut = passes(g, mid, BEAT, solos, calls, (a) => row(a, new THREE.Vector3()), POSE),
-    name = title(g, END);
+    name = title(g, DROP, END);
   let enough = false;
   const settle = g.ui.skip(() => (enough = true));
   try {
@@ -227,7 +256,7 @@ export async function dance(g) {
     app.scene.add(rig.group, bell);
     app.lamps.shine(rig.lights);
     if (g.day.hour < EVENING) g.day.stage(EVENING); // by daylight nobody would see the beams
-    fx.sun = 0.22;
+    was.lit = L.exposure;
     L.dust = 0.002;
     cut(0);
     step(0, 0);
@@ -236,11 +265,15 @@ export async function dance(g) {
     await Promise.all([...jobs, g.wait(0.5)]);
     cam.age = 0; // the first pass waited for the lamps as well
     sound.set("disco"); // from its first beat, which is the one they hop to
-    C.flash = 0.35;
-    C.fade = 1;
+    let dark = true;
     await g.clock.loop((dt, t) => {
       // a slow phone stretches the time of the game, never the song, and the song calls people by name
       const beat = Math.max(t, sound.time) / BEAT;
+      C.fade = Math.min(1, beat / 3); // first one hears him, and then one sees him
+      if (dark && beat >= DROP) {
+        dark = false;
+        C.flash = 0.35;
+      }
       cut(beat);
       step(dt, beat);
       return enough || beat >= END;

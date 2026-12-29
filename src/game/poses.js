@@ -405,6 +405,31 @@ export function split(r, k, { by = 0.25, tilt = 0 } = {}) {
   return r.grip(p, "R", raised(r, p), [1, tilt, 0], [0, 1, 0]);
 }
 
+/** Down on the haunches with the elbows on the knees: how one waits by the front door. `k` 0 to 1 is how low the head goes. */
+export const haunches = (r, k = 0) => {
+  const { hips: h, footL: f } = r.rest;
+  if (r.quad)
+    return r.over(r.base(), {
+      hip: [0, h.y * (0.68 - 0.04 * k), -0.08],
+      head: [0.1 + 0.2 * k, 0, 0],
+    });
+  return r.over(stand(r), {
+    hip: [0, h.y * (0.45 - 0.05 * k), -0.16],
+    hipR: [0.2, 0, 0],
+    spine: [0.24 + 0.06 * k, 0, 0],
+    chest: [0.14, 0, 0],
+    neck: [-0.16, 0, 0],
+    head: [-0.22 + 0.24 * k, 0, 0],
+    hB: [0.1, h.y * 0.62, 0.62],
+    eB: [1, -0.2, 0.1],
+    fB: [f.x + 0.14, f.y, 0.06],
+    tB: [0, 0.5, 0],
+    kB: [0.85, 0, 1],
+    shrug: 0.4,
+    fist: 0.6,
+  });
+};
+
 /**
  * Something on the shoulders. depth 0 standing, 1 below parallel. What is too thick to lie on the neck lies behind the
  * head: `thick` is its radius and `behind` its middle, a point of the rest stance that moves with the chest.

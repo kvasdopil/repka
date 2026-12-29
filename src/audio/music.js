@@ -28,7 +28,7 @@ export class Music {
   chew(name) {
     if (!this.c) return;
     const t = this.c.currentTime,
-      clip = this.playClip(name, 0.6);
+      clip = this.playClip(name, 1); // it starts quietly
     this.track?.gain.setTargetAtTime(0.1, t, 0.05);
     if (!clip) return;
     const rate = clip.source.playbackRate;

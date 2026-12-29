@@ -32,7 +32,7 @@ const swing = (b) => Math.sin((PI / 2) * Math.cos(PI * b)),
  * The dances: `b` beats after the first, of `n`. A pose, and how the body moves as a whole: `up` and `side` in his own
  * sizes, `turn` and `pitch` in radians.
  */
-const DANCE = {
+export const DANCE = {
   /** Hardbass: from foot to foot, the fists pump, the beak pecks. */
   gus(r, b) {
     const c = swing(b),
@@ -56,20 +56,26 @@ const DANCE = {
       }),
     };
   },
-  /** The floss: straight arms go one way, the hips the other. */
+  /**
+   * The floss: the arms go one way, the hips the other. The arm that crosses goes round the body, before it or behind it,
+   * and changes over only out on its own side, where nothing is in its way.
+   */
   vnuchka(r, b) {
     const c = swing(b),
-      front = swing(b / 2 + 0.25),
-      { armL: a, footL: f, hips: h } = r.rest;
+      { armL: a, footL: f, hips: h } = r.rest,
+      hand = (x, out, turn) => {
+        const z = Math.sin((PI / 2) * Math.sin((PI / 2) * turn));
+        return [x * mix(-0.06, a.x + 0.36, out), a.y - 0.5, z * (z > 0 ? 0.5 : 0.36)];
+      };
     return {
       p: r.over(P.stand(r), {
         hip: [-0.13 * c, h.y - 0.05, 0],
         hipR: [0, 0, 0.14 * c],
         chest: [0, 0, -0.1 * c],
         head: [0, 0, 0.08 * c],
-        hL: [0.12 + 0.44 * c, a.y - 0.5, 0.34 * front],
-        hR: [-0.12 + 0.44 * c, a.y - 0.5, -0.34 * front],
-        eB: [0.6, 0, -1],
+        hL: hand(1, 0.5 + 0.5 * c, b),
+        hR: hand(-1, 0.5 - 0.5 * c, b - 1),
+        eB: [1, 0, -0.4],
         fB: [f.x + 0.08, f.y, f.z],
         fist: 1,
       }),
@@ -168,7 +174,9 @@ const DANCE = {
       { armL: a, footL: f, hips: h } = r.rest,
       low = mix(h.y, h.y * 0.46 + 0.1 * off(b), ease(b * 3)),
       down = h.y - low,
-      foot = (s, k) => [s * (f.x + 0.08 + 0.3 * k), f.y + 0.26 * k, mix(0, 0.56, k)]; // out to the side, or from the front nobody sees it
+      kick = [Math.max(0, c), Math.max(0, -c)],
+      foot = (s, k) => [s * (f.x + 0.08 + 0.3 * k), f.y + 0.26 * k, mix(0, 0.56, k)], // out to the side, or from the front nobody sees it
+      toes = (s, k) => [-1.25 * k, s * 0.35, 0]; // he kicks with the heel, and the toes look up
     return {
       p: r.over(P.stand(r), {
         hip: [0, low, -0.14],
@@ -177,8 +185,10 @@ const DANCE = {
         hL: [-0.14, a.y - down - 0.26, 0.44],
         hR: [0.14, a.y - down - 0.2, 0.48],
         eB: [1, 0.15, 0.3],
-        fL: foot(1, Math.max(0, c)),
-        fR: foot(-1, Math.max(0, -c)),
+        fL: foot(1, kick[0]),
+        fR: foot(-1, kick[1]),
+        tL: toes(1, kick[0]),
+        tR: toes(-1, kick[1]),
         kB: [0.8, 0, 1],
         shrug: 0.3,
         fist: 0.6,

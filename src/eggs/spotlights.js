@@ -81,18 +81,24 @@ export class Spotlights {
     return this.lamps.map((l) => l.light);
   }
 
-  /** Every bar the colours move on by one lamp. `power` 0 to 1 is how hard they burn, `wide` how far from `on` they stray. */
+  /**
+   * Every bar the colours move on by one lamp. `power` 0 to 1 is how hard they burn, `on` what they light, both for all of
+   * them or a list with one for each; `wide` is how far from it they stray.
+   */
   update(beat, power, on = this.at, wide = 1) {
-    const down = new THREE.Vector3(0, -1, 0),
+    const own = (x, i) => (Array.isArray(x) ? x[i] : x),
+      down = new THREE.Vector3(0, -1, 0),
       up = new THREE.Vector3(0, 1, 0),
       way = new THREE.Vector3();
     this.lamps.forEach(({ light, beam, head, glass }, i) => {
       const a = beat * 0.39 + i * 1.7,
-        c = COLOURS[(i + Math.floor(beat / 4)) % COLOURS.length];
+        c = COLOURS[(i + Math.floor(beat / 4)) % COLOURS.length],
+        at = own(on, i),
+        burn = own(power, i);
       light.target.position.set(
-        on.x + Math.sin(a) * 2.3 * wide,
-        on.y + 0.6,
-        on.z + Math.cos(a * 1.31) * 1.9 * wide,
+        at.x + Math.sin(a) * 2.3 * wide,
+        at.y + 0.6,
+        at.z + Math.cos(a * 1.31) * 1.9 * wide,
       );
       for (const o of [light, light.target]) o.updateMatrixWorld();
       way.copy(light.target.position).sub(light.position);
@@ -102,9 +108,9 @@ export class Spotlights {
       beam.scale.setScalar(far);
       head.quaternion.setFromUnitVectors(up, way);
       light.color.copy(c);
-      light.intensity = 190 * power;
-      beam.material.userData.colour.copy(c).multiplyScalar(0.5 * power);
-      glass.material.color.copy(c).multiplyScalar(9 * power);
+      light.intensity = 190 * burn;
+      beam.material.userData.colour.copy(c).multiplyScalar(0.5 * burn);
+      glass.material.color.copy(c).multiplyScalar(9 * burn);
     });
   }
 }

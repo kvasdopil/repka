@@ -36,7 +36,8 @@ export function disco(g) {
     at: () => g.W.props.boombox.position,
     h: 0.5,
     r: 0.45,
-    go: [S.x - 1.2, S.z + 0.4, Math.PI / 2 + 0.3],
+    // a step behind it: the sun of the morning is low, and from the front he would stand in its light
+    go: [S.x - 1.19, S.z - 0.43, Math.PI / 2 - 0.37],
     act: async () => {
       if (!n++ && !g.eggs?.has("disco")) return chewed(g);
       await thump(g);

@@ -3,6 +3,7 @@
 import { calm } from "../engine/calm.js";
 import { clamp } from "../engine/rig.js";
 import { SHAPE } from "../game/travel.js";
+import { DROP } from "./opening.js";
 import { tr } from "../lang/index.js";
 import { el } from "../ui/ui.js";
 
@@ -46,6 +47,9 @@ const GLOW = ["#ff2f8a", "#2f9dff", "#ffa81c", "#3dff5a"],
     [[0.5, 1.9, 0.5, 0.66, 40, 0.1], [0.24, 1.15, 0.62, 0.8, 38, -0.04], SHAPE.whip],
     [[-0.5, 1.9, 0.5, 0.66, 40, -0.1], [-0.24, 1.15, 0.62, 0.8, 38, 0.04], SHAPE.whip],
   ],
+  /** The first two of the opening, slowly: the goose out of the dark, and Ded from below when the song calls him. */
+  WAKE = [[0.5, 2.7, 0.62, 0.6, 38, 0.05], [0.12, 1.5, 0.66, 0.72, 36, 0], SHAPE.even],
+  SWING = [[0.17, 1.14, 0.26, 0.6, 52, -0.06], [0.04, 0.88, 0.36, 0.61, 50, 0.02], SHAPE.even],
   /** She stands behind the others and dances with an arm before her chin: the lens goes in between them, as high as her eyes. */
   CALL_KOSHKA = [[-0.1, 1.35, 0.8, 0.74, 46, -0.1], [-0.2, 0.85, 1, 0.86, 44, 0.04], SHAPE.whip];
 
@@ -124,6 +128,44 @@ export function passes(g, mid, second, solos, calls, row, pose) {
             [[-1.4, 9.4, 1.7], [0, 0.6, -0.2], 46],
           ],
         ],
+    /** Of the opening: along the first row while they join, all of them, down with them when they sit, and there they jump. */
+    early = upright
+      ? [
+          [
+            [[3.4, 1.5, 8.6], [1.6, 1.3, 0], 52],
+            [[-3, 1.3, 8.2], [-1.6, 1.3, 0], 52],
+          ],
+          [
+            [[1.4, 2.2, 15], [0, 1.7, 0], 50],
+            [[0.3, 1.7, 12], [0, 1.7, 0], 50],
+          ],
+          [
+            [[-0.8, 2.6, 11], [0, 1.6, 0], 50],
+            [[0, 0.8, 9], [0, 1.3, 0], 50],
+          ],
+          [
+            [[0, 0.8, 9], [0, 1.3, 0], 50],
+            [[0, 0.7, 10], [0, 2.1, 0], 54],
+          ],
+        ]
+      : [
+          [
+            [[4.4, 1.4, 6.6], [2, 1.3, 0], 40],
+            [[-3.6, 1.2, 6.2], [-1.8, 1.3, 0], 40],
+          ],
+          [
+            [[1.6, 2.4, 10.6], [0, 1.6, 0], 40],
+            [[0.4, 1.7, 8.6], [0, 1.6, 0], 40],
+          ],
+          [
+            [[-1, 2.6, 8.4], [0, 1.5, 0], 40],
+            [[0, 0.8, 7], [0, 1.3, 0], 44],
+          ],
+          [
+            [[0, 0.8, 7], [0, 1.3, 0], 44],
+            [[0, 0.7, 7.6], [0, 1.9, 0], 48],
+          ],
+        ],
     family = upright
       ? [
           [
@@ -145,21 +187,32 @@ export function passes(g, mid, second, solos, calls, row, pose) {
             [[0, 1.7, 9.6], [0, 2.1, 0], 40],
           ],
         ];
-  const list = [
-    [0, () => fly(8, ...crane)],
-    ...calls.map(({ a, from, to }, i) => [
-      from,
-      () => near(a, row(a), to - from, a === g.cast.koshka ? CALL_KOSHKA : CALL[i % 2], 1.8),
-    ]),
-    [calls.at(-1).to, () => fly(8, ...family[0].toReversed())],
-    ...solos.list.flatMap(({ a, from }) =>
-      SOLO[a.name].map((pass, k) => [from + k * 4, () => near(a, solos.at, 4, pass)]),
-    ),
-    [solos.end, () => fly(8, ...grass)],
-    [solos.end + 8, () => fly(8, ...above, { lamps: 0.4 })],
-    [pose, () => fly(8, ...family[0])],
-    [pose + 8, () => fly(8, ...family[1], { shape: SHAPE.settle, key: 3.4 })],
-  ];
+  const { gus, ded } = g.cast,
+    list = [
+      // the opening gets nearer to nobody in a hurry
+      [0, () => near(gus, row(gus), 8, WAKE)],
+      [8, () => fly(16, ...early[0])],
+      [24, () => near(ded, row(ded), 8, SWING)],
+      [32, () => fly(8, ...early[1])],
+      [40, () => fly(8, ...early[2], { shape: SHAPE.settle })],
+      [DROP, () => fly(2, ...early[3], { shape: SHAPE.whip })], // the same lens: one sees them jump
+      [DROP + 2, () => fly(6, ...crane)],
+      [DROP + 8, () => fly(8, ...grass.toReversed())],
+      [DROP + 16, () => fly(8, ...above, { lamps: 0.4 })],
+      [DROP + 24, () => fly(8, ...family[1].toReversed())],
+      ...calls.map(({ a, from, to }, i) => [
+        from,
+        () => near(a, row(a), to - from, a === g.cast.koshka ? CALL_KOSHKA : CALL[i % 2], 1.8),
+      ]),
+      [calls.at(-1).to, () => fly(8, ...family[0].toReversed())],
+      ...solos.list.flatMap(({ a, from }) =>
+        SOLO[a.name].map((pass, k) => [from + k * 4, () => near(a, solos.at, 4, pass)]),
+      ),
+      [solos.end, () => fly(8, ...grass)],
+      [solos.end + 8, () => fly(8, ...above, { lamps: 0.4 })],
+      [pose, () => fly(8, ...family[0])],
+      [pose + 8, () => fly(8, ...family[1], { shape: SHAPE.settle, key: 3.4 })],
+    ];
   let next = 0;
   return (beat) => {
     if (beat >= list[next]?.[0]) list[next++][1]();
@@ -168,12 +221,12 @@ export function passes(g, mid, second, solos, calls, row, pose) {
 
 /**
  * The name of the show: it flickers like a cold neon tube until the first `update`, and then comes a word on every beat,
- * over the crane at the start and under the last picture, which ends at beat `end`. Call `update` with the beat and with
+ * twice: from beat `start` on, over the crane, and under the last picture, which ends at beat `end`. Call `update` with the beat and with
  * how hard the drum hits, 0 to 1.
  */
-export function title(g, end) {
+export function title(g, start, end) {
   const times = [
-      [0, 7.4],
+      [start, start + 7.4],
       [end - 8, end],
     ],
     box = g.ui.letters("", "sign"),
