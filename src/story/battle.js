@@ -222,7 +222,7 @@ class Battle {
     let bent = 0;
     const carry = () => {
       const f = rp.group.localToWorld(rp.rig.fist("R"));
-      house.position.set(f.x, f.y + 0.35, f.z);
+      house.position.set(f.x, f.y + 0.48, f.z);
       house.rotation.set(0, this.facing + 0.1, (1 - bent) * 0.05);
     };
     house.traverse((o) => {

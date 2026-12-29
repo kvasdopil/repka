@@ -32,5 +32,5 @@ Related documents:
 
 ## Not decided
 
-- **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body and his walk have terms of their own: public, not for commercial use. The terms of Vnuchka's, Zhuchka's, Koshka's, Myshka's, Krot's, Repka's, Gus's and Kolobok's bodies, of the mole's armchair, of the rusty plate, of the kettlebells, of the mammoth bone and of the cheese depend on the plan of the Tripo account they were made with, and nobody has looked that up ([ADR 0014](../adr/0014-a-generated-hero.md)).
+- **Licence.** There is none, so by default nobody else may reuse the code or the pictures. Ded's body and his walk have terms of their own: public, not for commercial use. The terms of Vnuchka's, Zhuchka's, Koshka's, Myshka's, Krot's, Repka's, Gus's and Kolobok's bodies, of the mole's armchair, of the rusty plate, of the kettlebells, of the mammoth bone, of the cheese and of the hut depend on the plan of the Tripo account they were made with, and nobody has looked that up ([ADR 0014](../adr/0014-a-generated-hero.md)).
 - **The bear on Ded's shoulder.** Its muzzle is a lump: the generator gave it no eyes and no teeth.

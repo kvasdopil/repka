@@ -57,7 +57,7 @@ export async function buildWorld(scene, sunDir) {
   bar.position.y = groundH(SPOT.bar.x, SPOT.bar.z);
   scene.add(bar);
   W.bar = bar;
-  W.izba = izba(scene, SPOT.izba, 0.32);
+  W.izba = await izba(scene, SPOT.izba, 0.32);
   W.barn = barn(scene, SPOT.barn, -0.24);
   reseed(41);
   fence(scene, [v(-20, 0, -9), v(-15.6, 0, -9.6)]);

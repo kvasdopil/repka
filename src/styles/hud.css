@@ -217,62 +217,91 @@
   transform: translateY(-18px);
 }
 
-/* A phone, either way up: thumbs own the lower corners, so nothing dangerous lives there. */
+/* A phone, either way up: thumbs own the lower corners, so nothing dangerous lives there. Everything is small, so that the yard is seen. */
 @media (max-width: 640px), (max-height: 480px) {
   body {
     font-size: 17px;
   }
+  #goalbox {
+    border-width: 11px;
+    border-image-width: 11px;
+    padding: 1px 5px 2px;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  #goalbox b {
+    font-size: 13px;
+  }
   #test {
-    width: 210px;
+    width: 160px;
+    top: calc(var(--pad) - 13px);
   }
   #test p {
-    font-size: 15px;
-    margin-top: -13px;
+    font-size: 13px;
+    margin-top: -10px;
+  }
+  .medal {
+    width: clamp(
+      21px,
+      12vmin - 17px,
+      32px
+    ); /* six of them and two buttons are one row, from 320 px on */
+    margin-right: -4px;
+  }
+  .slot {
+    width: 46px;
+  }
+  #inv {
+    gap: 4px;
+  }
+  #tools {
+    top: auto;
+    bottom: var(--pad);
+    flex-direction: row;
   }
   #tools .plate {
-    min-height: 46px;
-    font-size: 17px;
+    min-height: 34px;
+    font-size: 14px;
+    padding: 0 12px;
+    border-width: 8px;
+    border-image-width: 8px;
   }
-  #look {
-    position: fixed;
-    right: max(var(--pad), env(safe-area-inset-right));
-    bottom: calc(env(safe-area-inset-bottom) + var(--pad));
+  /* one half draws both rivets, the other is the room a finger needs above and below a small plate */
+  #tools .plate::before {
+    inset: 0 -5px;
+    width: auto;
+    height: auto;
+    margin: 0;
+    background:
+      url(img/rivet.webp) left / 8px no-repeat,
+      url(img/rivet.webp) right / 8px no-repeat;
+  }
+  #tools .plate::after {
+    inset: -14px -10px;
+    width: auto;
+    height: auto;
+    margin: 0;
+    background: none;
   }
   .label {
-    font-size: 18px;
+    font-size: 15px;
   }
   .all .label {
-    padding: 8px 12px 7px;
+    padding: 7px 8px 6px;
   }
 }
 @media (max-width: 640px) {
   #goalbox {
-    max-width: calc(100vw - 2 * var(--pad));
-    top: calc(var(--pad) + 74px);
-    font-size: 16px;
+    max-width: calc(100vw - 2 * var(--pad) - 166px); /* the gauge is beside it */
   }
-  #tools {
-    right: auto;
-    left: var(--pad);
-    top: calc(var(--pad) + 4px);
-    align-items: flex-start;
-    z-index: 1;
-  }
-  #look {
-    bottom: calc(env(safe-area-inset-bottom) + var(--pad) + 74px);
+  /* the bag hangs above the two buttons: beside them are the medals */
+  #inv {
+    bottom: calc(var(--pad) + 46px);
   }
 }
 @media (max-height: 480px) and (min-width: 641px) {
-  #goalbox {
-    border-width: 14px;
-    border-image-width: 14px;
-    font-size: 16px;
-  }
-  #tools {
-    top: calc(var(--pad) + 62px);
-  }
   #inv {
-    right: calc(var(--pad) + 160px);
+    right: calc(var(--pad) + 200px);
   }
 }
 @media (pointer: coarse) {

@@ -25,7 +25,7 @@ Related documents:
 - A finger never moves before it taps: whatever depends on touch is decided on `pointerdown`.
 - Several fingers count at once. The one that went down last decides, and lifting another one changes nothing: in a balance the thumbs overlap.
 - Taps left over from an exercise do not turn the page for 0.7 s, and a choice ignores the first 0.3 s of its life.
-- Buttons are at least 44 px high on a phone. Nothing that loses progress lies in the lower corners, where thumbs rest.
+- A button catches a finger over at least 44 px of height on a phone, even where its plate is drawn smaller: what hangs over the yard is small there, so that the yard is seen. Nothing that loses progress lies in the lower corners, where thumbs rest.
 - Upright, the camera takes a wider lens. Anything that has to be tapped must be inside the frame at 390×844; plates for the barbell lie at Ded's feet there.
 - Sideways, at 390 px of height, widgets and the dialogue shrink so that the lifter's body and the speaker's face stay visible.
 - Nothing hides under a notch.

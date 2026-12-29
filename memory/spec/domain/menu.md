@@ -18,4 +18,5 @@ Related documents:
 - «Меню» and Escape open it, «Продолжить подход» and Escape close it. It opens only where the button is on the screen: not on the title and not in a scene.
 - The game stands still while it is open. The music goes on, so that the sound button can be heard.
 - Space after closing belongs to the yard again and does not press «Меню».
+- On a phone both buttons stand in one row with the medals at the lower edge, «Меню» in the right corner. The bag is above them when the phone is upright and to the left of them when it lies on its side. The goal and the testosterone share the upper edge.
 - A phone on its side has the logo on the left and the buttons on the right.
