@@ -267,6 +267,19 @@ export async function props(W, scene, rock) {
   P.sword.position.set(S.sword.x, P.stone.position.y + 0.2, S.sword.z);
   scene.add(P.sword);
 
+  // the music of the yard, on two logs: in the grass it would drown up to its speakers
+  const tape = await thing("magnitofon", { color: new THREE.Color(1.6, 1.55, 1.45) });
+  tape.scale.setScalar(1.45);
+  tape.position.y = 0.16;
+  P.boombox = put(
+    scene,
+    group(...[-0.7, 0.7].map((x) => cyl(v(x, 0.06, -0.5), v(x, 0.06, 0.5), 0.13, MAT.bark)), tape),
+    S.tape.x,
+    S.tape.z,
+    0,
+    0.12,
+  );
+
   // quest things
   P.bone = put(scene, await bone(1.3), 10.2, 2.9, 0.3, -0.15);
   P.bone.rotation.z = 0.3;

@@ -1,6 +1,11 @@
 // Easter eggs. The tales behind them are explained by the joke itself: an English reader has not met Ryaba or Ilya.
 export default {
   "сельская дискотека": "village disco",
+  Магнитофон: "Boombox",
+  "Зажевал плёнку. Раньше её карандашом мотали. А у меня карандаш в кулаке пропадает.":
+    "It chewed the tape. People used to wind it back with a pencil. In my fist a pencil just disappears.",
+  "Вот и запел. Техника как мышца: без стресса не растёт.":
+    "There, it sang. Machines are like muscles: no stress, no growth.",
   "грудь деда танцует калинку": "Grandpa pops his pecs to Kalinka",
   "Га.": "Honk.",
   "Глупый гусь.": "Silly goose.",

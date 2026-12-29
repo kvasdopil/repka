@@ -19,6 +19,19 @@ export class Music {
     this.track?.gain.setTargetAtTime(volume[mode], t, 0.08);
   }
 
+  /** A tape that runs down: the music starts, slows to a growl and stops. */
+  chew(name) {
+    if (!this.c) return;
+    const t = this.c.currentTime,
+      clip = this.playClip(name, 0.6);
+    this.track?.gain.setTargetAtTime(0.1, t, 0.05);
+    if (!clip) return;
+    const rate = clip.source.playbackRate;
+    rate.setValueAtTime(1, t + 0.8);
+    rate.linearRampToValueAtTime(0.15, t + 2.3);
+    clip.source.stop(t + 2.4);
+  }
+
   loadClips() {
     this.clips = new Map();
     for (const [name, data] of Object.entries(globalThis.REPKA_AUDIO ?? {})) {

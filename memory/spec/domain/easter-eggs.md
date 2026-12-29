@@ -1,6 +1,6 @@
 # Easter eggs
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-29)
 
 Ten eggs. The credits rank the player by how many were found.
 
@@ -19,8 +19,10 @@ Related documents:
 | `pike`    | look into the well twice                                                 | `nature.js`  |
 | `goose`   | talk to the goose behind the fence                                       | `goose.js`   |
 | `kolobok` | catch Колобок: he rolls by after 55 s in the yard, then every 70 s       | `kolobok.js` |
-| `disco`   | the Konami code                                                          | `disco.js`   |
+| `disco`   | the boombox by the hut, twice; or the Konami code                        | `disco.js`   |
 
 - `sun` and `pike` also give 100 testosterone.
+- The first press on the boombox only chews the tape. The second one is Ded's fist on its lid, and it starts the disco. Once the egg is found, every press does. The code works from anywhere in the yard and needs a keyboard, so on a phone the boombox is the only way.
+- The disco (`dance.js`, `spotlights.js`): everybody in the yard, Gus and Zhuchka too, dances in a ring round a kettlebell on the stump, five hops there and five back, then all of them pose. It lasts 32 beats of the track, and everybody goes back to where he stood. The second of darkness before it hides the shaders for four more lamps.
 - «Осмотреться» and the space bar show everything clickable except Ded and the sun, which stay secret.
 - A new egg raises `g.eggTotal`, and the ranks in `src/story/credits.js` are checked against the new total.

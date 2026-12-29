@@ -14,18 +14,18 @@ Related documents:
 
 ## Commands
 
-| Command                                                                    | Does                                                                                                         |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `npm ci`                                                                   | installs the pinned tools                                                                                    |
-| `npm run build`                                                            | builds `dist/`                                                                                               |
-| `npm run build -- art`                                                     | the same, and repacks the pictures from `art/src`                                                            |
-| `npm run lint`, `npm run format`                                           | oxlint with the check for English lines (`tools/lang.mjs`), and oxfmt; `format:check` is what CI runs        |
-| `node tools/art.mjs [file...]`                                             | makes missing or named pictures from `art/prompts.json` with the `gpt-image` CLI                             |
-| `tools/sculpt-all.sh [name...]`                                            | sculpts bodies in Blender, then packs them into `models/`                                                    |
-| `tools/hero.sh [ded] [babka] [vnuchka] [zhuchka] [koshka] [myshka] [krot]` | rebuilds them from `models/source/<name>.glb` into `models/` and `art/src`                                   |
-| `tools/thing.sh [kreslo] [disk] [girya] [chugun] [kost] [syr]`             | slims generated things from `models/source/<name>.glb` into `models/` and `art/src`                          |
-| `python3 tools/motion.py <posing.bvh> <walk.bvh>`                          | turns two motion capture recordings into `models/ded-moves.bin.gz`, or into a third path given (needs numpy) |
-| `node tools/shot.mjs`                                                      | drives the built game in headless Chrome (macOS path)                                                        |
+| Command                                                                     | Does                                                                                                         |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `npm ci`                                                                    | installs the pinned tools                                                                                    |
+| `npm run build`                                                             | builds `dist/`                                                                                               |
+| `npm run build -- art`                                                      | the same, and repacks the pictures from `art/src`                                                            |
+| `npm run lint`, `npm run format`                                            | oxlint with the check for English lines (`tools/lang.mjs`), and oxfmt; `format:check` is what CI runs        |
+| `node tools/art.mjs [file...]`                                              | makes missing or named pictures from `art/prompts.json` with the `gpt-image` CLI                             |
+| `tools/sculpt-all.sh [name...]`                                             | sculpts bodies in Blender, then packs them into `models/`                                                    |
+| `tools/hero.sh [ded] [babka] [vnuchka] [zhuchka] [koshka] [myshka] [krot]`  | rebuilds them from `models/source/<name>.glb` into `models/` and `art/src`                                   |
+| `tools/thing.sh [kreslo] [disk] [girya] [chugun] [kost] [syr] [magnitofon]` | slims generated things from `models/source/<name>.glb` into `models/` and `art/src`                          |
+| `python3 tools/motion.py <posing.bvh> <walk.bvh>`                           | turns two motion capture recordings into `models/ded-moves.bin.gz`, or into a third path given (needs numpy) |
+| `node tools/shot.mjs`                                                       | drives the built game in headless Chrome (macOS path)                                                        |
 
 ## What `dist/` holds
 

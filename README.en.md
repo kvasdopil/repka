@@ -41,7 +41,7 @@ A second walk from the same set, a hunched one, is kept in reserve: `models/spar
 
 ## Where Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok come from
 
-The bodies of Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok were generated in [Tripo](https://www.tripo3d.ai). Ded was made on the free plan, so his model is public and for non-commercial use only, Babka on a paid one. Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus, Kolobok, the mole's armchair, the rusty plate, the kettlebells, the mammoth bone and the cheese were made through the Tripo connector, and the terms for their models depend on the plan of that account. The bones, the stance, the eyes, the shade and the pictures were finished by the scripts in `tools/hero`, the armchair, the plate, the kettlebells, the bone and the cheese by `tools/thing.sh`. The source models are in `models/source`, on the same terms.
+The bodies of Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok were generated in [Tripo](https://www.tripo3d.ai). Ded was made on the free plan, so his model is public and for non-commercial use only, Babka on a paid one. Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus, Kolobok, the mole's armchair, the rusty plate, the kettlebells, the mammoth bone, the cheese and the boombox were made through the Tripo connector, and the terms for their models depend on the plan of that account. The bones, the stance, the eyes, the shade and the pictures were finished by the scripts in `tools/hero`, the armchair, the plate, the kettlebells, the bone and the cheese by `tools/thing.sh`. The source models are in `models/source`, on the same terms.
 
 ## Try it without hands
 

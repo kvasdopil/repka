@@ -74,6 +74,9 @@ const THINGS = {
   "syr-color": [1024, 86],
   "syr-normal": [1024, 86],
   "syr-surface": [512, 84],
+  "magnitofon-color": [1024, 86],
+  "magnitofon-normal": [1024, 86],
+  "magnitofon-surface": [512, 84],
 };
 const VIEWS = { backdrop: [3072, 78], lair: [1536, 78] };
 
