@@ -9,7 +9,10 @@ const dist = path.join(root, "dist");
 const size = (file) => (fs.statSync(path.join(dist, file)).size / 1e6).toFixed(2) + " MB";
 
 fs.mkdirSync(dist, { recursive: true });
-if (process.argv.includes("art") || !fs.existsSync(path.join(dist, "art.js")))
+if (
+  process.argv.includes("art") ||
+  ["art.js", "art-small.js"].some((f) => !fs.existsSync(path.join(dist, f)))
+)
   await packArt(root, dist);
 
 // a script and not a fetch, so that file:// works

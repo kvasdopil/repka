@@ -1,4 +1,5 @@
-// Shrinks art/src into what the page ships: webp files for the interface, one script of data URIs for WebGL (file:// images would taint it).
+// Shrinks art/src into what the page ships: webp files for the interface, a script of data URIs for WebGL (file:// images would taint it)
+// and another one for phones.
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -222,21 +223,25 @@ export async function packArt(root, dist) {
           .toBuffer()
       ).toString("base64"),
   ];
-  const list = await Promise.all([
+  const shared = Promise.all([
     ...Object.entries(SCENE).map(([n, [w, q]]) => uri(n, `tex-${n}`, w, q)),
-    ...Object.entries({ ...VIEWS, ...SKINS, ...THINGS }).map(([n, [w, q]]) => uri(n, n, w, q)),
+    ...Object.entries(VIEWS).map(([n, [w, q]]) => uri(n, n, w, q)),
     leafAtlas(find).then((b) => ["leaf", "data:image/jpeg;base64," + b.toString("base64")]),
   ]);
-  fs.writeFileSync(
-    path.join(dist, "art.js"),
-    `globalThis.REPKA_ART=${JSON.stringify(Object.fromEntries(list))};\n`,
+  // skins and things take nine tenths of the memory; at half the size they take a quarter of that
+  const scripts = await Promise.all(
+    [
+      ["art.js", 1],
+      ["art-small.js", 0.5],
+    ].map(async ([file, k]) => {
+      const list = await Promise.all(
+        Object.entries({ ...SKINS, ...THINGS }).map(([n, [w, q]]) => uri(n, n, w * k, q)),
+      );
+      const all = Object.fromEntries([...(await shared), ...list]);
+      fs.writeFileSync(path.join(dist, file), `globalThis.REPKA_ART=${JSON.stringify(all)};\n`);
+      return `${file} ${(fs.statSync(path.join(dist, file)).size / 1e6).toFixed(1)} MB`;
+    }),
   );
   const kb = fs.readdirSync(img).reduce((s, f) => s + fs.statSync(path.join(img, f)).size, 0) / 1e3;
-  console.log(
-    "img",
-    kb.toFixed(0),
-    "KB, art.js",
-    (fs.statSync(path.join(dist, "art.js")).size / 1e6).toFixed(1),
-    "MB",
-  );
+  console.log("img", kb.toFixed(0), "KB,", scripts.join(", "));
 }

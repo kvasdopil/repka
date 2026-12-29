@@ -89,9 +89,15 @@
     <script>
       REPKA_LANG.page();
     </script>
-    <script src="art.js"></script>
-    <script src="models.js"></script>
-    <script src="audio.js"></script>
-    <script src="game.js"></script>
+    <script>
+      // a phone runs out of graphics memory with the full pictures: the screen turns black and the tale goes on
+      const art = matchMedia("(pointer: coarse)").matches ? "art-small" : "art";
+      for (const name of [art, "models", "audio", "game"]) {
+        const s = document.createElement("script");
+        s.src = name + ".js";
+        s.async = false; // in this order
+        document.body.append(s);
+      }
+    </script>
   </body>
 </html>
