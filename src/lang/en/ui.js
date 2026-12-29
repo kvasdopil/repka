@@ -5,7 +5,7 @@ export default {
   "Масса. Грядка. Семья.": "Mass. Mud. Family.",
   Загрузка: "Loading",
   "Продолжить подход": "Resume the set",
-  "Взять вес": "Start lifting",
+  "Взять вес": "Grab the bar",
   "Начать сначала": "Start over",
   "Клик — идти и трогать. Двойной клик — нестись тараном. Пробел — показать, что тут есть.":
     "Click to walk and touch things. Double-click to charge. Space shows what's around.",

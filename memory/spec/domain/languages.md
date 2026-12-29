@@ -1,6 +1,6 @@
 # Languages
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-29)
 
 The game speaks Russian and English. What the player sees of that, and what good English is here.
 
@@ -20,6 +20,7 @@ Related documents:
 ## English lines
 
 - **Retold, not translated.** If the pun dies, another one takes its place, with the same facts and about the same length.
+- **A shout is a training partner's.** Two or three words that are really yelled in a gym (“Fight it!”, “No rep!”), rude rather than polite. In a dialogue the brutality is deadpan: no “bro”, no swearing beyond “arse to grass”.
 - **What lifters say.** Check a term against how it is used in a gym, not in a dictionary:
 
   | Russian           | English                                           | Not              |
@@ -37,6 +38,10 @@ Related documents:
   | блины             | plates; "pancakes" where they are Grandma's       | discs            |
   | засчитано         | three white lights                                | counted          |
   | дрыщ              | hardgainer                                        | skinny           |
+  | овощ не идёт      | stapled to the floor, won't break the floor       | doesn't go       |
+  | мимо              | no rep                                            | missed           |
+  | до земли          | arse to grass                                     | to the ground    |
+  | кор               | brace                                             | core             |
 
 - **Nobody needs the tale.** Ilya, Ryaba, the pike and the bun explain themselves in the joke, because an English reader has not met them.
 - British spelling, kilograms.
