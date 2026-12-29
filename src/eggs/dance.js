@@ -63,7 +63,7 @@ export async function dance(g) {
     home = people.map((a) => [a.group.position.x, a.group.position.z, a.heading]),
     { R, angles } = ring(people),
     was = { sun: fx.sun, exposure: L.exposure, dust: L.dust },
-    rig = (g.lamps ??= new Spotlights(mid, SPOT.tape.z - 0.95, 3.5));
+    rig = (g.lamps ??= new Spotlights(mid, mid.z - 5.45, 3.5));
   bell.position.set(mid.x, top, mid.z);
   // the lights go out: new lamps need new shaders, and the dark hides how long they take
   C.fade = 0;

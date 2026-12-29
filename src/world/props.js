@@ -225,6 +225,13 @@ function rack() {
   return g;
 }
 
+/** A block to chop on, `h` high. */
+const stump = (h, r) =>
+  group(
+    cyl(v(0, -0.1, 0), v(0, h, 0), r, MAT.bark, r * 0.86),
+    mesh(new THREE.CylinderGeometry(r * 0.845, r * 0.845, 0.02, 28), MAT.end, [0, h + 0.005, 0]),
+  );
+
 export async function props(W, scene, rock) {
   MAT.clay = new THREE.MeshStandardMaterial({
     color: new THREE.Color(0.24, 0.085, 0.035),
@@ -243,15 +250,7 @@ export async function props(W, scene, rock) {
     S = SPOT;
 
   P.bench = put(scene, bench(1.5, 0.34, 0.3), S.bench.x + 1.1, S.bench.z + 0.6, 0, 0.25);
-  P.stump = put(
-    scene,
-    group(
-      cyl(v(0, -0.1, 0), v(0, 0.62, 0), 0.42, MAT.bark, 0.36),
-      mesh(new THREE.CylinderGeometry(0.355, 0.355, 0.02, 28), MAT.end, [0, 0.625, 0]),
-    ),
-    S.stump.x,
-    S.stump.z,
-  );
+  P.stump = put(scene, stump(0.62, 0.42), S.stump.x, S.stump.z);
   P.well = put(scene, well(), S.well.x, S.well.z + 1.4, 0, 0.3);
   P.kennel = put(scene, kennel(), S.kennel.x + 0.9, S.kennel.z - 0.3, 0, -0.5);
   P.rack = put(scene, rack(), S.press.x + 2.35, S.press.z - 1.3, 0, 0.1);
@@ -267,18 +266,11 @@ export async function props(W, scene, rock) {
   P.sword.position.set(S.sword.x, P.stone.position.y + 0.2, S.sword.z);
   scene.add(P.sword);
 
-  // the music of the yard, on two logs: in the grass it would drown up to its speakers
-  const tape = await thing("magnitofon", { color: new THREE.Color(1.6, 1.55, 1.45) });
-  tape.scale.setScalar(1.45);
-  tape.position.y = 0.16;
-  P.boombox = put(
-    scene,
-    group(...[-0.7, 0.7].map((x) => cyl(v(x, 0.06, -0.5), v(x, 0.06, 0.5), 0.13, MAT.bark)), tape),
-    S.tape.x,
-    S.tape.z,
-    0,
-    0.12,
-  );
+  // the music of the yard is a secret: small, in the shade of the eaves, on a block that keeps it just above the grass
+  const tape = await thing("magnitofon");
+  tape.scale.setScalar(0.55);
+  put(scene, stump(0.4, 0.36), S.tape.x, S.tape.z);
+  P.boombox = put(scene, group(tape), S.tape.x, S.tape.z, 0.41, 0.2);
 
   // quest things
   P.bone = put(scene, await bone(1.3), 10.2, 2.9, 0.3, -0.15);

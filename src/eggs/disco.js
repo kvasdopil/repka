@@ -34,9 +34,10 @@ export function disco(g) {
     label: "Магнитофон",
     kind: "use",
     at: () => g.W.props.boombox.position,
-    h: 1.5,
-    r: 0.9,
-    go: [S.x + 2.15, S.z + 0.15, -1.64],
+    h: 0.5,
+    r: 0.45,
+    secret: true,
+    go: [S.x - 1.2, S.z + 0.4, Math.PI / 2 + 0.3],
     act: async () => {
       if (!n++ && !g.eggs?.has("disco")) return chewed(g);
       await thump(g);
@@ -49,9 +50,9 @@ export function disco(g) {
 /** The first try: a few bars that run down like a tired lifter. */
 async function chewed(g) {
   const box = g.W.props.boombox,
-    y = box.position.y + 0.75,
+    y = box.position.y + 0.28,
     up = g.cam.portrait();
-  g.cam.frame([S.x - 1.1, y + 0.25, S.z + 4], [S.x + 0.2, y, S.z], up ? 62 : 36, {
+  g.cam.frame([S.x + 0.7, y + 0.2, S.z + 1.9], [S.x - 0.05, y, S.z], up ? 62 : 36, {
     cut: true,
     aperture: 0.7,
     from: { back: 1.25 },
@@ -73,14 +74,14 @@ async function chewed(g) {
   g.sound.set("calm");
 }
 
-/** The second one: his fist comes down on the corner that is dented already. */
+/** The second one: he bends down to it, and his fist comes down on the lid. */
 async function thump(g) {
   const box = g.W.props.boombox,
     d = g.ded,
     r = d.rig,
-    lid = new THREE.Vector3(S.x + 0.98, box.position.y + 1.42, S.z + 0.05),
+    lid = box.localToWorld(new THREE.Vector3(-0.24, 0.48, 0.02)),
     up = g.cam.portrait();
-  g.cam.frame([S.x - 2.4, lid.y + 0.1, S.z + 5.6], [S.x + 1, lid.y + 0.35, S.z], up ? 66 : 40, {
+  g.cam.frame([S.x + 2, lid.y + 0.3, S.z + 5.2], [S.x - 0.6, lid.y + 0.95, S.z], up ? 68 : 46, {
     cut: true,
     aperture: 0.5,
   });
@@ -93,9 +94,9 @@ async function thump(g) {
       fist: 1,
     }),
     struck = r.over(P.stand(r), {
-      hip: [0, r.rest.hips.y - 0.1, 0.08],
-      spine: [0.28, 0, 0],
-      chest: [0.24, 0.2, 0],
+      hip: [0, r.rest.hips.y - 0.26, -0.06],
+      spine: [0.5, 0, 0],
+      chest: [0.36, 0.2, 0],
       hR: d.group.worldToLocal(lid.clone()).toArray(),
       eR: [-1, 0.25, -0.2],
       fist: 1,

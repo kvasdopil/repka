@@ -293,7 +293,8 @@ export class Cinema {
     let known = 0, // so many objects of the frame are ready: they cost next to nothing and do not count
       i,
       until,
-      left;
+      left,
+      more;
     p.getForRender = (o) => Object.getPrototypeOf(p).getForRender.call(p, o, jobs);
     backend.draw = () => {};
     r.renderObject = (...a) => {
@@ -309,9 +310,10 @@ export class Cinema {
         i = left = 0;
         this.render(0);
         known = i;
+        more = left; // the game may draw a frame of its own meanwhile, and that would count as well
         tick(known / (known + left));
         await breath();
-      } while (left);
+      } while (more);
     } finally {
       delete p.getForRender;
       delete r.renderObject;
