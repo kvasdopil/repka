@@ -2,14 +2,14 @@
 import { nape } from "../characters/nape.js";
 import { texturesReady } from "../engine/textures.js";
 import { materials } from "../kit/mats.js";
-import { put } from "../lang/index.js";
 import { story } from "../story/index.js";
 import { $ } from "../ui/ui.js";
 import { SPOT } from "../world/terrain.js";
 import { buildWorld } from "../world/index.js";
 import { Game } from "./game.js";
+import { menu } from "./menu.js";
 import { Nav } from "./nav.js";
-import { restart, save } from "./save.js";
+import { save } from "./save.js";
 import { Sight } from "./sight.js";
 import { warm } from "./warm.js";
 
@@ -91,13 +91,9 @@ export async function startGame(app) {
   g.cam.target = g.ded;
   await warm(g, PEOPLE);
   app.start();
-  $("mute").addEventListener("click", () => {
-    put($("mute"), g.sound.toggle() ? "Звук: вкл" : "Звук: выкл");
-  });
   let looking;
   $("look").addEventListener("click", () => {
     clearTimeout(looking);
-    $("tools").classList.remove("open");
     g.input.reveal = !g.input.reveal;
     looking = setTimeout(
       () => {
@@ -106,23 +102,7 @@ export async function startGame(app) {
       g.input.touch ? 6000 : 2600, // with a finger the plates are buttons
     );
   });
-  $("more").addEventListener("click", () => $("tools").classList.toggle("open"));
-  addEventListener("pointerdown", (e) => {
-    if (!e.target.closest?.("#tools")) $("tools").classList.remove("open");
-  });
-  // the second press is the real one: a workout is not thrown away by a stray thumb
-  let sure = 0;
-  const again = $("restart");
-  again.addEventListener("click", () => {
-    if (sure) return restart(g);
-    put(again, "Точно? Всё сбросить");
-    again.classList.add("sure");
-    sure = setTimeout(() => {
-      sure = 0;
-      put(again, "Начать заново");
-      again.classList.remove("sure");
-    }, 3000);
-  });
+  menu(g);
   addEventListener("pagehide", () => {
     if (g.mode === "play") save(g);
   });

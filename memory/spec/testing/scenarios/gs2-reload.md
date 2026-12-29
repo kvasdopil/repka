@@ -22,5 +22,5 @@ Related documents:
 
 ## Starting over
 
-1. Press `#restart` once: it asks, and after three seconds takes the question back.
+1. Open the menu with `#more` and press `#restart` once: it asks, and takes the question back after three seconds or when the menu is closed.
 2. Press it twice: the tale opens from its first line and storage holds no record.

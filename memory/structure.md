@@ -17,7 +17,7 @@ Related documents:
 | `src/materials`, `src/kit` | our shaders: skin, hair, fur, surfaces, noise; particles, marks on the ground, shapes, random    |
 | `src/characters`           | how each person looks: size, eyes, hair, fur, leaves; the turnip's head in the bed               |
 | `src/world`                | the yard: ground, grass, hut, barn, fence, iron, sky                                             |
-| `src/game`                 | walking, running and jumping, camera, how talk is filmed, poses, clicks, clock, saving, warm-up  |
+| `src/game`                 | walking, running, jumping, camera, filming of talk, poses, clicks, clock, menu, saving, warm-up  |
 | `src/exercises`            | five exercises, one file each, the mini-games they share, and the stage they stand on            |
 | `src/story`                | lines and the order of the tale: a file per person, entrances, a file per beat of the finale     |
 | `src/eggs`                 | ten easter eggs                                                                                  |

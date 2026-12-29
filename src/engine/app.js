@@ -54,8 +54,12 @@ export class App {
     this.quality = 1;
     this.slow = 0;
     this.timeScale = 1;
+    this.paused = false; // the last picture stays, nothing moves
     this.ft = 16;
-    addEventListener("resize", () => this.resize());
+    addEventListener("resize", () => {
+      this.resize();
+      if (this.paused) this.cinema.render(this.t); // a canvas of a new size is empty until something is drawn
+    });
     this.resize();
   }
 
@@ -146,7 +150,7 @@ export class App {
     let last = performance.now();
     const loop = (now) => {
       requestAnimationFrame(loop);
-      if (globalThis.MANUAL) return;
+      if (globalThis.MANUAL || this.paused) return;
       const dt = (now - last) / 1000;
       last = now;
       this.frame(dt);

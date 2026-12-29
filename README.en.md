@@ -6,7 +6,7 @@ A point-and-click folk tale in which the whole family is bulking. After a video 
 
 **Play: https://kvasdopil.github.io/repka/?lang=en**
 
-The switch between English and Russian is on the title and among the buttons in the yard.
+The switch between English and Russian is on the title and in the menu in the yard.
 
 ## Build it
 

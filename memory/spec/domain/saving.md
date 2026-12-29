@@ -20,7 +20,7 @@ Related documents:
 - **Reload in the same tab:** straight back to the yard, no title. In the middle of a scene, straight to the set that was next.
 - **Мышка's scene runs on into the finale** (`Game.next`): from then on the record has all six in the chain and `at` is the turnip, so a reload does not wrestle her again.
 - **A new visit with a record:** the title offers «Продолжить подход» and «Начать сначала».
-- **«Начать заново»** is on the screen while walking. It asks once more and forgets everything on the second press within three seconds.
+- **«Начать заново»** is in the [menu](menu.md). It asks once more and forgets everything on the second press within three seconds. Closing the menu takes the question back.
 - **The end** of the tale forgets the record.
 - `localStorage["repka-lang"]`: the language, apart from the save; see [Languages](languages.md).
 - With storage switched off the game works and simply does not remember.
