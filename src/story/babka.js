@@ -35,7 +35,7 @@ export async function babka(g) {
     "Для той, что перед репкой. Держись, старый. Был за тобой сквозняк, теперь — несущая стена.",
   );
   ui.hush();
-  ui.join("babka");
+  g.join("babka");
   g.flags.quest = "vnuchka";
   await attempt(
     g,

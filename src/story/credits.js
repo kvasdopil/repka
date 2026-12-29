@@ -1,5 +1,6 @@
 // The end card: moral, score and a way back.
 import { forget } from "../game/save.js";
+import { count } from "../game/stats.js";
 import { lang, num, tr } from "../lang/index.js";
 import { $, el } from "../ui/ui.js";
 
@@ -49,4 +50,5 @@ export function credits(g) {
   box.hidden = false;
   g.finished = true;
   forget();
+  count("end");
 }

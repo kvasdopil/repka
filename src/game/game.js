@@ -13,6 +13,7 @@ import { Fx } from "./fx.js";
 import { Input } from "./input.js";
 import { Nav } from "./nav.js";
 import { checkpoint, save } from "./save.js";
+import { count } from "./stats.js";
 import { Talk } from "./talk.js";
 
 export class Game {
@@ -174,10 +175,17 @@ export class Game {
     });
   }
 
+  /** One more pair of hands in the chain. */
+  join(n) {
+    this.ui.join(n);
+    count("join-" + n);
+  }
+
   egg(id, text) {
     this.eggs ??= new Set();
     if (this.eggs.has(id)) return false;
     this.eggs.add(id);
+    count("egg-" + id);
     this.sound.ding(1.5);
     this.ui.toast(
       tr("Пасхалка {0} из {1}: {2}", this.eggs.size, this.eggTotal ?? 10, tr(text)),

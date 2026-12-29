@@ -4,6 +4,7 @@ import * as exercises from "../exercises/index.js";
 import { HOME } from "../game/cast.js";
 import { rewind } from "../game/rewind.js";
 import { forget, playing, restore, returning, saved } from "../game/save.js";
+import { count } from "../game/stats.js";
 import { put } from "../lang/index.js";
 import { $ } from "../ui/ui.js";
 import { babka } from "./babka.js";
@@ -30,6 +31,7 @@ function title(g) {
       g.sound.clank(1, 0.6);
       g.sound.boom(0.6);
       for (const id of ["resume", "start"]) $(id).hidden = true;
+      count(visit ? "resume" : "start");
       done(visit);
     };
     for (const [id, visit] of [

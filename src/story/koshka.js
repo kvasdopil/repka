@@ -43,7 +43,7 @@ export async function koshka(g) {
   await ui.say("ded", "Ты ж на четыре лапы.");
   await ui.say("koshka", "На четыре лапы и одну репутацию. Ладно. Где ваша репка?");
   ui.hush();
-  ui.join("koshka");
+  g.join("koshka");
   g.flags.quest = "myshka";
   await attempt(
     g,

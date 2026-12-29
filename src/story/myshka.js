@@ -37,7 +37,7 @@ export async function myshka(g) {
   await ui.say("myshka", "Нечестно. Но вкусно.");
   await ui.say("myshka", "Идём. Сделаем последний повтор.");
   ui.hush();
-  ui.join("myshka");
+  g.join("myshka");
   g.flags.quest = "final";
   ui.goal("Все в сборе. Подойди к репке — и до победного");
   g.next("turnip"); // nobody has to be sent there: the sixth pull is the one that wakes Krot
