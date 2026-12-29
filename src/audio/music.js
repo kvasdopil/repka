@@ -15,15 +15,68 @@ export class Music {
     }
     this.track ??= this.playClip(mode, 0, 1, true);
     // Turning up the heat mid-set keeps the riff on its beat.
-    const volume = { calm: 0.92, pull: 0.42, disco: 0.58, workout: 0.23 + level * 0.23 };
+    const volume = { calm: 0.6, pull: 0.42, disco: 0.58, workout: 0.23 + level * 0.23 };
     this.track?.gain.setTargetAtTime(volume[mode], t, 0.08);
+  }
+
+  /** Seconds since the track began. */
+  get time() {
+    return this.track ? this.c.currentTime - this.track.at : 0;
+  }
+
+  /** The player loses its power: the music slows to a growl, and then there is nothing until the next `set`. */
+  rundown(over = 0.9) {
+    const { source, gain } = this.track ?? {};
+    this.mode = "none";
+    this.track = null;
+    if (!source) return;
+    const t = this.c.currentTime;
+    source.playbackRate.setValueAtTime(1, t);
+    source.playbackRate.linearRampToValueAtTime(0.12, t + over);
+    gain.setTargetAtTime(0, t + over * 0.75, over * 0.1);
+    source.stop(t + over * 1.4);
+  }
+
+  /** What plays now comes out of a small box, without lows and highs, until `open` lets it out into the yard. */
+  small() {
+    if (!this.track) return;
+    const { source, channel } = this.track,
+      [low, high] = [
+        ["highpass", 620],
+        ["lowpass", 2300],
+      ].map(([type, f]) => {
+        const b = this.c.createBiquadFilter();
+        b.type = type;
+        b.frequency.value = f;
+        return b;
+      });
+    source.disconnect();
+    source.connect(low).connect(high).connect(channel);
+    channel.gain.cancelScheduledValues(0);
+    channel.gain.value = 0.46;
+    this.track.box = { low: low.frequency, high: high.frequency };
+  }
+
+  open(over = 0.35) {
+    const box = this.track?.box;
+    if (!box) return;
+    const t = this.c.currentTime;
+    for (const [f, to] of [
+      [box.low, 10],
+      [box.high, 20000],
+    ]) {
+      f.setValueAtTime(f.value, t);
+      f.exponentialRampToValueAtTime(to, t + over);
+    }
+    this.track.box = null;
+    this.set(this.mode, this.level); // as loud as it should be
   }
 
   /** A tape that runs down: the music starts, slows to a growl and stops. */
   chew(name) {
     if (!this.c) return;
     const t = this.c.currentTime,
-      clip = this.playClip(name, 0.6);
+      clip = this.playClip(name, 1); // it starts quietly
     this.track?.gain.setTargetAtTime(0.1, t, 0.05);
     if (!clip) return;
     const rate = clip.source.playbackRate;
@@ -59,6 +112,6 @@ export class Music {
     channel.gain.value = volume;
     source.connect(channel).connect(this.master);
     source.start();
-    return { name, source, gain: channel.gain };
+    return { name, source, channel, gain: channel.gain, at: this.c.currentTime };
   }
 }

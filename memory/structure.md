@@ -27,7 +27,7 @@ Related documents:
 | `src/stats`                | what is counted and what broke; its `page.js` runs before the game                               |
 | `src/studio`               | `index.html#view-ded`: one character on a turntable, for checking looks                          |
 | `art`                      | picture sources (`src`), character sheets for people (`refs`) and the prompts that made them     |
-| `audio`                    | instrumental MP3 loops and sound effects                                                         |
+| `audio`                    | MP3 loops, the song of the disco and sound effects; `source` holds whole songs, not shipped      |
 | `models`                   | bodies and recorded poses, packed; `source` holds the generated meshes, not shipped              |
 | `tools`                    | build, packers, headless driver, Blender (`sculpt`; `hero` for generated bodies), recorded poses |
 
