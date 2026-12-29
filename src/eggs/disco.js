@@ -107,6 +107,7 @@ async function thump(g) {
   await g.clock.loop((dt, t) => (d.to(struck, 26, dt), t > 0.14));
   g.sound.clank(1, 0.7);
   g.sound.thud(1);
+  g.sound.rundown(1.1); // the whole village feels it
   g.cam.shake(0.7);
   g.particles.dust(lid, 16, 0.8);
   g.fx.hop(box.position, 1.2);
