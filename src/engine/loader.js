@@ -1,13 +1,11 @@
 import * as THREE from "three";
+import { bytes } from "./bytes.js";
 import { came } from "./came.js";
 
 export async function inflate(b64) {
-  const bin = atob(b64),
-    bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new Uint8Array(
     await new Response(
-      new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
+      new Blob([bytes(b64)]).stream().pipeThrough(new DecompressionStream("gzip")),
     ).arrayBuffer(),
   );
 }

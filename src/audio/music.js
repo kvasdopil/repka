@@ -1,3 +1,5 @@
+import { bytes } from "../engine/bytes.js";
+
 /**
  * The tracks that are mixed like records: how many beats they have, the second the first one falls on, and how many of them are
  * an opening that is not repeated. The others start and stop at once.
@@ -13,6 +15,8 @@ const RECORDS = {
   BAR = 4,
   /** The least time the bass needs to drain away. A bar that ends sooner is let go. */
   LEAD = 0.4,
+  /** Unpacked it takes 28 MB, as much as a third of all the music, and most people never find it. It waits as it came until `unpack`. */
+  RARE = "disco",
   /** Hertz below which a record has nothing left to cut. */
   FLOOR = 10;
 
@@ -192,6 +196,7 @@ export class Music {
   /** The clips are still on their way when the tale begins: whatever has come is decoded now, and the rest when it comes. */
   loadClips() {
     this.clips = new Map();
+    this.packed = new Map();
     this.takeClips();
     addEventListener("repka-audio", () => this.takeClips());
   }
@@ -200,17 +205,31 @@ export class Music {
     const come = globalThis.REPKA_AUDIO ?? {};
     for (const [name, data] of Object.entries(come)) {
       delete come[name];
-      const bytes = Uint8Array.fromBase64
-        ? Uint8Array.fromBase64(data)
-        : Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0));
-      this.c
-        .decodeAudioData(bytes.buffer)
-        .then((buffer) => {
-          this.clips.set(name, buffer);
+      const file = bytes(data);
+      if (name === RARE && name !== this.mode) this.packed.set(name, file);
+      else
+        void this.decode(name, file).then(() => {
           if (name === this.mode) this.set(this.mode, this.level);
-        })
-        .catch(() => console.warn("Could not decode audio", name));
+        });
     }
+  }
+
+  /** Takes the bytes of the file away for good. */
+  async decode(name, file) {
+    try {
+      this.clips.set(name, await this.c.decodeAudioData(file.buffer));
+    } catch {
+      console.warn("Could not decode audio", name);
+    }
+  }
+
+  /** Resolves when a rare record can be played, or when it is clear that it cannot; `pack` gives the memory back after the show. */
+  async unpack(name) {
+    const file = this.packed?.get(name);
+    if (file && !this.clips.has(name)) await this.decode(name, file.slice());
+  }
+  pack(name) {
+    this.clips?.delete(name);
   }
 
   playClip(name, volume, rate = 1, loop = false, from = undefined) {

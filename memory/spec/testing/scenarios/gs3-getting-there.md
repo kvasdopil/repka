@@ -1,6 +1,6 @@
 # GS3 - Getting there
 
-Status: Active (2026-12-28)
+Status: Active (2026-12-30)
 
 Related documents:
 
@@ -8,7 +8,7 @@ Related documents:
 
 ## Action
 
-`GAME.cast.w.ded.go(x, z, { face, run })` to every hotspot that has a `go`, then to about thirty random points of the yard, some of them at a run.
+`GAME.cast.w.ded.go(x, z, { face, run })` to every hotspot that has a `go`, with everybody at home and again with all six in the chain, then to about thirty random points of the yard, some of them at a run.
 
 ## Assertions
 

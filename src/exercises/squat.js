@@ -43,6 +43,11 @@ function log() {
   return g;
 }
 
+/** Nobody puts a house back quite where it stood. */
+export function askew({ W: { izba } }, yaw = izba.rotation.y) {
+  izba.rotation.set(0, yaw + 0.1, 0.015);
+}
+
 export async function squat(g) {
   const st = new Stage(g, -8.9, 0.6, 0.18).enter(),
     { d, r } = st,
@@ -278,7 +283,7 @@ export async function squat(g) {
 
   await g.cut(async () => {
     izba.position.copy(home.p);
-    izba.rotation.set(0, home.r + 0.1, 0.015);
+    askew(g, home.r);
     st.each = null;
     st.pose = P.doubleBiceps(r);
     d.snap(st.pose);

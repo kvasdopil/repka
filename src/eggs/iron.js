@@ -71,7 +71,7 @@ export function iron(g) {
     at: () => P.sign.position,
     h: 1.1,
     r: 0.5,
-    go: [S.izba.x + 5.0, -3.2, -2.8],
+    go: [S.izba.x + 5.0, -4.8, -1.67],
     act: async () => {
       // the writing itself: from the side, because Grandma stands right in front of it
       const { x, y, z } = P.sign.position,

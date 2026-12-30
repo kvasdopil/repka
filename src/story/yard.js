@@ -111,7 +111,7 @@ export function yard(g) {
     "cream",
     "Крынка сметаны",
     P.cream,
-    [SPOT.izba.x + 4.2, -3.4, -2.2],
+    [SPOT.izba.x + 1.9, -3.6, 2.6], // on the other side Babka stands at her press
     "Бабкина сметана. Без уважительной причины не трогаю. Рука дорога.",
     async () => {
       await ded("Крынка с напёрсток. Скажу Бабке, что мыши. Лишь бы мышь не услышала.");
@@ -199,7 +199,7 @@ export function yard(g) {
     () => P.bench.position,
     0.4,
     0.7,
-    [S.bench.x - 0.4, -2.9, 2.4],
+    [S.bench.x - 0.7, -3.7, 1.75], // between the guests' barbell and Vnuchka
     [
       "Лавка. Держит до сорока кило. Я на неё смотрю, а она уже скрипит.",
       "Сел разок. Теперь это две лавки.",
@@ -221,7 +221,7 @@ export function yard(g) {
     () => P.kennel.position,
     0.8,
     0.7,
-    [S.kennel.x - 0.6, -2.0, 2.2],
+    [S.kennel.x + 1.3, -2.2, -2.9], // on the other side stands Zhuchka
     ["Будка Жучки. Она в неё кладёт одну лапу. Символически."],
   );
   look(

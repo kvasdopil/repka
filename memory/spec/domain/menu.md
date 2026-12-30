@@ -16,7 +16,7 @@ Related documents:
 - The yard shows two buttons, «Осмотреться» and «Меню», on every screen. A setting or anything that loses progress goes into the menu and not onto the yard.
 - The menu covers the whole screen: the logo, «Продолжить подход», the sound, the other two languages in one row, «Начать заново». The yard shows dimly behind it, without the frame and the plates.
 - «Меню» and Escape open it, «Продолжить подход» and Escape close it. It opens only where the button is on the screen: not on the title and not in a scene.
-- The game stands still while it is open. The music goes on, so that the sound button can be heard.
+- The game stands still while it is open. The music goes on, so that the sound button can be heard. What it was set to [is remembered](saving.md).
 - Space after closing belongs to the yard again and does not press «Меню».
 - On a phone both buttons stand in one row with the medals at the lower edge, «Меню» in the right corner. The bag is above them when the phone is upright and to the left of them when it lies on its side. The goal and the testosterone share the upper edge.
 - A phone on its side has the logo on the left and the buttons on the right.

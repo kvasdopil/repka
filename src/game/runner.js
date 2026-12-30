@@ -226,24 +226,36 @@ export class Runner extends Walker {
     }
   }
 
+  /** One small step of a turn on the spot, once he has arrived. */
+  square(dt) {
+    const { a } = this;
+    this.turn = 0;
+    if (this.path.length) return;
+    if ((this.settle ?? null) === null || this.v >= 0.4) {
+      this.spin = this.look = 0;
+      return;
+    }
+    const off = angle(this.settle - a.heading);
+    this.swing(off, dt);
+    this.turn = Math.abs(off);
+    if (this.turn < 0.03) {
+      a.heading = this.settle;
+      this.settle = null;
+      this.turn = 0;
+      this.done?.(true);
+      this.done = null;
+    }
+  }
+
   update(dt) {
     const a = this.a,
       p = a.group.position,
       r = a.rig;
-    for (let n = Math.ceil(dt / 0.02), i = 0; i < n; i++) this.move(dt / n);
-    this.turn = 0;
-    if (!this.path.length && this.settle !== null && this.settle !== undefined && this.v < 0.4) {
-      const off = angle(this.settle - a.heading);
-      this.swing(off, dt);
-      this.turn = Math.abs(off);
-      if (this.turn < 0.03) {
-        a.heading = this.settle;
-        this.settle = null;
-        this.turn = 0;
-        this.done?.(true);
-        this.done = null;
-      }
-    } else if (!this.path.length) this.spin = this.look = 0;
+    // in steps this small whatever the frame is: in one of 0.4 s he would swing past the mark for ever, and nobody would arrive
+    for (let n = Math.ceil(dt / 0.02), i = 0; i < n; i++) {
+      this.move(dt / n);
+      this.square(dt / n);
+    }
     this.gaze = damp(this.gaze ?? 0, clamp(this.look, -0.9, 0.9), 7, dt);
     p.y = damp(p.y, groundH(p.x, p.z), 14, dt);
     a.group.rotation.y = a.heading;

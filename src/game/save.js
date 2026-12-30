@@ -3,6 +3,7 @@ import { SLOT, SLOT_FACE, SLOT_Z } from "./cast.js";
 import * as P from "./poses.js";
 
 const KEY = "repka-1",
+  MUTE = "repka-mute", // apart from the workout, as the language is: starting over does not turn the sound on
   LIVE = "repka-live"; // kept by the tab: a reload goes straight back to the yard, a new visit starts at the title
 const PROPS = ["bone", "cream", "chalk", "cheese"];
 
@@ -28,6 +29,14 @@ export const playing = () => attempt(() => sessionStorage.setItem(LIVE, "1"));
 /** The next load of this tab stops at the title. */
 export const leave = () => attempt(() => sessionStorage.removeItem(LIVE));
 
+/** Whether the player has switched the sound off, on this visit or an earlier one. */
+export const muted = () => attempt(() => localStorage.getItem(MUTE)) === "1";
+export const mute = (on) =>
+  attempt(() => (on ? localStorage.setItem(MUTE, "1") : localStorage.removeItem(MUTE)));
+
+/** Seconds under load, those of earlier visits too. */
+export const underLoad = (g) => (g.before ?? 0) + (performance.now() - g.startedAt) / 1000;
+
 export function forget() {
   attempt(() => localStorage.removeItem(KEY));
 }
@@ -51,6 +60,7 @@ export function save(g) {
     team: ui.team,
     have: ui.have,
     test: ui.test,
+    time: underLoad(g),
     goal: ui.goalText,
     eggs: [...(g.eggs ?? [])],
     pump: ded.pump,
@@ -64,13 +74,16 @@ export function save(g) {
 /** Half a scene cannot be stored, so this keeps the yard before it and how many sets of it are done. */
 export function checkpoint(g, at) {
   if (!yard || g.finished) return;
-  attempt(() => localStorage.setItem(KEY, JSON.stringify({ ...JSON.parse(yard), at })));
+  attempt(() =>
+    localStorage.setItem(KEY, JSON.stringify({ ...JSON.parse(yard), time: underLoad(g), at })),
+  );
 }
 
 /** Puts the yard back the way it was left. */
 export function restore(g, s) {
   const { ui, ded, cast } = g;
   g.flags = s.flags;
+  g.before = s.time ?? 0; // a record from before 30 December 2026 has none
   g.day.jump();
   g.eggs = new Set(s.eggs);
   ui.setTest(s.test, true);

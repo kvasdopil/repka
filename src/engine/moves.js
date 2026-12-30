@@ -28,8 +28,9 @@ export class Move {
 
 export async function loadMoves(name) {
   await came("models", name);
-  const buf = await inflate(globalThis.REPKA_MODELS[name]),
-    size = new DataView(buf.buffer).getUint32(0, true),
+  const buf = await inflate(globalThis.REPKA_MODELS[name]);
+  globalThis.REPKA_MODELS[name] = null;
+  const size = new DataView(buf.buffer).getUint32(0, true),
     head = JSON.parse(new TextDecoder().decode(buf.subarray(4, 4 + size)));
   return Object.fromEntries(
     Object.entries(head).map(([k, h]) => {

@@ -1,6 +1,6 @@
 # Saving
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-30)
 
 A reload never costs the player a finished set.
 
@@ -11,8 +11,9 @@ Related documents:
 
 ## What is kept
 
-- `localStorage["repka-1"]`: flags, chain, bag, testosterone, goal, eggs, Ded's size and place, items already taken. Written after every scene, when a scene runs on into the next one, and when the page is left.
+- `localStorage["repka-1"]`: flags, chain, bag, testosterone, goal, eggs, Ded's size and place, items already taken, seconds under load. Written after every scene, when a scene runs on into the next one, and when the page is left.
 - During a scene, the same record as before the scene plus `at: { id, reps }`: which hotspot started it and how many mini-games are done.
+- `localStorage["repka-mute"]`: the sound was switched off. It is kept apart from the save, so starting over does not turn it on.
 - `sessionStorage["repka-live"]`: this tab was already playing.
 - `sessionStorage["repka-lost"]`: how many times this tab has lost the graphics card.
 
@@ -21,10 +22,12 @@ Related documents:
 - **Reload in the same tab:** straight back to the yard, no title. In the middle of a scene, straight to the set that was next.
 - **Мышка's scene runs on into the finale** (`Game.next`): from then on the record has all six in the chain and `at` is the turnip, so a reload does not wrestle her again.
 - **A new visit with a record:** the title offers «Продолжить подход» and «Начать сначала».
+- **What an exercise leaves in the yard** is not in the record. It follows from the chain (`traces` in `src/exercises/index.js`): with Бабка the loaded barbell lies by the hut, with Внучка the hut stands askew, with Мышка the stump is flat.
+- **The hurry to that set gives up** after 120 s of the game without another set done. The player then gets the game from where it is, never a title without a button.
 - **«Начать заново»** is in the [menu](menu.md). It asks once more and forgets everything on the second press within three seconds. Closing the menu takes the question back.
-- **The end** of the tale forgets the record.
+- **The end** of the tale forgets the record. «Время под нагрузкой» in the credits is the time of all visits together; a record without it counts from now.
 - `localStorage["repka-lang"]`: the language, apart from the save; see [Languages](languages.md).
 - **A lost graphics card** ([ADR 0017](../../adr/0017-a-lost-card-is-a-reload.md)) is a reload that the game does by itself: back to the yard or to the same set, with a lighter picture. Lost again, it stops at the title, says to close other tabs and waits for the button. Lost within three seconds after the page was shown again, it comes back with the same picture.
 - With storage switched off the game works and simply does not remember. A lost card then ends in the same words on the title, without a reload.
-- After a reload there is no button press, so the sound starts at the first touch.
+- After a reload there is no button press, so the sound starts at the first touch, unless it was switched off.
 - A change to the shape of the record must still read the old one, or take a new key.

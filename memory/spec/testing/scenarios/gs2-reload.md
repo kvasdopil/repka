@@ -1,6 +1,6 @@
 # GS2 - Reload
 
-Status: Active (2026-12-29)
+Status: Active (2026-12-30)
 
 Related documents:
 
@@ -11,6 +11,8 @@ Related documents:
 1. S1; send Ded somewhere; reload.
 2. No title, same goal, Ded stands where he was.
 3. With `quest` at `myshka` the yard opens at dusk with the torches burning.
+4. With all six in the chain the loaded barbell lies by the hut and the empty one is gone, the hut stands askew and the stump is flat.
+5. A record without `time` opens as well.
 
 ## In an exercise
 
@@ -20,6 +22,9 @@ Related documents:
 4. The same from S3 with `koshka` at 2, and from S4 with `turnip` at 2, at 5 (in the middle of the relay), at 9 and 11 (between the rounds of the battle), at 13 (the tower stands) and at 14 (nothing left but lines), which must reach the credits.
 5. S4 with `quest` at `myshka`, `cheeseAsked` set, cheese in the bag and Мышка not in the chain; use `myshka` and reload when `GAME.at.id` has become `turnip`: the sixth pull comes next, with six in the chain and no arm wrestling.
 6. A record `at` `{ id: "myshka", reps: 3 }`, from when the sixth pull was still a part of her scene, leads to the sixth pull as well.
+
+7. `babka` at 4, `koshka` at 2 and `turnip` at 9 and 14 once more with 30 frames a second, one of them with 10: let `requestAnimationFrame` through only so often. The set comes next every time; at 10 frames the 14th takes 40 s.
+8. Set `GAME.startedAt` back by 25 minutes before S4 is stored, then reload at 14: the credits say 25 minutes.
 
 ## Starting over
 

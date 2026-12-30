@@ -83,7 +83,10 @@ export async function story(g) {
     await intro(g);
     return;
   }
-  await g.scene(() => restore(g, visit));
+  await g.scene(() => {
+    restore(g, visit);
+    exercises.traces(g, visit.team);
+  });
   if (visit.at) {
     $("loading").hidden = false;
     await rewind(g, visit.at);

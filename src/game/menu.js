@@ -1,7 +1,7 @@
 // The main menu: the yard stands still behind it, and what is not needed on every step lies here.
 import { put } from "../lang/index.js";
 import { $ } from "../ui/ui.js";
-import { restart } from "./save.js";
+import { mute, muted, restart } from "./save.js";
 
 export function menu(g) {
   const box = $("menu"),
@@ -39,9 +39,13 @@ export function menu(g) {
     g.app.paused = false;
   });
 
-  $("mute").addEventListener("click", () => {
-    put($("mute"), g.sound.toggle() ? "Звук: вкл" : "Звук: выкл");
-  });
+  const toggle = () => {
+    const on = g.sound.toggle();
+    put($("mute"), on ? "Звук: вкл" : "Звук: выкл");
+    return on;
+  };
+  if (muted()) toggle();
+  $("mute").addEventListener("click", () => mute(!toggle()));
   // the second press is the real one: a workout is not thrown away by a stray thumb
   again.addEventListener("click", () => {
     if (sure) return restart(g);

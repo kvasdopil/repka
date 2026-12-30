@@ -1,6 +1,6 @@
 # ADR 0005 - The middle of a scene is replayed, not stored
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-30)
 
 ## Decision
 
@@ -15,5 +15,6 @@ A scene is one long async function. Its middle is not saved; the record holds th
 ## Trade-offs
 
 - Coming back takes a few seconds longer the further the scene had got.
+- One frame of the hurry is long: 0.2 s of the game at 60 frames a second, 0.4 at 30 and 0.6 at 20 or less. Whatever steers towards a mark must take it in small steps, or it swings past the mark for ever. Ded's turn on the spot did, and the title stayed for good on every machine with 30 frames a second. The hurry now also gives up after 120 s of the game without another set; the longest way between two is 37 s.
 - Scenes must be repeatable: the number and order of mini-games may not depend on chance or on the clock.
 - Answers given in a dialogue before the checkpoint are given again by the autopilot, which takes the first one. They may change words, never progress.

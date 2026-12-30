@@ -58,8 +58,10 @@ async function chewed(g) {
     from: { back: 1.25 },
     over: 2.4,
   });
+  await g.sound.unpack("disco");
   g.sound.clank(0.4, 1.6);
   g.sound.chew("disco");
+  g.sound.pack("disco"); // what plays already plays on
   await g.clock.loop((dt, t) => {
     const k = Math.max(0, 1 - t / 2.4);
     box.scale.y = 1 + 0.03 * k * Math.abs(Math.sin(t * 13 * k));

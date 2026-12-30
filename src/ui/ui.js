@@ -82,7 +82,7 @@ export class UI {
         !$("choices").childElementCount
       ) {
         e.preventDefault();
-        this.advance();
+        if (!e.repeat) this.nudge(); // a key that is held down turns one page
       }
     });
     this.setTest(300, true);
@@ -218,7 +218,7 @@ export class UI {
     });
   }
 
-  /** A tap anywhere turns the page, unless it is the last of a hail of taps from an exercise. */
+  /** A tap anywhere or a key turns the page, unless it is the last of a hail of them from an exercise. */
   nudge() {
     if ($("dialog").hidden || performance.now() < (this.deaf ?? 0)) return;
     this.advance();

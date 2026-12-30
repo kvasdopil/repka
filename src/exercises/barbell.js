@@ -21,6 +21,15 @@ const STACK = [
   ["Масленичный, чугунный", 0.95, 0.17, 1500],
 ];
 const HALF = 1.45;
+const WIDEST = Math.max(...STACK.map(([, r]) => r));
+
+/** One of a pair from the stack; the fifth is a millstone. */
+const plate = (i) => {
+  const [, r, t] = STACK[i];
+  return i === 4
+    ? mesh(new THREE.CylinderGeometry(r, r, t * 2, 36).rotateZ(Math.PI / 2), MAT.stone)
+    : blinPlate(r, t);
+};
 
 class Bar {
   constructor() {
@@ -31,9 +40,10 @@ class Bar {
     this.out = HALF;
     this.r = 0.2;
   }
-  load(plate, r, t) {
+  load(i) {
+    const [, r, t] = STACK[i];
     for (const s of [1, -1]) {
-      const m = plate();
+      const m = plate(i);
       m.position.x = s * (this.out + t);
       this.g.add(m);
     }
@@ -45,6 +55,17 @@ class Bar {
     this.g.position.copy(p);
     this.g.quaternion.setFromUnitVectors(v(1, 0, 0), dir);
   }
+}
+
+/** The loaded bar lies by the hut from then on, in place of the empty one. */
+export function trophy(g, bar) {
+  if (!bar) {
+    bar = new Bar();
+    STACK.forEach((_, i) => bar.load(i));
+  }
+  g.W.props.bar.visible = false;
+  g.app.scene.add(bar.g);
+  bar.g.position.set(-8.2, g.h(-8.2, -1.9) + WIDEST - 0.1, -1.9);
 }
 
 export async function barbell(g) {
@@ -71,18 +92,8 @@ export async function barbell(g) {
   let kg = 20,
     busy = 0;
   ui.weight(tr("{0} кг", kg));
-  const plates = STACK.map(([name, R, t, w], i) => {
-    const make =
-      i === 4
-        ? () => {
-            const c = mesh(
-              new THREE.CylinderGeometry(R, R, t * 2, 36).rotateZ(Math.PI / 2),
-              MAT.stone,
-            );
-            return c;
-          }
-        : () => blinPlate(R, t);
-    const m = make();
+  const plates = STACK.map(([name, R, , w], i) => {
+    const m = plate(i);
     // beside him, or at his feet when the screen is too narrow to show what lies beside him
     const row = Math.floor(i / 3);
     if (g.cam.portrait())
@@ -91,7 +102,7 @@ export async function barbell(g) {
     m.rotation.y = 1.25 - i * 0.08;
     m.rotation.z = 0.12;
     st.add(m);
-    return { name, R, t, w, m, make, on: false };
+    return { name, R, w, m, on: false };
   });
   g.closeups = true;
   await g.ui.say(
@@ -126,7 +137,7 @@ export async function barbell(g) {
           p.m.quaternion.slerpQuaternions(q, new THREE.Quaternion(), k);
         });
         st.g.app.scene.remove(p.m);
-        bar.load(p.make, p.R, p.t);
+        bar.load(i);
         radius = Math.max(radius, p.R);
         floor();
         kg += p.w;
@@ -328,9 +339,7 @@ export async function barbell(g) {
   await g.grow(1400);
   bar.g.removeFromParent();
   st.junk = st.junk.filter((o) => o !== bar.g);
-  g.app.scene.add(bar.g);
-  bar.g.position.set(-8.2, g.h(-8.2, -1.9) + radius - 0.1, -1.9);
-  g.W.trophy = bar.g;
+  trophy(g, bar);
   await g.cut(() => {
     st.leave();
     d.snap(P.lats(r));

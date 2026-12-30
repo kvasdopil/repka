@@ -273,7 +273,7 @@ export async function dance(g) {
     step(0, 0);
     const jobs = [];
     await prepare(app, [rig.group, bell, tape.group], L.aperture, jobs, () => {});
-    await Promise.all([...jobs, g.wait(0.4)]); // and nothing but the wind
+    await Promise.all([...jobs, sound.unpack("disco"), g.wait(0.4)]); // and nothing but the wind
     const cues = [
       [KEY, () => (sound.click(), (down = true))],
       // from its first beat, which is the one they hop to
@@ -332,6 +332,7 @@ export async function dance(g) {
       cast.w[a.name].place(...home[i]);
     });
     sound.set("calm");
+    sound.pack("disco");
   }
   if (!done) return false;
   g.egg("disco", "сельская дискотека"); // only now: until here the letters say the same

@@ -1,5 +1,5 @@
 // The end card: moral, score and a way back.
-import { forget } from "../game/save.js";
+import { forget, underLoad } from "../game/save.js";
 import { lang, num, tr } from "../lang/index.js";
 import { count } from "../stats/index.js";
 import { $, el } from "../ui/ui.js";
@@ -17,7 +17,7 @@ export function credits(g) {
     n = g.eggs?.size ?? 0,
     total = g.eggTotal,
     rank = RANK.filter(([k]) => n >= k).at(-1)[1],
-    min = Math.max(1, Math.round((performance.now() - (g.startedAt ?? 0)) / 60000));
+    min = Math.max(1, Math.round(underLoad(g) / 60));
   const logo = el("img");
   logo.src = LOGO[lang()];
   logo.alt = tr("Репка");

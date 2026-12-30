@@ -13,6 +13,9 @@ const VIEW = [[-0.9, 1.75, 5.6], [-0.75, 0.95, 0], 40],
   RISE = 0.7, // how steeply his hand stands; hers makes a right angle with it
   PALM = 0.03; // from the middle of her fist to the middle of her hand
 
+/** What the stump looks like after the rematch. */
+export const squash = (g) => g.W.props.stump.scale.set(1.25, 0.45, 1.25);
+
 /** Resolves true when the mouse goes down. `cheese` is whether Ded has the argument ready. */
 export async function armwrestle(g, cheese) {
   const S = SPOT.stump,
@@ -20,8 +23,7 @@ export async function armwrestle(g, cheese) {
     { d, r } = st,
     ui = g.ui,
     m = g.cast.myshka,
-    top = st.y + 0.64,
-    stump = g.W.props.stump;
+    top = st.y + 0.64;
   g.cast.w.myshka.place(S.x - 0.54, S.z - 0.02, Math.PI / 2);
   m.script = true;
   let w = 0,
@@ -215,7 +217,7 @@ export async function armwrestle(g, cheese) {
   c.visible = false;
   g.fx.impact(H.clone().setY(st.y), 1.6, 3.2);
   g.sound.crack(1);
-  stump.scale.set(1.25, 0.45, 1.25);
+  squash(g);
   sunk = 0.35; // and their hands go down with it
   ui.shout("Уложил!");
   g.app.cinema.flash = 0.9;

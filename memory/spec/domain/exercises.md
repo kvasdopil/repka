@@ -27,7 +27,7 @@ Related documents:
 - **picking:** click things in the yard until the set is complete.
 - **balance:** hold left or right to keep the fist in the zone.
 
-Every one works with a mouse, one thumb, or the keyboard, and calls `g.rep()` when done, which is what [saving](saving.md) counts.
+Every one works with a mouse or one thumb, all but picking with the keyboard too, and each calls `g.rep()` when done, which is what [saving](saving.md) counts.
 
 ## What he lifts stays outside his head
 
