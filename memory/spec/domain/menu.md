@@ -1,6 +1,6 @@
 # Menu
 
-Status: Active (2026-12-29)
+Status: Active (2026-12-30)
 
 What is on the screen while walking, and what waits behind «Меню».
 
@@ -14,7 +14,7 @@ Related documents:
 ## Rules
 
 - The yard shows two buttons, «Осмотреться» and «Меню», on every screen. A setting or anything that loses progress goes into the menu and not onto the yard.
-- The menu covers the whole screen: the logo, «Продолжить подход», the sound, the other language, «Начать заново». The yard shows dimly behind it, without the frame and the plates.
+- The menu covers the whole screen: the logo, «Продолжить подход», the sound, the other two languages in one row, «Начать заново». The yard shows dimly behind it, without the frame and the plates.
 - «Меню» and Escape open it, «Продолжить подход» and Escape close it. It opens only where the button is on the screen: not on the title and not in a scene.
 - The game stands still while it is open. The music goes on, so that the sound button can be heard.
 - Space after closing belongs to the yard again and does not press «Меню».

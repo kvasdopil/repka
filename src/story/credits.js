@@ -4,6 +4,7 @@ import { lang, num, tr } from "../lang/index.js";
 import { count } from "../stats/index.js";
 import { $, el } from "../ui/ui.js";
 
+const LOGO = { ru: "img/logo.webp", uk: "img/logo-uk.webp", en: "img/logo-en.webp" };
 const RANK = [
   [0, "Дрыщ-краевед"],
   [3, "Качок-любитель"],
@@ -18,7 +19,7 @@ export function credits(g) {
     rank = RANK.filter(([k]) => n >= k).at(-1)[1],
     min = Math.max(1, Math.round((performance.now() - (g.startedAt ?? 0)) / 60000));
   const logo = el("img");
-  logo.src = lang() === "en" ? "img/logo-en.webp" : "img/logo.webp";
+  logo.src = LOGO[lang()];
   logo.alt = tr("Репка");
   logo.width = 1100;
   logo.height = 550;

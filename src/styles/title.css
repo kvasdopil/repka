@@ -68,13 +68,35 @@
 #loading {
   width: min(420px, 74vw);
 }
-/* The other language, out of the way of the button that matters. */
-#title > .tongue {
+/* The other languages, out of the way of the button that matters. */
+#title > .tongues {
   position: absolute;
   right: max(16px, env(safe-area-inset-right));
   top: max(16px, env(safe-area-inset-top));
+  display: flex;
+  gap: 6px;
+}
+#title .tongues .plate {
   font-size: 20px;
   min-height: 46px;
+}
+/* The first visit asks for the language, and nothing that has to be read stands next to the question. */
+#tongue {
+  display: none;
+}
+.asking #tongue {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 14px;
+}
+.asking #title > :not(.poster, .embers, #tongue, #loading) {
+  display: none;
+}
+@media (max-width: 640px) {
+  .asking #tongue {
+    flex-direction: column;
+  }
 }
 .plate.big {
   font-size: 34px;
@@ -106,6 +128,12 @@
   }
 }
 
+/* A phone on its side: the logo leaves room for the button below and the languages in the corner. */
+@media (max-height: 480px) {
+  #title h1 {
+    width: 66vh;
+  }
+}
 /* Upright screens look at the old man and his turnip. */
 @media (max-aspect-ratio: 1/1) {
   .poster {
