@@ -1,15 +1,16 @@
 // Before the regionals there is a qualifier: the family comes out one by one, and the turnip answers.
 import * as THREE from "three";
-import { ease } from "../engine/rig.js";
+import { ease, poseLerp } from "../engine/rig.js";
 import { mash, reps, timing } from "../exercises/minigames.js";
 import { slowmo } from "../exercises/stage.js";
 import { flail, leap } from "../game/leap.js";
 import * as P from "../game/poses.js";
+import { airborne, kicked } from "../game/toss.js";
 import { SHAPE } from "../game/travel.js";
 import { rnd, v } from "../kit/random.js";
 import { barbell } from "../world/iron.js";
 import { blinPlate } from "../world/props.js";
-import { skip, tall } from "./giant.js";
+import { tall } from "./giant.js";
 import { tower } from "./tower.js";
 
 /** Where the family watches from. Whoever is on steps out to `MARK`. */
@@ -27,7 +28,7 @@ const WATCH = {
 
 /** Somebody does as told until the returned function lets him go. */
 function direct(g, a, pose, k = 13) {
-  const tick = (dt) => a.to(pose(), k, dt);
+  const tick = (dt) => airborne(a) || a.to(pose(), k, dt);
   a.script = true;
   a.look3 = null;
   a.snap(pose());
@@ -135,7 +136,8 @@ class Battle {
   /** The ones who watch, all of them in the air. */
   crowd() {
     const x = 6.4;
-    tall(this.g, [x - 1.6, 0.7, 11.4], [x, 1.7, 0.6], 44, {
+    // far enough for the dog, who is up on somebody's head when she flies
+    tall(this.g, [x - 1.6, 0.7, 13.6], [x, 2.5, 0.6], 46, {
       upright: [[x - 1.6, 0.8, 15], [x, 1.9, 0.6], 56],
       key: 1.3,
       roll: 0.07,
@@ -145,13 +147,15 @@ class Battle {
     this.g.cam.shot.focus = v(x, 0, 1);
   }
 
-  /** Everybody who stands on the ground leaves it for a moment. */
-  quake(k, except = []) {
+  /** Everybody who stands on the ground leaves it for a moment; `load` names who has something over her head. */
+  quake(k, { except = [], load } = {}) {
     const { g, rp, people } = this;
     g.fx.impact(rp.group.position.clone(), 1.2 + k * 0.4, 3.6);
     g.sound.boom(1.4);
     g.cam.shake(0.6 * k);
-    for (const a of people) if (!except.includes(a.name)) void skip(g, a, rnd(0.6, 0.9) * k);
+    for (const a of people)
+      if (a.name === load) void kicked(g, a, 0.45 * k, { load: true });
+      else if (!except.includes(a.name)) void kicked(g, a, rnd(0.6, 0.9) * k);
   }
   score(text) {
     this.g.ui.weight(text);
@@ -285,7 +289,11 @@ class Battle {
     rp.strain = 0;
     const free = direct(g, a, () => P.sink(P.press(r, 1, { w: 0.55 }), deep * 0.42)),
       loose = direct(g, dog, () =>
-        dog.rig.over(dog.rig.base(), { head: [0, 0.5, 0], jaw: a.strain }),
+        poseLerp(
+          dog.rig.over(dog.rig.base(), { head: [0, 0.5, 0], jaw: a.strain }),
+          flail(dog.rig, g.t),
+          0.8 * (airborne(a)?.up ?? 0), // she rides through it on top, and all her paws run
+        ),
       ),
       across = new THREE.Quaternion().setFromAxisAngle(v(0, 1, 0), Math.PI / 2),
       carry = () => {
@@ -350,10 +358,10 @@ class Battle {
     );
     ui.shout("До земли!", "low");
     void slowmo(g, 0.5, 0.9);
-    this.quake(1.5, ["zhuchka"]);
+    this.quake(1.5, { except: ["zhuchka"], load: "vnuchka" });
     await g.wait(0.25);
     this.crowd();
-    await g.wait(0.75);
+    await g.wait(1.15); // until they are down and their knees have taken it
     this.duel();
     await g.tween(0.9, (k) => {
       low = 1 - k;
@@ -470,7 +478,7 @@ class Battle {
     ui.shout("Полетела!", "low");
     const p0 = rp.group.position.clone();
     const { x: sole, y: low } = R.rest.footL,
-      down = P.sit(R, { y: 0.3 });
+      down = P.sit(R, { y: 0.2 });
     bend = 0;
     await leap(g, rp, {
       to: p0.clone().setZ(p0.z - 1.6),
@@ -485,10 +493,16 @@ class Battle {
             }),
     });
     g.app.timeScale = 1;
-    it.act(() => down, 16);
+    // thirty tons sit down: the back goes on, and so do the leaves
+    let nod = 0;
+    it.act(() => R.over(down, { spine: [0.34 * nod, 0, 0], head: [0.4 * nod, 0, 0] }), 16);
+    void g.tween(1.1, (_, u) => {
+      nod = Math.exp(-u * 4) * Math.sin(u * 11) * (1 - u) * 1.8;
+      rp.tuft.rotation.x = 0.4 * nod;
+    });
     rp.fire = 0.2;
     rp.strain = 0;
-    this.quake(2.2, ["myshka"]);
+    this.quake(2.2, { except: ["myshka"] });
     g.app.cinema.flash = 0.5;
     g.fx.rage(0.4);
     ui.shout("Бам!", "low");

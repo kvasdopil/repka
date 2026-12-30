@@ -5,9 +5,11 @@ import { slowmo } from "../exercises/stage.js";
 import { SLOT_FACE } from "../game/cast.js";
 import { thrown } from "../game/leap.js";
 import * as P from "../game/poses.js";
+import { kicked } from "../game/toss.js";
 import { SHAPE } from "../game/travel.js";
 import { rnd, v } from "../kit/random.js";
 import { SPOT } from "../world/terrain.js";
+import { astride, climbOut } from "./climb.js";
 
 /** Twice the hut to the crown, three times to the tips of the leaves. */
 const SIZE = 5,
@@ -183,9 +185,10 @@ export async function giant(g, c, people) {
     quick = 14;
   rp.snap(pose());
   const R = rp.rig;
+  let climbing = false; // then it moves by itself
   const stage = (dt) => {
     deep = (spot.y - rp.group.position.y) / SIZE;
-    rp.to(pose(), quick, dt);
+    if (!climbing) rp.to(pose(), quick, dt);
     // earth runs off the shoulders for as long as there is any
     if (rp.strain > 0.3 && Math.random() < 0.8) {
       const s = R.b[Math.random() < 0.5 ? "armL" : "armR"].getWorldPosition(new THREE.Vector3());
@@ -276,32 +279,40 @@ export async function giant(g, c, people) {
     at.y = g.h(at.x, at.z);
     fx.impact(at, 1.1, 2.2);
     cam.shot.roll = s === "L" ? 0.06 : -0.06;
-    for (const a of people) void skip(g, a, rnd(0.25, 0.5));
+    for (const a of people) void kicked(g, a, rnd(0.25, 0.5), { lying: true });
     void hop(g, g.W.izba, 0.3);
     await g.wait(0.22);
   }
 
   // up
-  rp.strain = 1;
   fx.rage(0.8);
   tall(g, [X + 3.4, 0.6, Z + 13.2], [X + 0.8, 5.9, Z], 52, {
     far: 1.35,
     key: 0.9,
     from: { look: [0, -4.0, 0], up: 4.4, turn: 0.2 }, // up with it, from the edge to the leaves
-    over: 3.3,
+    over: 5.2,
     shape: SHAPE.glide,
   });
   sound.set("workout", 1);
-  sound.creak();
-  await rise(0, 2.7, (u) => u * u * (3 - 2 * u));
+  const low = deep;
+  climbing = true;
+  rp.group.position.y = 0; // from now on it is the pose that is deep in the ground
+  void g.tween(4, (u) => {
+    bed.U.hole.value = 1 - 0.3 * u; // the edges run in after it
+  });
+  await climbOut(g, rp, low, (at, k) => {
+    at.y = g.h(at.x, at.z);
+    fx.impact(at, 0.7 + 0.8 * k, 1.6 + 2.4 * k);
+    sound.boom(0.5 + 0.9 * k);
+    cam.shake(0.25 + 0.45 * k);
+    particles.dust(at, Math.round(10 + 26 * k), 1 + 1.2 * k);
+    void hop(g, g.W.izba, 0.8 * k);
+    for (const a of people) void kicked(g, a, rnd(0.5, 0.8) * k, { lying: true });
+  });
   quick = 5;
-  pose = () => P.lats(R);
-  rp.strain = 0.2;
-  fx.impact(spot, 1.5, 4);
-  for (let i = 0; i < 3; i++) particles.dust(spot, 26, 2.4);
-  for (const a of people) void skip(g, a, 0.7);
-  void hop(g, g.W.izba, 0.8);
-  await g.wait(1.15);
+  pose = () => astride(R, P.lats(R));
+  climbing = false;
+  await g.wait(0.35);
 
   // the roar takes the roof off
   tall(g, [X + 4.6, 0.8, Z + 19.5], [X + 4.4, 5.9, Z - 2], 47, {
@@ -311,9 +322,9 @@ export async function giant(g, c, people) {
     over: 2.4,
   });
   quick = 9;
-  pose = () => P.lats(R, 0.4);
+  pose = () => astride(R, P.lats(R, 0.4));
   await g.wait(0.35);
-  pose = () => P.roar(R);
+  pose = () => astride(R, P.roar(R));
   rp.jaw = 1;
   rp.fire = 1.25;
   rp.pecT = 1.6;
@@ -350,7 +361,7 @@ export async function giant(g, c, people) {
     over: 2,
   });
   rp.jaw = 0;
-  pose = () => P.lats(R);
+  pose = () => astride(R, P.lats(R));
   fx.rage(0.55);
   await g.wait(0.7);
   return {
@@ -362,19 +373,4 @@ export async function giant(g, c, people) {
       quick = k;
     },
   };
-}
-
-/** Somebody who lies there is thrown up a little. */
-export async function skip(g, a, k) {
-  const p = a.group.position,
-    y = g.h(p.x, p.z);
-  await g.wait(rnd(0, 0.08));
-  await g.tween(
-    0.3 + k * 0.3,
-    (_, u) => {
-      p.y = y + Math.sin(u * Math.PI) * k;
-    },
-    (u) => u,
-  );
-  g.particles.dust(p, 6, 0.6);
 }
