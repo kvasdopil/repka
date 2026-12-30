@@ -152,7 +152,19 @@
   right: max(var(--pad), env(safe-area-inset-right));
   bottom: max(8px, env(safe-area-inset-bottom));
 }
+/* The way to the menu while the yard's own buttons are away: on the upper black bar, far from the thumbs. */
+#pause {
+  position: fixed;
+  z-index: 10;
+  right: max(var(--pad), env(safe-area-inset-right));
+  top: max(8px, env(safe-area-inset-top));
+  display: none;
+}
+body:has(#title.gone):has(#hud.off):has(#end[hidden]) #pause {
+  display: block;
+}
 #skip,
+#pause,
 #tools .plate {
   font-size: 16px;
   min-height: 36px;
@@ -163,6 +175,8 @@
 }
 #skip::before,
 #skip::after,
+#pause::before,
+#pause::after,
 #tools .plate::before,
 #tools .plate::after {
   width: 11px;
@@ -293,7 +307,7 @@
     bottom: var(--pad);
     flex-direction: row;
   }
-  #tools .plate {
+  :is(#tools .plate, #pause) {
     min-height: 34px;
     font-size: 14px;
     padding: 0 12px;
@@ -301,7 +315,7 @@
     border-image-width: 8px;
   }
   /* one half draws both rivets, the other is the room a finger needs above and below a small plate */
-  #tools .plate::before {
+  :is(#tools .plate, #pause)::before {
     inset: 0 -5px;
     width: auto;
     height: auto;
@@ -310,7 +324,7 @@
       url(img/rivet.webp) left / 8px no-repeat,
       url(img/rivet.webp) right / 8px no-repeat;
   }
-  #tools .plate::after {
+  :is(#tools .plate, #pause)::after {
     inset: -14px -10px;
     width: auto;
     height: auto;

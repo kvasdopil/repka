@@ -1,4 +1,4 @@
-// The main menu: the yard stands still behind it, and what is not needed on every step lies here.
+// The main menu: the game stands still behind it, and what is not needed on every step lies here.
 import { onLang, put, tr } from "../lang/index.js";
 import { $ } from "../ui/ui.js";
 import { mute, muted, restart } from "./save.js";
@@ -6,7 +6,8 @@ import { mute, muted, restart } from "./save.js";
 export function menu(g) {
   const box = $("menu"),
     again = $("restart");
-  let sure = 0;
+  let sure = 0,
+    since = 0;
 
   const calm = () => {
     clearTimeout(sure);
@@ -20,29 +21,43 @@ export function menu(g) {
     $("found").textContent = tr("Пасхалок: {0} из {1}. Не сгорят", g.found.size, g.eggTotal);
   };
   onLang(eggs);
+  /** Not behind the poster and not on the end card, which has a button of its own. */
+  const playing = () => $("title").classList.contains("gone") && $("end").hidden;
   const open = () => {
+    if (box.open || !playing()) return;
     eggs();
-    g.sound.clank(0.4, 1.6);
+    // scenes are cut to their music, so it waits with them; in the yard it goes on, and the sound button can be heard
+    if (g.mode === "play") g.sound.clank(0.4, 1.6);
+    else g.sound.freeze(true);
     g.input.reveal = false;
     g.app.paused = true;
+    since = performance.now();
     box.showModal();
   };
 
-  $("more").addEventListener("click", (e) => {
-    if (e.detail) $("more").blur(); // or the focus comes back here, and the next Space, meant for the yard, opens the menu again
-    open();
-  });
+  for (const id of ["more", "pause"])
+    $(id).addEventListener("click", (e) => {
+      if (e.detail) $(id).blur(); // or the focus comes back here, and the next Space, meant for the game, opens the menu again
+      open();
+    });
+  // while a thumb holds the balance the tap of another finger is no click
+  $("pause").addEventListener("pointerup", () => g.input.fingers.size && open());
   addEventListener("keydown", (e) => {
-    // where the button can be pressed: not behind the poster, not in a scene
-    if (e.code !== "Escape" || box.open || $("hud").classList.contains("off")) return;
-    if (!$("title").classList.contains("gone")) return;
+    // a scene that can be skipped has Escape for that
+    if (e.code !== "Escape" || box.open || !playing() || !$("skip").hidden) return;
     e.preventDefault(); // or the same press closes it
     if (!e.repeat) open();
+  });
+  // a call, or another tab, in the middle of a set: it waits for him. A line does that anyway
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && g.mode === "scene" && $("dialog").hidden) open();
   });
   $("resume-yard").addEventListener("click", () => box.close());
   // Escape closes it too, without any button
   box.addEventListener("close", () => {
     calm();
+    g.startedAt += performance.now() - since; // nobody is under load here
+    g.sound.freeze(false);
     g.app.paused = false;
   });
 

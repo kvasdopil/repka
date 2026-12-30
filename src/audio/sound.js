@@ -6,10 +6,22 @@ const N = (m) => 440 * 2 ** ((m - 69) / 12),
 
 export class Sound extends Music {
   on = true;
+  frozen = false;
+
+  /** Everything that sounds stops where it is and goes on from the same beat, with whatever is timed by it. */
+  freeze(on) {
+    this.frozen = on;
+    this.run();
+  }
+  run() {
+    const c = this.c,
+      still = document.hidden || this.frozen; // no gym noise from a tab nobody is looking at
+    if (c) void (still ? c.suspend() : c.resume()).catch(() => {});
+  }
 
   unlock() {
     if (this.c) {
-      if (!document.hidden && this.c.state === "suspended") void this.c.resume().catch(() => {});
+      if (this.c.state !== "running") this.run(); // after a call an iPhone has a state of its own
       return;
     }
     const C = globalThis.AudioContext ?? globalThis.webkitAudioContext;
@@ -64,10 +76,8 @@ export class Sound extends Music {
     l.start();
     w.connect(f).connect(g).connect(m);
     w.start();
-    // no gym noise from a tab nobody is looking at
-    document.addEventListener("visibilitychange", () => {
-      void (document.hidden ? c.suspend() : c.resume()).catch(() => {});
-    });
+    document.addEventListener("visibilitychange", () => this.run());
+    if (this.frozen) this.run();
   }
   /** Silence that does not touch the player's own switch. */
   hush(quiet) {

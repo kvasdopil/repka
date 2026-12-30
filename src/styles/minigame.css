@@ -349,6 +349,12 @@
 }
 
 @media (max-width: 640px) {
+  #weight {
+    top: max(7vh, env(safe-area-inset-top) + 48px); /* below the button of the menu */
+  }
+  #weight.long {
+    font-size: min(26px, 7vw);
+  }
   #mini {
     width: 88vw; /* a hit makes it jump, and the caption must not leave the screen */
   }
