@@ -81,6 +81,7 @@ export class UI {
     addEventListener("keydown", (e) => {
       if (
         ["Space", "Enter"].includes(e.code) &&
+        !$("menu").open && // its buttons need these keys
         !$("dialog").hidden &&
         !$("choices").childElementCount
       ) {
@@ -176,7 +177,7 @@ export class UI {
   /** A plate at the lower edge that ends a long scene, as Escape does. Returns what takes it away again. */
   skip(f) {
     const b = $("skip"),
-      key = (e) => e.code === "Escape" && f();
+      key = (e) => e.code === "Escape" && !$("menu").open && f();
     b.hidden = false;
     b.onclick = f;
     addEventListener("keydown", key);
@@ -326,14 +327,14 @@ export class UI {
     $("mini").hidden = !kind;
     $("mini").dataset.kind = kind ?? "";
     if (kind) {
-      $("mtitle").textContent = tr(title);
+      put($("mtitle"), title);
       this.tip(tip);
     }
     this.fill(0);
   }
   /** What to do with the finger, under the gauge. */
   tip(t) {
-    $("mtip").textContent = tr(t);
+    put($("mtip"), t);
   }
   fill(x) {
     fill("mfill", x);

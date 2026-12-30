@@ -1,4 +1,4 @@
-/* The main menu, over a yard that stands still. */
+/* The main menu, over a game that stands still. */
 #menu[open] {
   position: fixed;
   inset: 0;
@@ -56,7 +56,7 @@
   filter: brightness(1.6) saturate(1.3);
 }
 /* What hangs on the frame would show through. */
-body:has(#menu[open]) :is(#hud, #labels) {
+body:has(#menu[open]) :is(#hud, #labels, #dialog, #mini, #weight, #shouts, #toasts, #skip, #pause) {
   opacity: 0;
 }
 

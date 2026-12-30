@@ -31,7 +31,7 @@ export class Input {
     });
     addEventListener("pointerdown", (e) => {
       game.sound.unlock();
-      if (e.target.closest?.("button")) return;
+      if (e.target.closest?.("button") || game.app.paused) return;
       this.touch = e.pointerType !== "mouse";
       this.mouse = { x: e.clientX, y: e.clientY };
       this.fingers.delete(e.pointerId);

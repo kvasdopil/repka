@@ -26,7 +26,7 @@ Related documents:
 - **What an exercise leaves in the yard** is not in the record. It follows from the chain (`traces` in `src/exercises/index.js`): with Бабка the loaded barbell lies by the hut, with Внучка the hut stands askew, with Мышка the stump is flat.
 - **The hurry to that set gives up** after 120 s of the game without another set done. The player then gets the game from where it is, never a title without a button.
 - **«Начать заново»** is in the [menu](menu.md). It asks once more and forgets the tale on the second press within three seconds; the eggs stay. Closing the menu takes the question back.
-- **The end** of the tale forgets the record, but not the eggs. «Время под нагрузкой» in the credits is the time of all visits together; a record without it counts from now.
+- **The end** of the tale forgets the record, but not the eggs. «Время под нагрузкой» in the credits is the time of all visits together, without what was spent in the menu; a record without it counts from now.
 - `localStorage["repka-lang"]`: the language, apart from the save; see [Languages](languages.md).
 - **A lost graphics card** ([ADR 0017](../../adr/0017-a-lost-card-is-a-reload.md)) is a reload that the game does by itself: back to the yard or to the same set, with a lighter picture. Lost again, it stops at the title, says to close other tabs and waits for the button. Lost within three seconds after the page was shown again, it comes back with the same picture.
 - With storage switched off the game works and simply does not remember. A lost card then ends in the same words on the title, without a reload.
