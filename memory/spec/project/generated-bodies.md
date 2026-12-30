@@ -181,6 +181,12 @@ There are eleven: the hut `izba`, the stump `pen`, the well `kolodec`, Zhuchka's
 
 ## Look
 
+After any change to the joints or the weights, run `node tools/stretch.mjs <name>` before committing the body: it sets the new fit against the committed one, pose by pose, and names the bones where more or less of the skin is pulled or squeezed to double or half its size.
+
+- Only the difference counts. Babka's skirt in the splits has the largest share of all and looks right, and Kolobok's walls of crust have half of that.
+- A pose that got better may have cost another one: the repair of the waist brought the splits down and took Ded sitting from 4.9 to 8.3 %. Look at whatever rose.
+- It knows nothing of skin that goes through skin, of a gap or of a stiff thing that bends. For those there are the pictures.
+
 In the studio (`index.html#view-<name>`), then in the yard, in that character's exercise and in the chain at the turnip:
 
 - Eyes: deep enough that the lids cut them, and visible when calm.
