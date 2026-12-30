@@ -1,16 +1,15 @@
 // The village disco itself: everybody's own dance, all at once and then one by one, a ring round a kettlebell on the stump,
 // there and back again, and then all of them pose.
 import * as THREE from "three";
-import { angle } from "../game/walker.js";
 import { prepare } from "../game/warm.js";
 import * as P from "../game/poses.js";
 import { calm } from "../engine/calm.js";
-import { ease } from "../engine/rig.js";
-import { SHAPE } from "../game/travel.js";
+import { ease, OFF } from "../engine/rig.js";
 import { kettlebell } from "../world/iron.js";
 import { SPOT } from "../world/terrain.js";
 import { passes, title } from "./clip.js";
 import { DROP, Opening, TURN } from "./opening.js";
+import { DOWN, Ring, RING, RINGS } from "./ring.js";
 import { hit, Solos } from "./solo.js";
 import { Spotlights } from "./spotlights.js";
 import { blackout, Tape } from "./tape.js";
@@ -24,16 +23,9 @@ const BEAT = 60 / 145.25, // of the track
   KEY = -1, // the beat on which its key goes down
   CALLS = 80, // the beat of the first name
   CROWD = 104, // beats, before the first of them dances alone
-  HOPS = 4, // one way; a hop takes two beats
-  STEP = (Math.PI * 2) / 15,
   NEAR = 14, // until here the lens is where one sees the cones and the reels
   SUN = 0.22, // what is left of it, or nobody would see the lamps
-  BACK = HOPS * 2,
-  RINGS = HOPS * 4, // beats, there and back
-  /** From the front to the right and round: the small ones in front, the mountains behind. */
-  RING = ["gus", "vnuchka", "ded", "koshka", "babka", "zhuchka", "myshka"],
-  ARMS = 1.5, // how much of the ring one holds, in his own sizes
-  LONG = 2.3, // and a dog, in metres
+  FIRM = 400, // so quick that hips and feet of whoever jumps are where they should be in the same frame
   /** In the crowd and in the last picture everybody has a place where nobody hides him, counted from the stump. */
   ROW = {
     gus: [1.0, 2.5],
@@ -55,17 +47,6 @@ const BEAT = 60 / 145.25, // of the track
     myshka: [0.1, 3.0],
   };
 
-/** Everybody's place on the ring and its radius: whoever is large gets more of it. */
-function ring(people) {
-  const w = people.map((a) => (a.rig.quad ? LONG : ARMS * a.scale)),
-    all = w.reduce((s, x) => s + x, 0);
-  let at = 0;
-  return {
-    R: all / (Math.PI * 2),
-    angles: w.map((x) => ((at += x) - x / 2) * ((Math.PI * 2) / all)),
-  };
-}
-
 /** Resolves to false when somebody has had enough of it. */
 export async function dance(g) {
   const { app, cam, cast, fx, sound } = g,
@@ -77,7 +58,7 @@ export async function dance(g) {
     bell = kettlebell(0.52),
     people = RING.map((n) => cast[n]).filter((a) => cast.list.includes(a)),
     home = people.map((a) => [a.group.position.x, a.group.position.z, a.heading]),
-    { R, angles } = ring(people),
+    ring = new Ring(g, mid, people),
     solos = new Solos(g, mid, CROWD),
     calls = solos.calls(CALLS),
     POSE = solos.end + RINGS,
@@ -93,16 +74,7 @@ export async function dance(g) {
     a.fire = 0.8;
   }
   const places = cam.portrait() ? TALL : ROW,
-    spot = new THREE.Vector3(),
-    hands = new THREE.Vector3(),
-    spin = { at: 0, dir: 1 };
-  /** Where one stands when the ring has turned by `spin.at`. */
-  const stand = (i, out) => {
-    const a = angles[i] + spin.at,
-      x = mid.x + Math.sin(a) * R,
-      z = mid.z + Math.cos(a) * R;
-    return out.set(x, g.h(x, z), z);
-  };
+    spot = new THREE.Vector3();
   /** His place when all of them face the player. */
   const row = (a, out) => {
     const [x, z] = places[a.name];
@@ -115,6 +87,29 @@ export async function dance(g) {
   let act,
     landed = false,
     down = false; // the key of the boombox
+  /** The last picture: one shows this and the other that, and they change on every second beat. */
+  const pose = (a, i, beat) => {
+    const r = a.rig,
+      side = Math.sin(beat * Math.PI),
+      dip = Math.abs(side) * 0.06,
+      biceps = beat > END - 4 || (Math.floor(beat / 2) + i) % 2;
+    row(a, a.group.position);
+    a.heading = 0;
+    a.group.rotation.set(0, 0, 0);
+    if (r.quad)
+      return {
+        p: r.over(r.base(), {
+          head: [side * 0.3 - 0.1, 0, side * 0.15],
+          jaw: side > 0 ? 0.9 : 0.1,
+        }),
+      };
+    a.pecT = 0.2;
+    return {
+      p: r.over(biceps ? P.doubleBiceps(r) : P.mostMuscular(r), {
+        hip: [side * 0.07, r.rest.hips.y - 0.06 - dip, 0],
+      }),
+    };
+  };
   /** One frame of the dance for all of them. */
   const step = (dt, beat) => {
     const last = act;
@@ -128,99 +123,32 @@ export async function dance(g) {
             ? (a) => opening.place(a, row(a, spot), beat)
             : (a) => solos.crowd(a, row(a, spot), beat),
       b = beat - solos.end, // of the ring
-      hop = Math.floor(b / 2),
-      u = b / 2 - hop;
-    spin.dir = b < BACK ? 1 : -1;
-    const done = (h) => (h <= HOPS ? h : 2 * HOPS - h);
+      u = b / 2 - Math.floor(b / 2); // of a hop
     people.forEach((a, i) => {
-      const r = a.rig,
-        w = cast.w[a.name];
-      if (beat < solos.end) {
-        const p = own(a);
-        a.group.updateMatrixWorld(true);
-        a.to(p, cut ? 0 : 24, dt);
-        return;
-      }
-      // a family is not a guard of honour: each of them is a little late in a way of their own
-      const late = Math.min(1, Math.max(0, (u - i * 0.012) / 0.52)),
-        air = posing ? 0 : 4 * late * (1 - late),
-        dip = Math.abs(Math.sin(beat * Math.PI)) * 0.06,
-        land = late >= 1 ? Math.exp(-(u - 0.52) * 9) : 0,
-        side = Math.sin(beat * Math.PI);
-      spin.at = STEP * (done(hop) + (done(hop + 1) - done(hop)) * SHAPE.glide(late));
-      if (posing) row(a, spot);
-      else stand(i, spot);
-      const round = angles[i] + spin.at,
-        to = posing
-          ? 0
-          : a.rig.quad
-            ? round + (spin.dir * Math.PI) / 2 // a dog cannot hold hands, so she runs along
-            : round + Math.PI;
-      a.heading = cut || posing ? to : a.heading + angle(to - a.heading) * (1 - Math.exp(-9 * dt));
-      a.group.position.copy(spot);
-      a.group.position.y += air * (0.16 + 0.12 / a.scale);
-      a.group.rotation.set(0, a.heading, 0);
+      const {
+          p,
+          firm = 0,
+          landed,
+        } = posing ? pose(a, i, beat) : beat < solos.end ? own(a) : ring.place(i, b),
+        w = cast.w[a.name],
+        firmly = FIRM * firm * firm;
       a.group.updateMatrixWorld(true);
-      if (!posing && dt && late >= 1 && w.landed !== hop) {
-        w.landed = hop;
-        g.particles.dust(spot, 3 + Math.round(a.scale * 3), 0.4 * a.scale);
+      if (dt && landed >= 0 && w.landed !== landed) {
+        w.landed = landed;
+        g.particles.dust(a.group.position, 3 + Math.round(a.scale * 3), 0.4 * a.scale);
         if (a === g.ded) {
           sound.thud(0.7);
           cam.shake(0.32);
           fx.hop(mid, 1.4);
         }
       }
-      let p;
-      if (r.quad)
-        p = r.over(r.base(), {
-          head: [side * 0.3 - 0.1, 0, side * 0.15],
-          jaw: side > 0 ? 0.9 : 0.1,
-        });
-      else if (posing) {
-        const bar = (Math.floor(beat / 2) + i) % 2;
-        p = r.over(beat > END - 4 || bar ? P.doubleBiceps(r) : P.mostMuscular(r), {
-          hip: [side * 0.07, r.rest.hips.y - 0.06 - dip, 0],
-        });
-        a.pecT = 0.2;
-      } else {
-        const o = {
-          hip: [side * 0.05, r.rest.hips.y - 0.04 - land * 0.13, 0],
-          chest: [land * 0.12 - air * 0.1, 0, side * 0.06],
-          head: [land * 0.15 - air * 0.15, 0, side * 0.1],
-          shrug: 0.2,
-          fist: 0.85,
-        };
-        // left hand to the one before, right hand to the one after; next to the dog the arm goes up instead
-        for (const [s, n, x] of [
-          ["L", (i + people.length - 1) % people.length, 1],
-          ["R", (i + 1) % people.length, -1],
-        ]) {
-          const b = people[n],
-            { armL } = r.rest;
-          if (b.rig.quad) {
-            o["h" + s] = [x * (armL.x + 0.22), armL.y + 0.44 + land * 0.1, 0.05];
-            o["e" + s] = [x, -0.2, -0.3];
-            continue;
-          }
-          stand(n, hands).add(spot).multiplyScalar(0.5);
-          hands.y += 0.58 * (a.scale + b.scale) + air * 0.2;
-          const h = a.group.worldToLocal(hands);
-          o["h" + s] = [h.x - x * 0.04, h.y, h.z];
-          o["e" + s] = [x * 0.5, -1, -0.4];
-        }
-        // the knees come up in turn
-        const k = hop % 2 ? "L" : "R",
-          f = r.rest["foot" + k];
-        o["f" + k] = [f.x, f.y + air * 0.2, f.z + air * 0.16];
-        p = r.over(P.stand(r), o);
-      }
-      if (a === cast.gus) p = r.over(p, { jaw: 0.7 * hit(beat) }); // the voice of the song is his
-      a.to(p, cut ? 0 : 16, dt);
+      if (a === cast.gus && beat >= solos.end) p[OFF.ex] = 0.7 * hit(beat); // the voice of the song is his
+      a.to(p, cut ? 0 : beat < solos.end ? 24 : 16, dt, firmly, firmly);
     });
     const kick = Math.max(0, 1 - (beat % 1) * 1.6) ** 2;
     box.scale.setScalar(1 + (beat < DROP ? 0.015 : 0.07) * kick);
     bell.position.y =
-      top + (posing || beat < DROP ? 0 : 0.16 * Math.max(0, Math.sin((u - 0.52) * 6.5)));
+      top + (posing || beat < DROP ? 0 : 0.16 * Math.max(0, Math.sin((u - DOWN) * 6.5)));
     bell.rotation.y = Math.max(0, beat - TURN) * 0.12; // at first the lens goes through its handle
     const alone = beat >= CROWD && beat < solos.end,
       called = calls.find((s) => beat >= s.from && beat < s.to);
@@ -244,7 +172,7 @@ export async function dance(g) {
         alone ? solos.at : called ? row(called.a, spot) : mid,
         alone || called ? 0.6 : 1,
       );
-    if (dt && beat >= opening.end && !landed) {
+    if (dt && beat >= opening.land && !landed) {
       landed = true;
       for (const a of people)
         g.particles.dust(row(a, spot), 4 + Math.round(a.scale * 4), 0.5 * a.scale);
@@ -252,7 +180,7 @@ export async function dance(g) {
       fx.hop(mid, 1.8);
     }
     if (dt) name.update(beat, kick);
-    fx.clear(alone ? solos.lawn : mid, alone ? 6.5 : R + 2.2);
+    fx.clear(alone ? solos.lawn : mid, alone ? 6.5 : ring.R + 2.2);
   };
   const cut = passes(g, mid, BEAT, solos, calls, (a) => row(a, new THREE.Vector3()), POSE, END),
     name = title(g, DROP, END);

@@ -7,7 +7,7 @@ const S = Math.sin,
   TAU = Math.PI * 2;
 const mix = (a, b, t) => a + (b - a) * t;
 // a boot, from the ankle: the heel behind, the ball of the foot ahead
-const BOOT = [0.08, 0.17];
+export const BOOT = [0.08, 0.17];
 
 /**
  * One lap (a left step and a right one) at `u` body lengths a second: `len` how far it carries him, `duty` the share

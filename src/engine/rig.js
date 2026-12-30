@@ -288,7 +288,7 @@ export class Rig {
       lift = ease((up + 0.1) / 0.9), // a raised arm takes its shoulder along
       { low, high, hang = 0 } = this.shrugs;
     return new Q()
-      .slerp(q, (up > 0 ? 0.3 : 0.1) * Math.min(1, 1.6 / (a + 0.01)))
+      .slerp(q, (0.1 + 0.2 * ease(up * 5 + 0.5)) * Math.min(1, 1.6 / (a + 0.01)))
       .multiply(
         new Q().setFromAxisAngle(
           new V3(0, 0, x),
