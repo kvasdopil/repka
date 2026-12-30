@@ -302,9 +302,13 @@ export class UI {
     $("mini").dataset.kind = kind ?? "";
     if (kind) {
       $("mtitle").textContent = tr(title);
-      $("mtip").textContent = tr(tip);
+      this.tip(tip);
     }
     this.fill(0);
+  }
+  /** What to do with the finger, under the gauge. */
+  tip(t) {
+    $("mtip").textContent = tr(t);
   }
   fill(x) {
     fill("mfill", x);
@@ -319,11 +323,13 @@ export class UI {
     z.style.backgroundSize = `${k * 100}% 100%, auto`;
     z.classList.toggle("in", inside);
   }
-  ring(angle, from, to, hits, need) {
+  /** The hand, the arc from `from` to `to`, which gives no light while it is `cold`, and the count. */
+  ring(angle, from, to, hits, need, cold) {
     $("rhand").style.transform = `rotate(${angle}rad)`;
     const d = (r) => (r * 180) / Math.PI;
     $("rzone").style.background =
       `conic-gradient(from ${d(from)}deg, #ff5a1c 0 ${d(to - from)}deg, transparent 0)`;
+    $("rzone").classList.toggle("cold", cold);
     $("rcount").textContent = `${hits}/${need}`;
   }
   hit(ok) {

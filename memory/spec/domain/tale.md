@@ -1,6 +1,6 @@
 # The tale
 
-Status: Active (2026-12-29)
+Status: Active (2026-12-30)
 
 The order of the quest. `g.flags.quest` names the person Ded needs next.
 
@@ -13,21 +13,22 @@ Related documents:
 
 ## Order
 
-| `quest`   | Who                              | Errand first                                      | Exercise      | Testosterone after |
-| --------- | -------------------------------- | ------------------------------------------------- | ------------- | ------------------ |
-| not set   | the turnip                       | none: Ded pulls alone and fails                   | none          | 300                |
-| `babka`   | Бабка, by the hut                | none                                              | barbell       | 1 700              |
-| `vnuchka` | Внучка, by the barn              | bring chalk from the stone                        | squat         | 3 300              |
-| `zhuchka` | Жучка, by the kennel             | bring the bone from the bed                       | push-ups      | 5 000              |
-| `koshka`  | Кошка, under the crooked tree    | bring cream from the porch                        | pull-ups      | 6 800              |
-| `myshka`  | Мышка, in the grass by the stump | lose to her once, then bring cheese from the barn | arm wrestling | 9 000              |
-| `final`   | nobody: it follows by itself     | none                                              | the finale    | 9 000              |
+| `quest`   | Who                                                      | Errand first                                      | Exercise      | Testosterone after |
+| --------- | -------------------------------------------------------- | ------------------------------------------------- | ------------- | ------------------ |
+| not set   | the turnip                                               | none: Ded pulls alone and fails                   | none          | 300                |
+| `babka`   | Бабка, by the hut                                        | none                                              | barbell       | 1 700              |
+| `vnuchka` | Внучка, by the barn                                      | bring chalk from the stone                        | squat         | 3 300              |
+| `zhuchka` | Жучка, by the kennel                                     | bring the bone from the bed                       | push-ups      | 5 000              |
+| `koshka`  | Кошка, under the crooked tree                            | bring cream from the porch                        | pull-ups      | 6 800              |
+| `myshka`  | Мышка, in the grass by the stump                         | lose to her once, then bring cheese from the barn | arm wrestling | 9 000              |
+| `final`   | nobody: it follows by itself, or the turnip after a walk | none                                              | the finale    | 9 000              |
 
 ## Rules
 
 - The first time Ded has business with somebody, that person makes an entrance before the first line, with a name and a title in iron letters.
 - After an exercise the person joins the chain and the player pulls: a `mash` that takes two taps more with every new pair of hands (`Chain.haul`). The turnip comes up a little, the count is shouted at the top («И раз!» for Ded alone, «И шесть!» with Мышка), and it slips back in the words of the tale ("дедка за репку…").
-- The sixth pull is the first beat of the finale. Мышка joins, the six of them take hold and pull, and the next shot is Крот: the player does not go to the turnip again. Clicking it with `quest` at `final` starts the same finale, for a record that was left in the yard.
+- **The last fork.** After the rematch Мышка asks whether Ded still has business in the yard, because from the sixth pull on there is no way back to it. «Идём» runs on into the finale. «Сперва обойду двор» puts her in the chain and gives the yard back; the finale then waits for a click on the turnip. It is the only answer in the game that changes more than words.
+- The sixth pull is the first beat of the finale. Мышка joins, the six of them take hold and pull, and the next shot is Крот: whoever said «Идём» does not go to the turnip again. Clicking it with `quest` at `final` starts the same finale.
 - Whoever is asked too early says so and points at the right person; whoever has already joined has small talk.
 - An errand item can be seen before it is needed, but Ded takes it only after he was asked for it.
 - The hour follows `quest` (`QUEST` in `src/world/daytime.js`): Дед pulls alone in the morning, Бабка comes before noon, Внучка at noon, Жучка in the afternoon, Кошка in the evening, Мышка at dusk, and the finale is at night. It moves on slowly while the family pulls. A visit that is picked up again opens at its own hour.

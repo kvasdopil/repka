@@ -3,6 +3,12 @@ import { clamp, damp } from "../engine/rig.js";
 import { sway, swaying } from "./sway.js";
 
 const FAILS = ["Мимо!", "Не дышишь!", "Техника!", "Спину держи!", "Где амплитуда?!"];
+/** Seconds for which a miss leaves the arc cold. Taps do nothing meanwhile, so hammering is the slowest way through. */
+const COLD = 0.7,
+  /** Radians by which it makes the arc wider, so that nobody is stuck here. */
+  EASIER = 0.05,
+  /** Seconds in which a tap is left over from the set before, or the second half of a hit, and not a miss. */
+  STRAY = 0.35;
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 /**
@@ -46,7 +52,10 @@ export async function mash(
   g.rep();
 }
 
-/** Tap when the hand crosses the glowing arc. `of` is for one hit out of a longer row: [how many are done, how many there are]. */
+/**
+ * Tap when the hand crosses the glowing arc. A miss cools the arc down for a moment, and it comes back a little wider.
+ * `of` is for one hit out of a longer row: [how many are done, how many there are].
+ */
 export async function timing(
   g,
   title,
@@ -58,17 +67,18 @@ export async function timing(
   let a = 0,
     from = 2.2,
     n = 0,
-    cool = 0,
+    deaf = STRAY,
+    cold = 0,
     kick = 0;
   const inside = () => {
     const d = (((a - from) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     return d < width;
   };
   const off = g.input.onTap(() => {
-    if (cool > 0) return;
-    cool = 0.16;
+    if (deaf > 0 || cold > 0) return;
     if (inside()) {
       n++;
+      deaf = STRAY;
       kick = 1;
       ui.hit(true);
       g.cam.shake(0.35);
@@ -77,18 +87,22 @@ export async function timing(
       if (onHit) onHit(n);
       else g.sound.clank(0.7, 1 + n * 0.1);
     } else {
+      cold = COLD;
+      width += EASIER;
       ui.hit(false);
       ui.shout(pick(FAILS), "bad");
+      ui.tip("Промах — и дуга остыла. Не долби, жди стрелку");
       onMiss?.();
     }
   });
   await g.clock.loop((dt) => {
     a = (a + dt * speed * (1 + n * 0.1)) % (Math.PI * 2);
-    cool -= dt;
+    deaf -= dt;
+    cold -= dt;
     kick = damp(kick, 0, 4, dt);
-    ui.ring(a, from, from + width, of[0] + n, of[1]);
+    ui.ring(a, from, from + width, of[0] + n, of[1], cold > 0);
     g.cam.effort = (n + kick * 0.6) / hits;
-    if (ui.auto && cool <= 0 && inside()) g.input.fire();
+    if (ui.auto && inside()) g.input.fire();
     tick(n / hits, kick, dt);
     return n >= hits;
   });

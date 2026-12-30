@@ -36,11 +36,22 @@ export async function myshka(g) {
   ui.hush();
   await armwrestle(g, true);
   await ui.say("myshka", "Нечестно. Но вкусно.");
-  await ui.say("myshka", "Идём. Сделаем последний повтор.");
+  // the last fork: from the sixth pull on there is no way back to the yard. The first answer is the tale itself, for the autopilot
+  const later = await ui.say(
+    "myshka",
+    "Идём. Сделаем последний повтор. Или у тебя во дворе ещё дела?",
+    ["Идём. До победного", "Сперва обойду двор"],
+  );
+  if (later) await ui.say("myshka", "Обойди. Я у репки. Не остывай.");
   ui.hush();
   g.join("myshka");
   g.flags.quest = "final";
   ui.goal("Все в сборе. Подойди к репке — и до победного");
+  if (later)
+    return g.cut(() => {
+      g.cast.line("myshka");
+      g.nav.bake();
+    });
   g.next("turnip"); // nobody has to be sent there: the sixth pull is the one that wakes Krot
   await finale(g);
 }

@@ -120,6 +120,12 @@
   border-radius: 50%;
   mask: radial-gradient(#0000 38%, #000 39%);
   filter: drop-shadow(0 0 12px #ff6a1f);
+  transition: filter 0.2s;
+}
+/* A miss: it goes out at once and has to heat up again. */
+#rzone.cold {
+  filter: grayscale(1) brightness(0.5);
+  transition: none;
 }
 .ring::before {
   content: "";

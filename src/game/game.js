@@ -13,7 +13,7 @@ import { Clock } from "./clock.js";
 import { Fx } from "./fx.js";
 import { Input } from "./input.js";
 import { Nav } from "./nav.js";
-import { checkpoint, save } from "./save.js";
+import { checkpoint, collection, save } from "./save.js";
 import { Talk } from "./talk.js";
 
 export class Game {
@@ -34,6 +34,7 @@ export class Game {
     this.input = new Input(this, app.renderer.domElement);
     this.tick = new Set();
     this.flags = {};
+    this.found = collection(); // eggs of every tale; `eggs` are those of this one
     this.shadow = 13;
     this.ui.onSpeak = (who, on, text, asks) => this.speaks(who, on, text, asks);
     app.update = (dt, t) => this.update(dt, t);
@@ -184,14 +185,19 @@ export class Game {
     count("join-" + n);
   }
 
+  /** An egg is found. False when this tale has given it already; one from an earlier tale is met again, but not counted twice. */
   egg(id, text) {
     this.eggs ??= new Set();
     if (this.eggs.has(id)) return false;
     this.eggs.add(id);
+    const again = this.found.has(id);
+    this.found = collection([...this.found, id]);
     count("egg-" + id);
     this.sound.ding(1.5);
     this.ui.toast(
-      tr("Пасхалка {0} из {1}: {2}", this.eggs.size, this.eggTotal ?? 10, tr(text)),
+      again
+        ? tr("Повторный подход: {0}", tr(text))
+        : tr("Пасхалка {0} из {1}: {2}", this.found.size, this.eggTotal, tr(text)),
       true,
     );
     return true;

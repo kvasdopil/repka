@@ -46,6 +46,11 @@
   font-size: 30px;
   margin-bottom: 8px;
 }
+#found {
+  text-align: center;
+  color: var(--ash);
+  text-shadow: 0 1px 3px #000;
+}
 #restart.sure {
   color: #fff;
   filter: brightness(1.6) saturate(1.3);

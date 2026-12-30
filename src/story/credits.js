@@ -14,7 +14,7 @@ const RANK = [
 
 export function credits(g) {
   const box = $("end"),
-    n = g.eggs?.size ?? 0,
+    n = g.found.size,
     total = g.eggTotal,
     rank = RANK.filter(([k]) => n >= k).at(-1)[1],
     min = Math.max(1, Math.round(underLoad(g) / 60));
@@ -38,6 +38,9 @@ export function credits(g) {
         min,
       ),
     ),
+    ...(n && n < total
+      ? [el("p", "", tr("Пасхалки остаются с тобой. Остальные ждут во дворе."))]
+      : []),
     again,
     el(
       "small",

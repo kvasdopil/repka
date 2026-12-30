@@ -31,6 +31,13 @@ Related documents:
 1. Open the menu with `#more` and press `#restart` once: it asks, and takes the question back after three seconds or when the menu is closed.
 2. Press it twice: the tale opens from its first line and storage holds no record.
 
+## Eggs
+
+1. S1; `await GAME.egg("goose", "глупый гусь с умной программой")`; `repka-eggs` holds it at once, and the menu says 1 of 10.
+2. Start over: the menu still says 1 of 10. The same egg again says «Повторный подход», and it stays 1; another one says 2 of 10.
+3. S4 to the credits: `repka-1` is gone, `repka-eggs` is not, the rank counts all of them, and «Ещё подход» opens a new tale with the same number.
+4. A save with `eggs` and no `repka-eggs`, then «Начать сначала» on the title: the eggs are in the collection.
+
 ## A lost graphics card
 
 1. With `webgl touch`: S1; `APP.renderer.getContext().getExtension("WEBGL_lose_context").loseContext()`. The page loads again by itself, no title, Ded stands where he was, `APP.ease` is 2.

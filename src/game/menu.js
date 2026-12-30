@@ -1,5 +1,5 @@
 // The main menu: the yard stands still behind it, and what is not needed on every step lies here.
-import { put } from "../lang/index.js";
+import { onLang, put, tr } from "../lang/index.js";
 import { $ } from "../ui/ui.js";
 import { mute, muted, restart } from "./save.js";
 
@@ -14,7 +14,14 @@ export function menu(g) {
     put(again, "Начать заново");
     again.classList.remove("sure");
   };
+  /** Under the button that starts over, because they are what it does not take away. */
+  const eggs = () => {
+    $("found").hidden = !g.found.size;
+    $("found").textContent = tr("Пасхалок: {0} из {1}. Не сгорят", g.found.size, g.eggTotal);
+  };
+  onLang(eggs);
   const open = () => {
+    eggs();
     g.sound.clank(0.4, 1.6);
     g.input.reveal = false;
     g.app.paused = true;
@@ -49,7 +56,7 @@ export function menu(g) {
   // the second press is the real one: a workout is not thrown away by a stray thumb
   again.addEventListener("click", () => {
     if (sure) return restart(g);
-    put(again, "Точно? Всё сбросить");
+    put(again, "Точно? Сказку с нуля");
     again.classList.add("sure");
     sure = setTimeout(calm, 3000);
   });

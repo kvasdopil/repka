@@ -176,7 +176,11 @@ export default {
   "Чем это пахнет?": "What's that smell?",
   "Техникой.": "Technique.",
   "Нечестно. Но вкусно.": "Unfair. But tasty.",
-  "Идём. Сделаем последний повтор.": "Come on. Let's grind out that last rep.",
+  "Идём. Сделаем последний повтор. Или у тебя во дворе ещё дела?":
+    "Come on. Let's grind out that last rep. Or have you still got business in the yard?",
+  "Идём. До победного": "Let's go. All the way",
+  "Сперва обойду двор": "A lap of the yard first",
+  "Обойди. Я у репки. Не остывай.": "Take your lap. I'll be at the turnip. Stay warm.",
   "Мышка за кошку, кошка за Жучку, Жучка за внучку, внучка за бабку, бабка за дедку, дедка за репку…":
     "Mouse pulls Cat, Cat pulls Bug, Bug pulls Granddaughter, she pulls Grandma, Grandma pulls Grandpa, Grandpa pulls the turnip…",
   "Репка пошла! …И встала. Как будто снизу кто-то держит.":

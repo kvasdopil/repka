@@ -9,6 +9,8 @@ export default {
   "Техника!": "Sloppy!",
   "Спину держи!": "Chest up!",
   "Где амплитуда?!": "Half rep!",
+  "Промах — и дуга остыла. Не долби, жди стрелку":
+    "Missed, and the arc went cold. Don't mash, wait for the needle",
   "Держи!": "Fight it!",
   "Ровнее!": "Stay tight!",
   "Кор! Где кор?!": "Brace! Brace!",

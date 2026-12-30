@@ -1,6 +1,6 @@
 # Exercises
 
-Status: Active (2026-12-28)
+Status: Active (2026-12-30)
 
 Five exercises, each a ladder from ordinary to absurd, built from five mini-games in `src/exercises/minigames.js`.
 
@@ -22,12 +22,18 @@ Related documents:
 ## Mini-games
 
 - **mash:** hammer the button. The weight slips back, but slower than two taps a second, and stops slipping after ten seconds. The six pulls at the turnip use it too ([the tale](tale.md)).
-- **timing:** tap when the hand crosses the glowing arc. The arc narrows with every hit. The relay of [the finale](tale.md) is six of these with one hit each, and the gauge counts them as one row.
+- **timing:** tap when the hand crosses the glowing arc. The arc narrows with every hit; a miss puts it out for 0.7 s ([the price of a miss](#the-price-of-a-miss)). The relay of [the finale](tale.md) is six of these with one hit each, and the gauge counts them as one row.
 - **reps:** hold to push up, release to breathe. Bodyweight push-ups and pull-ups show the rep count on screen. A three-rep weighted set gets «Ещё!!!» (“One more!!!”) after the second rep.
 - **picking:** click things in the yard until the set is complete.
 - **balance:** hold left or right to keep the fist in the zone.
 
 Every one works with a mouse or one thumb, all but picking with the keyboard too, and each calls `g.rep()` when done, which is what [saving](saving.md) counts.
+
+## The price of a miss
+
+Only for **timing**. The arc goes cold and grey for 0.7 s, taps do nothing meanwhile, and the line under the ring says why. It comes back 0.05 rad wider, so that nobody is stuck. A tap in the first 0.35 s of a set or after a hit is ignored: it is left over from hammering or a nervous second one, not a miss.
+
+Target, measured on modelled players against `minigames.js`: the press with its four hits takes 4–7 s for whoever aims (60–110 ms off), 11 s for a clumsy hand (180 ms off) and 14 s for whoever hammers with eyes shut. Without the price hammering took 5 s and was the best way to play. A slower hand instead of a wider arc was tried: fewer misses, but nobody got through sooner.
 
 ## What he lifts stays outside his head
 

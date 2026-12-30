@@ -263,14 +263,12 @@ export class Chain {
     this.release();
     g.closeups = true;
     for (const n of this.names) {
-      const a = g.cast[n],
-        w = g.cast.w[n];
+      const a = g.cast[n];
       a.script = false;
       a.busy = false;
       a.strain = 0;
       a.jaw = 0;
-      w.idle = a.rig.quad ? a.rig.base() : P.lats(a.rig);
-      w.place(SLOT[n], SLOT_Z, SLOT_FACE);
+      g.cast.line(n);
     }
   }
 }

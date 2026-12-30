@@ -24,10 +24,12 @@ export default {
   "Звук: вкл": "Sound: on",
   "Звук: выкл": "Sound: off",
   "Начать заново": "Start again",
-  "Точно? Всё сбросить": "Sure? Wipe it all",
+  "Точно? Сказку с нуля": "Sure? Tale from zero",
+  "Пасхалок: {0} из {1}. Не сгорят": "Easter eggs: {0} of {1}. Yours to keep",
   "{0} нг/дл": "{0} ng/dL",
   "Взято: {0}": "Got: {0}",
   "Пасхалка {0} из {1}: {2}": "Easter egg {0} of {1}: {2}",
+  "Повторный подход: {0}": "Back for another set: {0}",
 
   Дед: "Grandpa",
   Бабка: "Grandma",
@@ -53,6 +55,8 @@ export default {
   "Легенда огорода": "Legend of the Patch",
   "Ещё подход": "One more set",
   "{0}. Пасхалок: {1} из {2}": "{0}. Easter eggs: {1} of {2}",
+  "Пасхалки остаются с тобой. Остальные ждут во дворе.":
+    "The easter eggs stay with you. The rest are waiting in the yard.",
   "Тут и сказке конец, а кто дошёл — тому протеина корец. Тестостерон: {0} нг/дл. Время под нагрузкой: {1} мин.":
     "Here ends the tale, and all who made it get protein by the pail. Testosterone: {0} ng/dL. Time under tension: {1} min.",
   "Русская народная сказка. По мотивам ролика «Брутальная версия Репки». Ни один корнеплод не пострадал. Пытались.":

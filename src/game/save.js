@@ -1,9 +1,7 @@
 // Remembers the workout: who is in the chain, what is in the bag, how much iron is in the blood, and which set was the last.
-import { SLOT, SLOT_FACE, SLOT_Z } from "./cast.js";
-import * as P from "./poses.js";
-
 const KEY = "repka-1",
   MUTE = "repka-mute", // apart from the workout, as the language is: starting over does not turn the sound on
+  EGGS = "repka-eggs", // apart as well: the yard hides them again for every new tale, but what was found stays found
   LIVE = "repka-live"; // kept by the tab: a reload goes straight back to the yard, a new visit starts at the title
 const PROPS = ["bone", "cream", "chalk", "cheese"];
 
@@ -33,6 +31,15 @@ export const leave = () => attempt(() => sessionStorage.removeItem(LIVE));
 export const muted = () => attempt(() => localStorage.getItem(MUTE)) === "1";
 export const mute = (on) =>
   attempt(() => (on ? localStorage.setItem(MUTE, "1") : localStorage.removeItem(MUTE)));
+
+/** Ids of all the eggs this player has ever found, in this tale or an earlier one, and of `more`. Writes them down again. */
+export function collection(more = []) {
+  const kept = attempt(() => [...JSON.parse(localStorage.getItem(EGGS))]) ?? [],
+    // a tale from before 30 December 2026 had them in its own record only
+    all = new Set([...kept, ...(saved()?.eggs ?? []), ...more]);
+  attempt(() => localStorage.setItem(EGGS, JSON.stringify([...all])));
+  return all;
+}
 
 /** Seconds under load, those of earlier visits too. */
 export const underLoad = (g) => (g.before ?? 0) + (performance.now() - g.startedAt) / 1000;
@@ -98,11 +105,8 @@ export function restore(g, s) {
   if (g.eggs.has("sword")) g.W.props.sword.position.y += 1.5;
   for (const n of s.team) {
     if (n === "ded") continue;
-    const a = cast[n],
-      w = cast.w[n];
     ui.join(n);
-    w.idle = a.rig.quad ? a.rig.base() : P.lats(a.rig);
-    w.place(SLOT[n], SLOT_Z, SLOT_FACE);
+    cast.line(n);
   }
   g.nav.bake();
 }

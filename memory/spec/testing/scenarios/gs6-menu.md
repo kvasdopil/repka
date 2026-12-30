@@ -5,7 +5,7 @@ Status: Active (2026-12-30)
 Related documents:
 
 - [Menu](../../domain/menu.md): The rules this proves. Read this when an assertion looks wrong.
-- [GS2 Reload](gs2-reload.md): Starting over. Read this for the button that forgets everything.
+- [GS2 Reload](gs2-reload.md): Starting over. Read this for the button that forgets the tale.
 
 ## Setup
 
@@ -25,6 +25,7 @@ Related documents:
 
 - Step 1 opens nothing.
 - `APP.t` does not change while the menu is open and goes on after it. Space does not open it again.
+- The number of eggs is under `#restart`, in the language of the moment, and is not there before the first egg.
 - `GAME.sound.volume` is 0 and then not 0. `#restart` has taken its question back.
 - The sound stays off after the first reload, and the button says so; it is on after the second.
 - Held, Space turns one page. Hammered, it does not turn one within 0.7 s of the last set.

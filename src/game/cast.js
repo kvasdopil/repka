@@ -59,6 +59,13 @@ export class Cast {
     if (!this.list.includes(a)) this.list.push(a);
     return a;
   }
+  /** Whoever has joined stands in the chain between the scenes. */
+  line(name) {
+    const { rig } = this[name],
+      w = this.w[name];
+    w.idle = rig.quad ? rig.base() : P.lats(rig);
+    w.place(SLOT[name], SLOT_Z, SLOT_FACE);
+  }
   hide(name) {
     const a = this[name];
     a.group.visible = false;

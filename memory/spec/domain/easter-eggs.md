@@ -1,8 +1,8 @@
 # Easter eggs
 
-Status: Active (2026-12-29)
+Status: Active (2026-12-30)
 
-Ten eggs. The credits rank the player by how many were found.
+Ten eggs. They are a collection that outlives the tale: the credits rank the player by how many were ever found, and the menu shows the number.
 
 Related documents:
 
@@ -21,6 +21,7 @@ Related documents:
 | `kolobok` | catch Колобок: he rolls by after 55 s in the yard, then every 70 s             | `kolobok.js` |
 | `disco`   | the small boombox behind the left corner of the hut, twice; or the Konami code | `disco.js`   |
 
+- Every new tale hides all ten again (`g.eggs` are those of this tale, `g.found` those of all). One from an earlier tale plays its scene once more and says «Повторный подход» instead of the count, which does not go up. [Saving](saving.md) says where they are kept.
 - `sun` and `pike` also give 100 testosterone.
 - The sun is in the frame only at the left fence, where the lens turns to it ([Camera](camera.md)). What is clicked is the painted disc: `SUN` in `src/world/sky.js` is worked out from where it is in `backdrop.jpg`, so a new painting needs new numbers there, and a new mask of its sky (`art/src/backdrop-sky.png`). At other hours a sun or a moon is drawn in the same place; from dusk on the egg is called «Луна» and Ded has another line for it.
 - The boombox is knee-high to Ded and stands on a block in the shade of the eaves: it does not catch the eye, and «Осмотреться» names it like everything else. It looks a little to the left, and Ded stops a step behind it: the sun of the morning comes low from the left, and from the front he would stand in its light.

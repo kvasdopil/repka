@@ -14,7 +14,7 @@ Related documents:
 ## Rules
 
 - The yard shows two buttons, «Осмотреться» and «Меню», on every screen. A setting or anything that loses progress goes into the menu and not onto the yard.
-- The menu covers the whole screen: the logo, «Продолжить подход», the sound, the other two languages in one row, «Начать заново». The yard shows dimly behind it, without the frame and the plates.
+- The menu covers the whole screen: the logo, «Продолжить подход», the sound, the other two languages in one row, «Начать заново», and under it how many eggs were found, because they are what it does not take away. Before the first egg that line is not there. The yard shows dimly behind it, without the frame and the plates.
 - «Меню» and Escape open it, «Продолжить подход» and Escape close it. It opens only where the button is on the screen: not on the title and not in a scene.
 - The game stands still while it is open. The music goes on, so that the sound button can be heard. What it was set to [is remembered](saving.md).
 - Space after closing belongs to the yard again and does not press «Меню».
