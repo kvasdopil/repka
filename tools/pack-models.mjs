@@ -3,6 +3,7 @@ import { gzipSync } from "node:zlib";
 import fs from "node:fs";
 import path from "node:path";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
+import { toPlanes } from "./planes.mjs";
 
 /** Simplify, reorder for locality, then delta + byte planes: gzip does the rest. */
 function pack(b, enc, sim) {
@@ -47,25 +48,7 @@ function pack(b, enc, sim) {
             for (let k = 0; k < w; k++) d[remap[i] * w + k] = src[i * from + k];
         return d;
       };
-    const planes = (a, w) => {
-      const by = a.BYTES_PER_ELEMENT,
-        out = new Uint8Array(n * w * by),
-        mask = by === 2 ? 0xffff : 0xff;
-      for (let k = 0; k < w; k++) {
-        let last = 0;
-        for (let i = 0; i < n; i++) {
-          const v = a[i * w + k],
-            d = (v - last) & mask,
-            z =
-              by === 2
-                ? ((d << 1) & 0xffff) ^ (d & 0x8000 ? 0xffff : 0)
-                : ((d << 1) & 0xff) ^ (d & 0x80 ? 0xff : 0);
-          last = v;
-          for (let y = 0; y < by; y++) out[(k * by + y) * n + i] = (z >> (8 * y)) & 255;
-        }
-      }
-      return put(out);
-    };
+    const planes = (a, w) => put(toPlanes(a, n, w));
     const vb = [];
     let last = 0;
     for (const v of idx) {

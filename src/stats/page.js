@@ -67,7 +67,12 @@ addEventListener(
     const file = e.target?.src ?? e.target?.href;
     if (file) {
       // a script, a sheet or a picture of ours that did not come; the typeface may stay away
-      if (file.startsWith(location.origin)) broke("not loaded " + file);
+      // it is the connection that broke, whichever of the many files was on its way: one name for a folder
+      if (file.startsWith(location.origin))
+        broke(
+          "not loaded " + file.replace(/\/(models|art|art-small|audio)\/[^/]+$/, "/$1.js"),
+          file,
+        );
       return;
     }
     if (e.message === "Script error.") return; // not ours: ours are never hidden from us

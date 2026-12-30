@@ -16,7 +16,8 @@ Related documents:
 | `/repka/`                                                                  | the page is opened, before the game loads                                                                                        |
 | `platform-phone`, `platform-computer`                                      | together with it; a tablet is a phone, as it is for the layouts                                                                  |
 | `ready`                                                                    | the game has loaded and waits; opened without `ready` and without an error is somebody who left, or a phone that gave up         |
-| `failed`                                                                   | the game did not come up, and the title says why                                                                                 |
+| `failed`                                                                   | the game did not come up: a file is still missing after four tries, or an error, and the title says why                          |
+| `loaded-again`                                                             | a file that broke on the way came on a later try; the title names the first one                                                  |
 | `crashed`                                                                  | the last try in this tab died while loading, without a word: most likely the phone ran out of memory                             |
 | `error: <text>`                                                            | something broke; see below                                                                                                       |
 | `picture-lost`                                                             | the graphics card was lost, and the page loads again with a lighter picture; the title says what drew, how large, when and where |
@@ -33,6 +34,7 @@ GoatCounter adds the browser, the system, the width of the screen, the country a
 ## Errors
 
 - An exception nobody caught, a promise nobody caught, a file of ours that did not load, and whatever is written with `console.error`: three reports a lost graphics card and a refused shader only there.
+- `error: not loaded <file>` is a connection that broke in the middle, once per page however many tries follow. Bodies, pictures and sounds go under one name for each folder, `models.js`, `art.js`, `art-small.js` and `audio.js`, and the title says which file it was. Chrome sends nothing when somebody leaves or reloads before the end. With `loaded-again` the player got over it, with `failed` they were asked to try again.
 - The name holds the text of the error, so the same trouble of many people is one line. The title holds the place in the built code and the browser of the first one it happened to.
 - The same error is told once per page and five different ones at most. Browser extensions and the typeface are not ours and are left out.
 - `game.js:line:column` is a place in the build of that day. To read it, build that commit with a source map.

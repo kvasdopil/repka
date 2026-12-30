@@ -1,6 +1,6 @@
 // Boots the yard, shows the title and hands over to the story.
 import { nape } from "../characters/nape.js";
-import { texturesReady } from "../engine/textures.js";
+import { onPicture, texturesReady } from "../engine/textures.js";
 import { materials } from "../kit/mats.js";
 import { count } from "../stats/index.js";
 import { story } from "../story/index.js";
@@ -54,6 +54,7 @@ export async function startGame(app) {
   L.fogDen = 0.006;
   L.fogCol.setRGB(0.05, 0.085, 0.115);
   materials();
+  onPicture((t) => app.renderer.initTexture(t));
   const g = (globalThis.GAME = new Game(app)),
     total = PEOPLE.length + 3;
   let n = 0;
@@ -72,7 +73,6 @@ export async function startGame(app) {
     await bump();
   }
   g.W.turnip.add(nape(g.cast.repka, g.W.leaves));
-  await texturesReady();
   await bump();
   solids(g.nav);
   const walls = houses(new Nav());
@@ -101,7 +101,9 @@ export async function startGame(app) {
   g.cam.target = g.ded;
   if (app.ease) thin();
   if (app.ease > 1) app.onLighten();
+  // the bodies come first and the pictures after them: a shader does not ask what is painted on a picture, so both go on together
   await warm(g, PEOPLE, (k) => g.ui.progress(UNPACK + k * (1 - UNPACK)));
+  await texturesReady();
   const hour = new URLSearchParams(location.search).get("time");
   if (hour in HOURS) g.day.pin(hour);
   app.start();

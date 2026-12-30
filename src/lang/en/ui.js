@@ -14,6 +14,8 @@ export default {
   "Не поднялось: {0}": "Failed to lift: {0}",
   "Видеокарта не взяла вес. Закрой лишние вкладки и программы, потом ещё подход.":
     "The graphics card failed the lift. Close spare tabs and apps, then go for another set.",
+  "Вес сорвался: пропала связь. Проверь интернет, потом ещё подход.":
+    "Dropped the bar: the connection is gone. Check your internet, then go for another set.",
   Цель: "Goal",
   Тестостерон: "Testosterone",
   Осмотреться: "Look around",

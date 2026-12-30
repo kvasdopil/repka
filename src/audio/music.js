@@ -189,9 +189,17 @@ export class Music {
     clip.source.stop(t + 2.4);
   }
 
+  /** The clips are still on their way when the tale begins: whatever has come is decoded now, and the rest when it comes. */
   loadClips() {
     this.clips = new Map();
-    for (const [name, data] of Object.entries(globalThis.REPKA_AUDIO ?? {})) {
+    this.takeClips();
+    addEventListener("repka-audio", () => this.takeClips());
+  }
+
+  takeClips() {
+    const come = globalThis.REPKA_AUDIO ?? {};
+    for (const [name, data] of Object.entries(come)) {
+      delete come[name];
       const bytes = Uint8Array.fromBase64
         ? Uint8Array.fromBase64(data)
         : Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0));

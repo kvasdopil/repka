@@ -17,7 +17,7 @@ const wrap = (tex, p, n, soft = 0) => {
 
 /**
  * Stone, bark, wood, thatch and soil for the yard: procedural noise, optionally over a painted texture.
- * `tex` is a name in art.js, `tiles` how many of them fit in a metre, `gain` its brightness.
+ * `tex` is a name in art/src, `tiles` how many of them fit in a metre, `gain` its brightness.
  * A mesh with `limb` and `limbNormal` is crooked wood: they say where a point would be on a straight upright post.
  */
 export function surfaceMaterial({

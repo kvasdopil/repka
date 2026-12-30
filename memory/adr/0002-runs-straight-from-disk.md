@@ -1,6 +1,10 @@
 # ADR 0002 - The built game runs straight from disk
 
-Status: Active (2026-12-27)
+Status: Active (2026-12-30)
+
+Related documents:
+
+- [ADR 0018](0018-many-small-files.md): How these scripts are cut and in what order they come. Read this before adding one.
 
 ## Decision
 
@@ -14,5 +18,5 @@ Status: Active (2026-12-27)
 ## Trade-offs
 
 - Base64 makes bodies, sounds and pictures a third larger before compression.
-- The built folder is about 55 MB, of which a computer loads 43 and a phone 26. The game warms up behind the title and decodes the sound on the first gesture.
+- The built folder is about 43 MB, of which a computer loads 34 and a phone 23, less when compressed on the way. The game warms up behind the title and decodes the sound on the first gesture.
 - The typeface comes from Google Fonts; without a network the fallback is shown.

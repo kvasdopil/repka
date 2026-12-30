@@ -29,7 +29,7 @@ Peak of the graphics process in Safari's engine on a Mac, the yard at 428×745 p
 | WebGL, less grass and fur (a phone) | 520 |
 | WebGL, the lightest (after a loss)  | 480 |
 
-- Pictures and the shadow map hardly count there: Safari puts them on the page's own account, which fell from 1.7 to 1.1 GB with `art-small.js`.
+- Pictures and the shadow map hardly count there: Safari puts them on the page's own account, which fell from 1.7 to 1.1 GB with the pictures of `art-small/`.
 
 ## Trade-offs
 

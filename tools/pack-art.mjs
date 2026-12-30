@@ -1,8 +1,9 @@
-// Shrinks art/src into what the page ships: webp files for the interface, a script of data URIs for WebGL (file:// images would taint it)
-// and another one for phones.
+// Shrinks art/src into what the page ships: webp files for the interface, scripts of data URIs for WebGL (file:// images would taint it)
+// and another set of them for phones.
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
+import { writeScripts } from "./write-scripts.mjs";
 
 const UI = {
   logo: 1100,
@@ -32,64 +33,65 @@ const SCENE = {
   wood: [1024, 74],
   blin: [768, 78],
 };
-// painted skins: the colour, and the small forms that the mesh has no triangles for
+// painted skins: the colour, and the small forms that the mesh has no triangles for. They and the things are webp, each with the least
+// quality at which it is no further from its source than a JPEG of 84 was; the ground, the sky and the leaves gain nothing from it
 const SKINS = {
-  "ded-color": [2048, 84],
-  "ded-normal": [2048, 86],
-  "babka-color": [2048, 84],
-  "babka-normal": [2048, 86],
-  "vnuchka-color": [2048, 84],
-  "vnuchka-normal": [2048, 86],
-  "zhuchka-color": [2048, 84],
-  "zhuchka-normal": [2048, 86],
+  "ded-color": [2048, 79],
+  "ded-normal": [2048, 81],
+  "babka-color": [2048, 80],
+  "babka-normal": [2048, 79],
+  "vnuchka-color": [2048, 81],
+  "vnuchka-normal": [2048, 82],
+  "zhuchka-color": [2048, 78],
+  "zhuchka-normal": [2048, 79],
   "koshka-color": [2048, 84],
-  "koshka-normal": [2048, 86],
-  "myshka-color": [2048, 84],
-  "myshka-normal": [2048, 86],
-  "krot-color": [2048, 84],
-  "krot-normal": [2048, 86],
-  "repka-color": [2048, 84],
-  "repka-normal": [2048, 86],
-  "gus-color": [2048, 84],
-  "gus-normal": [2048, 86],
+  "koshka-normal": [2048, 84],
+  "myshka-color": [2048, 76],
+  "myshka-normal": [2048, 81],
+  "krot-color": [2048, 81],
+  "krot-normal": [2048, 82],
+  "repka-color": [2048, 77],
+  "repka-normal": [2048, 82],
+  "gus-color": [2048, 70],
+  "gus-normal": [2048, 81],
   "kolobok-color": [2048, 84],
-  "kolobok-normal": [2048, 86],
+  "kolobok-normal": [2048, 79],
 };
 // things: the same, and how rough and how much of a metal
 const THINGS = {
-  "kreslo-color": [2048, 84],
-  "kreslo-normal": [2048, 86],
-  "kreslo-surface": [1024, 84],
-  "disk-color": [1024, 84],
-  "disk-normal": [1024, 86],
-  "disk-surface": [512, 84],
-  "girya-color": [1024, 84],
-  "girya-normal": [1024, 86],
-  "girya-surface": [512, 84],
-  "chugun-color": [1024, 84],
-  "chugun-normal": [1024, 86],
-  "chugun-surface": [512, 84],
-  "kost-color": [1024, 86],
-  "kost-normal": [1024, 88],
-  "kost-surface": [512, 84],
-  "syr-color": [1024, 86],
-  "syr-normal": [1024, 86],
-  "syr-surface": [512, 84],
-  "magnitofon-color": [1024, 86],
-  "magnitofon-normal": [1024, 86],
-  "magnitofon-surface": [512, 84],
-  "pen-color": [1024, 86],
-  "pen-normal": [1024, 86],
-  "pen-surface": [512, 84],
-  "kolodec-color": [1024, 86],
-  "kolodec-normal": [1024, 86],
-  "kolodec-surface": [512, 84],
-  "budka-color": [1024, 86],
-  "budka-normal": [1024, 86],
-  "budka-surface": [512, 84],
-  "izba-color": [2048, 80],
-  "izba-normal": [2048, 80],
-  "izba-surface": [1024, 80],
+  "kreslo-color": [2048, 75],
+  "kreslo-normal": [2048, 78],
+  "kreslo-surface": [1024, 70],
+  "disk-color": [1024, 77],
+  "disk-normal": [1024, 70],
+  "disk-surface": [512, 70],
+  "girya-color": [1024, 70],
+  "girya-normal": [1024, 70],
+  "girya-surface": [512, 70],
+  "chugun-color": [1024, 80],
+  "chugun-normal": [1024, 70],
+  "chugun-surface": [512, 70],
+  "kost-color": [1024, 73],
+  "kost-normal": [1024, 70],
+  "kost-surface": [512, 70],
+  "syr-color": [1024, 70],
+  "syr-normal": [1024, 70],
+  "syr-surface": [512, 70],
+  "magnitofon-color": [1024, 79],
+  "magnitofon-normal": [1024, 70],
+  "magnitofon-surface": [512, 70],
+  "pen-color": [1024, 75],
+  "pen-normal": [1024, 70],
+  "pen-surface": [512, 70],
+  "kolodec-color": [1024, 75],
+  "kolodec-normal": [1024, 70],
+  "kolodec-surface": [512, 70],
+  "budka-color": [1024, 73],
+  "budka-normal": [1024, 70],
+  "budka-surface": [512, 70],
+  "izba-color": [2048, 70],
+  "izba-normal": [2048, 70],
+  "izba-surface": [1024, 70],
 };
 const VIEWS = { backdrop: [3072, 78], "backdrop-sky": [1536, 82], lair: [1536, 78] };
 
@@ -255,13 +257,17 @@ export async function packArt(root, dist) {
   await cutouts(find, img);
   await preview(find, img);
 
-  const uri = async (n, file, w, q) => [
+  const uri = async (n, file, w, q, type = "jpeg") => [
     n,
-    "data:image/jpeg;base64," +
+    `data:image/${type};base64,` +
       (
         await sharp(find(file))
           .resize({ width: w, withoutEnlargement: true })
-          .jpeg({ quality: q, mozjpeg: true })
+          .removeAlpha()
+          .toFormat(type, {
+            quality: q,
+            ...(type === "webp" ? { effort: 5, smartSubsample: true } : { mozjpeg: true }),
+          })
           .toBuffer()
       ).toString("base64"),
   ];
@@ -271,19 +277,18 @@ export async function packArt(root, dist) {
     leafAtlas(find).then((b) => ["leaf", "data:image/jpeg;base64," + b.toString("base64")]),
   ]);
   // skins and things take nine tenths of the memory; at half the size they take a quarter of that
-  const scripts = await Promise.all(
+  await Promise.all(
     [
-      ["art.js", 1],
-      ["art-small.js", 0.5],
-    ].map(async ([file, k]) => {
+      ["art", 1],
+      ["art-small", 0.5],
+    ].map(async ([folder, k]) => {
       const list = await Promise.all(
-        Object.entries({ ...SKINS, ...THINGS }).map(([n, [w, q]]) => uri(n, n, w * k, q)),
+        Object.entries({ ...SKINS, ...THINGS }).map(([n, [w, q]]) => uri(n, n, w * k, q, "webp")),
       );
       const all = Object.fromEntries([...(await shared), ...list]);
-      fs.writeFileSync(path.join(dist, file), `globalThis.REPKA_ART=${JSON.stringify(all)};\n`);
-      return `${file} ${(fs.statSync(path.join(dist, file)).size / 1e6).toFixed(1)} MB`;
+      writeScripts(path.join(dist, folder), "REPKA_ART", all);
     }),
   );
   const kb = fs.readdirSync(img).reduce((s, f) => s + fs.statSync(path.join(img, f)).size, 0) / 1e3;
-  console.log("img", kb.toFixed(0), "KB,", scripts.join(", "));
+  console.log("img", kb.toFixed(0), "KB");
 }

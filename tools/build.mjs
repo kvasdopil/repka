@@ -3,38 +3,54 @@ import fs from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
 import { packArt } from "./pack-art.mjs";
+import { slim } from "./slim-models.mjs";
+import { writeScripts } from "./write-scripts.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const dist = path.join(root, "dist");
-const size = (file) => (fs.statSync(path.join(dist, file)).size / 1e6).toFixed(2) + " MB";
+const MB = (bytes) => (bytes / 1e6).toFixed(2) + " MB";
 
 fs.mkdirSync(dist, { recursive: true });
 if (
   process.argv.includes("art") ||
-  ["art.js", "art-small.js"].some((f) => !fs.existsSync(path.join(dist, f)))
+  ["art", "art-small"].some((f) => !fs.existsSync(path.join(dist, f)))
 )
   await packArt(root, dist);
 
 // a script and not a fetch, so that file:// works
-for (const [folder, ext] of [
-  ["models", ".bin.gz"],
-  ["audio", ".mp3"],
+for (const [folder, ext, ready] of [
+  ["models", ".bin.gz", slim],
+  ["audio", ".mp3", (file) => file],
 ]) {
   const dir = path.join(root, folder);
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(ext));
   const data = Object.fromEntries(
     files.map((file) => [
       file.slice(0, -ext.length),
-      fs.readFileSync(path.join(dir, file)).toString("base64"),
+      ready(fs.readFileSync(path.join(dir, file))).toString("base64"),
     ]),
   );
-  fs.writeFileSync(
-    path.join(dist, folder + ".js"),
-    `globalThis.REPKA_${folder.toUpperCase()}=${JSON.stringify(data)};\n`,
-  );
+  writeScripts(path.join(dist, folder), `REPKA_${folder.toUpperCase()}`, data);
 }
 
-fs.copyFileSync(path.join(root, "src/index.html"), path.join(dist, "index.html"));
+// the page has to know what to ask for, and how much of it has come: the scripts of every folder with their size, the light ones first
+const files = Object.fromEntries(
+  ["models", "art", "art-small", "audio"].map((folder) => [
+    folder,
+    fs
+      .readdirSync(path.join(dist, folder))
+      .map((f) => [`${folder}/${path.parse(f).name}`, fs.statSync(path.join(dist, folder, f)).size])
+      .sort((a, b) => a[1] - b[1]),
+  ]),
+);
+const calm = files.audio.findIndex(([name]) => name === "audio/calm");
+files.audio.unshift(...files.audio.splice(calm, 1)); // the yard plays it from the first minute
+fs.writeFileSync(
+  path.join(dist, "index.html"),
+  fs
+    .readFileSync(path.join(root, "src/index.html"), "utf8")
+    .replace("<!-- REPKA_FILES -->", `<script>REPKA_FILES=${JSON.stringify(files)}</script>`),
+);
 const css = path.join(root, "src/styles");
 const sheets = ["base", "title", "hud", "dialog", "minigame", "finale", "menu"];
 fs.writeFileSync(
@@ -60,10 +76,8 @@ await bundle("es2022", {
 // a browser that cannot read the game has to be able to say so
 await bundle("es2017", { early: path.join(root, "src/stats/page.js") });
 console.log(
-  "game.js",
-  size("game.js"),
-  "models.js",
-  size("models.js"),
-  "audio.js",
-  size("audio.js"),
+  `game.js ${MB(fs.statSync(path.join(dist, "game.js")).size)},`,
+  Object.entries(files)
+    .map(([folder, list]) => `${folder} ${MB(list.reduce((sum, [, size]) => sum + size, 0))}`)
+    .join(", "),
 );

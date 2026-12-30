@@ -1,4 +1,5 @@
 // Recorded movement, already turned into poses of the person it is for (tools/motion).
+import { came } from "./came.js";
 import { inflate, planes } from "./loader.js";
 import { POSE_N } from "./rig.js";
 
@@ -26,6 +27,7 @@ export class Move {
 }
 
 export async function loadMoves(name) {
+  await came("models", name);
   const buf = await inflate(globalThis.REPKA_MODELS[name]),
     size = new DataView(buf.buffer).getUint32(0, true),
     head = JSON.parse(new TextDecoder().decode(buf.subarray(4, 4 + size)));

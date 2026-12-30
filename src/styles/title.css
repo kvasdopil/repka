@@ -34,7 +34,7 @@
   position: relative;
 }
 #title h1 {
-  width: min(560px, 78vw);
+  width: min(560px, 78vw, 90vh); /* a phone on its side is low */
   line-height: 0;
   filter: drop-shadow(0 10px 26px #000);
   animation: slam 0.5s 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both;
@@ -57,7 +57,8 @@
     0 3px 0 #000,
     0 0 30px #000;
 }
-#title .hint {
+#title .hint,
+#cut {
   color: var(--ash);
   font-size: 17px;
   text-align: center;
@@ -65,8 +66,17 @@
   max-width: 60ch;
   text-wrap: balance;
 }
+/* How to walk is no use to somebody whose game has not come, and a phone on its side has no room for both. */
+#cut:not([hidden]) ~ .hint {
+  display: none;
+}
 #loading {
   width: min(420px, 74vw);
+}
+/* The first half is the way here, which src/index.html measures, and the second is unpacking and shaders, which the game does. */
+#loadfill {
+  width: calc((var(--got, 0) + var(--full, 0)) * 30.5%);
+  transition: width 0.4s linear;
 }
 /* The other language, out of the way of the button that matters. */
 #title > .tongue {
@@ -81,6 +91,9 @@
   border-width: 18px;
   border-image-width: 18px;
   padding: 8px 48px;
+}
+#title > .plate {
+  flex-shrink: 0;
 }
 .plate.big::before,
 .plate.big::after {

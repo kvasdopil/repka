@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { came } from "./came.js";
 
 export async function inflate(b64) {
   const bin = atob(b64),
@@ -11,7 +12,10 @@ export async function inflate(b64) {
   );
 }
 
-/** Undo the zigzag delta and byte planes written by tools/build.mjs. */
+/** Half the side of the square an octahedron of normals is unfolded on; tools/slim-models.mjs folds them. */
+export const OCT = 1023;
+
+/** Undo the zigzag delta and byte planes written by tools/planes.mjs. */
 export function planes(src, n, w, by) {
   const out = by === 2 ? new Uint16Array(n * w) : new Uint8Array(n * w),
     m = by === 2 ? 0xffff : 0xff;
@@ -28,6 +32,7 @@ export function planes(src, n, w, by) {
 }
 
 export async function loadModel(name) {
+  await came("models", name);
   const buf = await inflate(globalThis.REPKA_MODELS[name]);
   globalThis.REPKA_MODELS[name] = null;
   const hl = new DataView(buf.buffer).getUint32(0, true),
@@ -41,9 +46,19 @@ export async function loadModel(name) {
     for (let i = 0; i < p.n; i++)
       for (let k = 0; k < 3; k++)
         pos[i * 3 + k] = p.lo[k] + (q[i * 3 + k] / 65535) * (p.hi[k] - p.lo[k]);
-    const n3 = new Int16Array(planes(at(p.nor), p.n, 3, 2).buffer),
+    const oct = planes(at(p.nor), p.n, 2, 2),
       nor = new Float32Array(p.n * 3);
-    for (let i = 0; i < nor.length; i++) nor[i] = n3[i] / 32767;
+    for (let i = 0; i < p.n; i++) {
+      let x = oct[i * 2] / OCT - 1,
+        y = oct[i * 2 + 1] / OCT - 1;
+      const z = 1 - Math.abs(x) - Math.abs(y);
+      if (z < 0)
+        [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)];
+      const l = Math.hypot(x, y, z);
+      nor[i * 3] = x / l;
+      nor[i * 3 + 1] = y / l;
+      nor[i * 3 + 2] = z / l;
+    }
     g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
     for (const [a, k, norm] of [

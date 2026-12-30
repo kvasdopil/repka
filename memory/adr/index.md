@@ -1,6 +1,6 @@
 # ADR - Index
 
-Status: Active (2026-12-29)
+Status: Active (2026-12-30)
 
 Decisions that should not have to be made twice.
 
@@ -28,3 +28,4 @@ Decisions:
 - [0015 three's WebGPU renderer, its effects, our materials](0015-the-webgpu-renderer.md): WebGPU with WebGL 2 behind it, shaders in TSL, and what keeps the start fast. Read this before touching a shader, an effect or the warm-up.
 - [0016 Visits are counted by GoatCounter, without its script](0016-goatcounter-by-hand.md): A free service, no cookies, a small script of ours, errors included. Read this before adding a counter or changing the service.
 - [0017 A lost graphics card is a reload, and phones are drawn lighter](0017-a-lost-card-is-a-reload.md): What a phone gives up, what happens when the picture goes black, and what was measured. Read this before adding grass, fur or an effect, or moving phones back to WebGPU.
+- [0018 The page comes in many small files, and the game does not wait for the last one](0018-many-small-files.md): One script for each thing, shaders during the download, sound after the start; what was measured. Read this before adding a large file or changing the order of the start.

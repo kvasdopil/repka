@@ -6,10 +6,8 @@ import { texture } from "../engine/textures.js";
 /** One unit high, on its feet, front to +z. `look` goes to the material. */
 export async function thing(name, look = {}) {
   const pic = (kind, srgb = false) => texture(`${name}-${kind}`, { repeat: false, srgb }),
-    pics = [pic("color", true), pic("normal"), pic("surface")],
-    [map, normalMap, surface] = pics,
+    [map, normalMap, surface] = [pic("color", true), pic("normal"), pic("surface")],
     { parts } = await loadModel(name);
-  await Promise.all(pics.map((t) => t.userData.ready));
   const m = new THREE.Mesh(
     parts[0].g,
     new THREE.MeshPhysicalMaterial({

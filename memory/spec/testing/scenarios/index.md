@@ -10,3 +10,4 @@ What has to hold before a push that touches the game.
 - [GS4 Thumbs](gs4-thumbs.md): The game is playable with fingers only, upright and sideways. Run this after a change to input, camera shots or styles.
 - [GS5 Two languages](gs5-two-languages.md): Everything speaks English, and the switch works in the middle of things. Run this after a change to lines, plates or anything that writes text.
 - [GS6 Menu](gs6-menu.md): The menu opens, stops the yard and gives it back. Run this after a change to the menu, to keys or to the frame loop.
+- [GS7 A broken download](gs7-broken-download.md): The page gets its files over a connection that breaks. Run this after a change to `src/index.html` or to what the page loads.

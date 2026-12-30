@@ -1,12 +1,13 @@
 # Toolchain
 
-Status: Active (2026-12-29)
+Status: Active (2026-12-30)
 
 How sources become the page, and how the page gets online.
 
 Related documents:
 
 - [ADR 0002](../../adr/0002-runs-straight-from-disk.md): Why everything ships as plain scripts. Read this before adding a `fetch`.
+- [ADR 0018](../../adr/0018-many-small-files.md): Why the page comes in small pieces and in this order. Read this before adding a file to it.
 - [ADR 0003](../../adr/0003-bodies-are-sculpted-by-code.md): Why packed models are committed. Read this before re-sculpting.
 - [ADR 0014](../../adr/0014-a-generated-hero.md): Where the bodies of Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok come from. Read this before running `tools/hero.sh`.
 - [ADR 0004](../../adr/0004-pictures-from-prompts.md): Where the pictures come from. Read this before adding one.
@@ -29,11 +30,14 @@ Related documents:
 
 ## What `dist/` holds
 
-`index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `early.js` ([statistics](statistics.md), written for older browsers), `lang.js` (English lines and the switch), `game.js`, `models.js` (packed bodies and recorded poses), `audio.js` (base64 MP3 clips from `audio/`), `art.js` (pictures that shaders read, as data URIs), `art-small.js` (the same for phones) and `img/` (pictures the page shows, and `preview.jpg`).
+`index.html`, `style.css` (the sheets of `src/styles` joined in a fixed order), `early.js` ([statistics](statistics.md), written for older browsers), `lang.js` (English lines and the switch), `game.js`, `models/` (packed bodies and recorded poses), `audio/` (base64 MP3 clips), `art/` (pictures that shaders read, as data URIs), `art-small/` (the same for phones) and `img/` (pictures the page shows, and `preview.jpg`).
 
 - `img/preview.jpg` is the card that Telegram and others show under a link: poster and logo, put together by `tools/pack-art.mjs`. The `og:` tags in `src/index.html` name it by its full address, so a move of the site means a change there. The card is in Russian for `?lang=en` too: Pages gives everybody the same file, and those who draw the card run no scripts. Telegram remembers a card; [@WebpageBot](https://t.me/WebpageBot) makes it look again.
-- Pictures are repacked only when `art.js` or `art-small.js` is missing or `art` is named. After editing `art/src`, name it.
-- The page takes `art-small.js` where the pointer is a finger, the same sign the layouts go by, and after a lost graphics card. Skins and things are half as wide there; ground, sky and leaves are not. For a picture of 780 by 1520 pixels `APP.renderer.info.memory.total` is about 390 MB in place of 1080; the stump, the well and the kennel are 11 of them, or 40. A new skin or thing counts four times as much in `art.js` as in `art-small.js`: look at `APP.renderer.info.memory` after adding one.
+- In `models/`, `audio/`, `art/` and `art-small/` there is one script for each thing: everything whose name begins with `ded-` is in `ded.js` (`tools/write-scripts.mjs`). The build writes their names and sizes into `index.html`, so a new thing needs no line there.
+- The normals of a body are packed once more for the page (`tools/slim-models.mjs`); the files in `models/` keep them whole.
+- Pictures are repacked only when `art/` or `art-small/` is missing in `dist/` or `art` is named. After editing `art/src`, name it.
+- The page takes `art-small/` where the pointer is a finger, the same sign the layouts go by, and after a lost graphics card. Skins and things are half as wide there; ground, sky and leaves are not. For a picture of 780 by 1520 pixels `APP.renderer.info.memory.total` is about 390 MB in place of 1080; the stump, the well and the kennel are 11 of them, or 40. A new skin or thing counts four times as much in `art/` as in `art-small/`: look at `APP.renderer.info.memory` after adding one, with the page opened from disk. three counts a picture when its shader is made, and one that comes later over a network counts as nothing.
+- `index.html` asks for `game.js`, the bodies and the pictures together, eight at a time, the bodies before the pictures and the light ones first, and for the sound after them. The game starts without waiting for the rest and asks for each thing by name (`src/engine/came.js`). A file whose connection broke is asked for again after 1, 3 and 9 seconds, or as soon as the network is back. Then the title says that the connection is gone and offers «Ещё подход», which asks only for what is missing. Without sound the game starts anyway. [GS7](../testing/scenarios/gs7-broken-download.md) proves it.
 - After Ded's skeleton changes, run `tools/motion.py` too: his recorded poses are made for one body, and so is the spare walk in `models/spare`. `tools/sculpt-all.sh` leaves Ded, Babka, Vnuchka, Zhuchka, Koshka, Myshka, Krot, Repka, Gus and Kolobok out; naming one of them brings the old sculpted body back.
 - A new style sheet has to be added to the list in `tools/build.mjs`.
 - `three` stays pinned: we use some of its private parts ([ADR 0015](../../adr/0015-the-webgpu-renderer.md)), and another version may not have them.

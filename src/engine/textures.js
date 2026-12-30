@@ -1,7 +1,14 @@
-// Painted textures, decoded once from the data URIs in art.js, or in art-small.js on a phone.
+// Painted textures, decoded once from the data URIs in art/, or in art-small/ on a phone.
 import * as THREE from "three";
+import { came } from "./came.js";
 
 const cache = {};
+
+let land = () => {};
+/** `f` gets every picture as soon as it is there, to lay it on the card: in one go with the first frame they would stop the page for a second. */
+export const onPicture = (f) => {
+  land = f;
+};
 
 export function texture(name, { repeat = true, srgb = true } = {}) {
   if (cache[name]) return cache[name];
@@ -14,10 +21,13 @@ export function texture(name, { repeat = true, srgb = true } = {}) {
     img.onload = () => {
       t.image = img;
       t.needsUpdate = true;
+      land(t);
       done(t);
     };
     img.onerror = () => done(t);
-    img.src = globalThis.REPKA_ART?.[name] ?? "";
+    came("art", name).then(() => {
+      img.src = globalThis.REPKA_ART[name];
+    });
   });
   return t;
 }
