@@ -24,6 +24,7 @@ Related documents:
 | `tools/sculpt-all.sh [name...]`                                                                            | sculpts bodies in Blender, then packs them into `models/`                                                    |
 | `tools/hero.sh [ded] [babka] [vnuchka] [zhuchka] [koshka] [myshka] [krot]`                                 | rebuilds them from `models/source/<name>.glb` into `models/` and `art/src`                                   |
 | `tools/thing.sh [kreslo] [disk] [girya] [chugun] [kost] [syr] [izba] [magnitofon] [pen] [kolodec] [budka]` | slims generated things from `models/source/<name>.glb` into `models/` and `art/src`                          |
+| `blender -b --factory-startup -P tools/shlem.py`, then `node tools/pack-models.mjs shlem`                  | builds the goose's helmet into `models/` and `art/src`                                                       |
 | `python3 tools/motion.py <posing.bvh> <walk.bvh>`                                                          | turns two motion capture recordings into `models/ded-moves.bin.gz`, or into a third path given (needs numpy) |
 | `node tools/shot.mjs`                                                                                      | drives the built game in headless Chrome (macOS path)                                                        |
 

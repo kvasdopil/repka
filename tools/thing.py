@@ -11,6 +11,7 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.dont_write_bytecode = True
 sys.path[:0] = [os.path.join(ROOT, "tools", "sculpt")]
+from carry import carry
 from sdf import write
 
 argv = sys.argv[sys.argv.index("--") + 1 :]
@@ -253,29 +254,6 @@ for im, px, kind in (colour, paint, "color"), (surface, skin, "surface"):
     keep(im, kind)
 
 # --- the file for the game
-d = low.data
-d.calc_loop_triangles()
-loops = np.empty(len(d.loop_triangles) * 3, int)
-d.loop_triangles.foreach_get("loops", loops)
-co, vi, uv, no = np.empty(len(d.vertices) * 3), np.empty(len(d.loops), int), np.empty(len(d.loops) * 2), np.empty(len(d.vertices) * 3)
-d.vertices.foreach_get("co", co)
-d.vertices.foreach_get("normal", no)
-d.loops.foreach_get("vertex_index", vi)
-d.uv_layers[0].data.foreach_get("uv", uv)
-co, no, uv = game(co.reshape(-1, 3)), turn(no.reshape(-1, 3)), uv.reshape(-1, 2)
-key = np.concatenate([vi[loops][:, None], np.round(uv[loops] * 65535).astype(int)], 1)
-_, first, back = np.unique(key, axis=0, return_index=True, return_inverse=True)
-own = vi[loops][first]
-n = len(own)
-
-
-class Part:
-    pass
-
-
-s = Part()
-s.P, s.N, s.uv, s.I = co[own], no[own], uv[loops][first], back.ravel().reshape(-1, 3)
-s.col, s.ao, s.aux, s.vm = np.ones((n, 3)), np.ones(n), np.zeros((n, 3)), np.zeros(n)
-s.ix, s.wt = np.zeros((n, 4), int), np.tile([1.0, 0, 0, 0], (n, 1))
+s = carry(low.data, game, turn)
 write(os.path.join(ROOT, "build", "models", NAME + ".bin"), NAME, [("body", s)], [], {})
 print("THING size", np.round(np.ptp(s.P, axis=0), 3).tolist())

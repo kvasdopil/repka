@@ -229,6 +229,7 @@ export const LOOKS = {
   },
   gus: {
     paint: "gus",
+    hat: "shlem",
     contact: 0.45,
     mild: 0.4,
     iris: [0.2, 0.07, 0.02],
