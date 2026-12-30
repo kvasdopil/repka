@@ -6,7 +6,7 @@ How the lines are written. The lines themselves live in `src/story`, `src/eggs` 
 
 Related documents:
 
-- [Languages](languages.md): The English side of every line. Read this when a line changes.
+- [Languages](languages.md): The English and Ukrainian side of every line. Read this when a line changes.
 - [The tale](tale.md): Who speaks when. Read this for what a person already knows at that point.
 
 ## People

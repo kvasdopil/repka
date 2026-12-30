@@ -18,7 +18,7 @@ The idea and the look come from a short video, «Брутальная верси
 - Walk about the yard, talk to people, do absurd exercises, then pull the turnip with everybody.
 - Every exercise starts from something ordinary and ends beyond reason.
 - Nobody loses. A missed set gets a shout, never a game over.
-- Jokes are in Russian and [in English](../domain/languages.md), and are about training, not about bodies, drugs or anyone real.
+- Jokes are in Russian, [in English and in Ukrainian](../domain/languages.md), and are about training, not about bodies, drugs or anyone real.
 - Nobody is sexualised, and every human character is plainly an adult.
 
 ## Where it runs

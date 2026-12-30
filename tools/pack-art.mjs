@@ -6,6 +6,7 @@ import sharp from "sharp";
 
 const UI = {
   logo: 1100,
+  "logo-uk": 1100,
   "logo-en": 1100,
   panel: 1200,
   gauge: 1100,

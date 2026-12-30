@@ -42,7 +42,7 @@ Nobody writes shots for lines: `src/game/talk.js` picks one by what the line doe
 - Колобок is all face, so the lens stays further from him (`face` in `src/characters/looks.js`).
 - A listener much larger than the speaker is a wall, not a shoulder: then the speaker is seen from below.
 - Some people read slowly, so a shot must hold for as long as somebody looks at it: nobody of the two flexes while they talk, and the lens moves with the shoulder it looks past.
-- The Russian line decides, so both languages are cut alike.
+- The Russian line decides, so all languages are cut alike.
 
 ## Entrances
 

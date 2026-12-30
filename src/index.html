@@ -5,7 +5,7 @@
     <title>Репка: масса</title>
     <meta
       name="claude:search"
-      content="Игра «Репка: масса»: point-and-click квест, где дед, бабка, внучка, Жучка, кошка и мышка — гипертрофированные качки и тянут репку. Turnip: Bulking Season, a point-and-click folk tale where the whole family is hypertrophied. In Russian and English."
+      content="Игра «Репка: масса»: point-and-click квест, где дед, бабка, внучка, Жучка, кошка и мышка — гипертрофированные качки и тянут репку. Turnip: Bulking Season, a point-and-click folk tale where the whole family is hypertrophied. In Russian, Ukrainian and English."
     />
     <meta
       name="description"
@@ -40,6 +40,7 @@
       <h1>
         <img
           data-ru="img/logo.webp"
+          data-uk="img/logo-uk.webp"
           data-en="img/logo-en.webp"
           data-t-alt
           alt="Репка"
@@ -47,7 +48,15 @@
           height="550"
         />
       </h1>
-      <button class="plate tongue" type="button" data-switch></button>
+      <div class="tongues">
+        <button class="plate" type="button" data-switch="0"></button>
+        <button class="plate" type="button" data-switch="1"></button>
+      </div>
+      <div id="tongue" role="group" aria-label="Мова, язык, language">
+        <button class="plate big" type="button" lang="uk">Українська</button>
+        <button class="plate big" type="button" lang="ru">Русский</button>
+        <button class="plate big" type="button" lang="en">English</button>
+      </div>
       <p class="sub" data-t>Масса. Грядка. Семья.</p>
       <div id="loading" class="gauge" role="progressbar" data-t-aria-label aria-label="Загрузка">
         <i id="loadfill"></i>
@@ -82,6 +91,7 @@
     <dialog id="menu" data-t-aria-label aria-label="Меню">
       <img
         data-ru="img/logo.webp"
+        data-uk="img/logo-uk.webp"
         data-en="img/logo-en.webp"
         data-t-alt
         alt="Репка"
@@ -91,7 +101,10 @@
       <div>
         <button id="resume-yard" class="plate big" type="button" data-t>Продолжить подход</button>
         <button id="mute" class="plate" type="button" data-t>Звук: вкл</button>
-        <button class="plate" type="button" data-switch></button>
+        <div class="tongues">
+          <button class="plate" type="button" data-switch="0"></button>
+          <button class="plate" type="button" data-switch="1"></button>
+        </div>
         <button id="restart" class="plate" type="button" data-t>Начать заново</button>
       </div>
     </dialog>
