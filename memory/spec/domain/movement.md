@@ -63,6 +63,13 @@ Whoever is on the ground when the turnip hits it, with its fists, its squat or i
 - The next shot waits until they are down.
 - The turnip itself lands on the ground, not over it: its back goes on for a moment, and so do its leaves.
 
+The turnip climbs out of the bed by its own strength, in `src/story/climb.js`. Nothing raises it:
+
+- It heaves on its fists twice. The first time the edge gives way under one of them, and it sinks back.
+- Then one boot comes over the edge, the arms push for as long as they reach, the other boot follows, and with its hands on its knees it gets up out of a deep squat.
+- A fist or a boot that is down stays where it is until it is lifted. The hips go only as far as the arms that hold them reach.
+- Every boot that comes down kicks the yard and whoever lies in it. The leaves come after the head.
+
 Whoever jumps to music, at the [disco](easter-eggs.md), goes through `src/game/hop.js`, which works every moment out from the beat:
 
 - The hips have their speed before the feet leave the ground. They come up out of a crouch, the heel lifts before the toes do, and the same way back: toes, heel, knees.

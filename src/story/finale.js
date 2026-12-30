@@ -247,7 +247,9 @@ export async function finale(g) {
     rp.group.rotation.y = rp.heading = 0.1;
     rp.fire = 0.9;
     rp.strain = 0;
-    it.act(() => rp.rig.over(P.lats(rp.rig), { hipR: [0.2, 0, 0], chest: [0.05, 0, 0] }), 3);
+    const bent = () => rp.rig.over(P.lats(rp.rig), { hipR: [0.2, 0, 0], chest: [0.05, 0, 0] });
+    it.act(bent, 3);
+    rp.snap(bent()); // its boots were on the edges of the hole
     // over its shoulder: that is how small they are
     down({ from: { back: 0.55, look: [0.4, 0.6, 0] }, over: 2.6, shape: SHAPE.glide });
   });
