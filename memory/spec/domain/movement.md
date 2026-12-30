@@ -1,6 +1,6 @@
 # Movement
 
-Status: Active (2026-12-29)
+Status: Active (2026-12-30)
 
 How people cross the yard.
 
@@ -54,6 +54,22 @@ Whoever jumps, falls or is thrown goes through `src/game/leap.js`: Кошка of
 - Limbs are never frozen: a jumper crouches, stretches, tucks in for a somersault and opens before the ground; somebody thrown flails.
 - A landing gives way and comes back. Nobody is put on the ground from the air by a cut.
 - The top of the arc stays inside the picture, below the black bar.
+
+Whoever is on the ground when the turnip hits it, with its fists, its squat or its backside, goes through `src/game/toss.js`:
+
+- Nobody is ready for it. The knees give way, the body goes up crooked with a foot ahead and both arms looking for something to hold on to, and the landing goes into the knees.
+- Whoever lies there goes up hips first. Shoulders, heels and hands follow a moment later, on the way up and on the way down.
+- Hands that hold something over the head stay on it, and whoever is carried runs in the air.
+- The next shot waits until they are down.
+- The turnip itself lands on the ground, not over it: its back goes on for a moment, and so do its leaves.
+
+Whoever jumps to music, at the [disco](easter-eggs.md), goes through `src/game/hop.js`, which works every moment out from the beat:
+
+- The hips have their speed before the feet leave the ground. They come up out of a crouch, the heel lifts before the toes do, and the same way back: toes, heel, knees.
+- Legs in the air are drawn up, never straight down with flat soles: that is a figure somebody lifts.
+- Feet that are down do not move. Whoever hops sideways is under way before he leaves the ground, keeps his speed in the air and sways past his feet when he lands.
+- A beast goes off its hind legs and comes down on its front ones.
+- Hips and feet of a jumper are where the beat has them in the same frame (`firm`). The blend between poses would leave them hanging in the air for a moment.
 
 ## Everybody else
 

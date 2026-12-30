@@ -19,7 +19,9 @@ import { ribbons, rnd } from "./ribbons.js";
 import { Sway } from "./sway.js";
 import { coatTufts, peltTufts } from "./tufts.js";
 
-const V3 = THREE.Vector3;
+const V3 = THREE.Vector3,
+  SOLES = ["fL", "fR", "tL", "tR"],
+  PAWS = [...SOLES, "hL", "hR", "gL", "gR"];
 
 export class Actor {
   static async load(name) {
@@ -142,15 +144,21 @@ export class Actor {
     this.tuft = g;
   }
 
-  /** Blend towards a pose; k is speed, 0 snaps. Feet that walk may need to be quicker: a late foot slides. */
-  to(p, k, dt, feet = 0) {
+  /**
+   * Blend towards a pose; k is speed, 0 snaps. Feet that walk may need to be quicker: a late foot slides. In a jump the
+   * hips do as well: late ones hang in the air for a moment after the feet are down.
+   */
+  to(p, k, dt, feet = 0, hips = 0) {
     if (!k) this.snap(p);
     else if (this.follow) this.follow.step(this.pose, p, k, dt);
     else poseLerp(this.pose, p, 1 - Math.exp(-k * dt), this.pose);
     if (feet)
-      for (const s of ["fL", "fR", "tL", "tR"])
+      for (const s of this.rig.quad ? PAWS : SOLES)
         for (let i = OFF[s]; i < OFF[s] + 3; i++)
           this.pose[i] += (p[i] - this.pose[i]) * (1 - Math.exp(-feet * dt));
+    if (hips)
+      for (let i = OFF.hip; i < OFF.hip + 3; i++)
+        this.pose[i] += (p[i] - this.pose[i]) * (1 - Math.exp(-hips * dt));
   }
 
   update(dt, t) {

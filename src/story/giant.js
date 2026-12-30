@@ -5,6 +5,7 @@ import { slowmo } from "../exercises/stage.js";
 import { SLOT_FACE } from "../game/cast.js";
 import { thrown } from "../game/leap.js";
 import * as P from "../game/poses.js";
+import { kicked } from "../game/toss.js";
 import { SHAPE } from "../game/travel.js";
 import { rnd, v } from "../kit/random.js";
 import { SPOT } from "../world/terrain.js";
@@ -276,7 +277,7 @@ export async function giant(g, c, people) {
     at.y = g.h(at.x, at.z);
     fx.impact(at, 1.1, 2.2);
     cam.shot.roll = s === "L" ? 0.06 : -0.06;
-    for (const a of people) void skip(g, a, rnd(0.25, 0.5));
+    for (const a of people) void kicked(g, a, rnd(0.25, 0.5), { lying: true });
     void hop(g, g.W.izba, 0.3);
     await g.wait(0.22);
   }
@@ -299,7 +300,7 @@ export async function giant(g, c, people) {
   rp.strain = 0.2;
   fx.impact(spot, 1.5, 4);
   for (let i = 0; i < 3; i++) particles.dust(spot, 26, 2.4);
-  for (const a of people) void skip(g, a, 0.7);
+  for (const a of people) void kicked(g, a, rnd(0.5, 0.8), { lying: true });
   void hop(g, g.W.izba, 0.8);
   await g.wait(1.15);
 
@@ -362,19 +363,4 @@ export async function giant(g, c, people) {
       quick = k;
     },
   };
-}
-
-/** Somebody who lies there is thrown up a little. */
-export async function skip(g, a, k) {
-  const p = a.group.position,
-    y = g.h(p.x, p.z);
-  await g.wait(rnd(0, 0.08));
-  await g.tween(
-    0.3 + k * 0.3,
-    (_, u) => {
-      p.y = y + Math.sin(u * Math.PI) * k;
-    },
-    (u) => u,
-  );
-  g.particles.dust(p, 6, 0.6);
 }
