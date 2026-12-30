@@ -92,7 +92,10 @@ export const DANCE = {
       p: r.over(r.base(), { head: [-0.15 * c, k > 0 && k < 1 ? 0.5 : 0, 0.2 * c], jaw: hit(b) }),
     };
   },
-  /** Hands on the hips, and the chest dances alone; then the mill. */
+  /**
+   * Hands on the hips, and the chest dances alone; then a biceps on every beat, left and right in turn, while the other
+   * fist stays on the hip. A fist only goes up and down at the side: shoulders this wide do not let an arm go round.
+   */
   myshka(r, b) {
     const s = Math.sin(PI * b),
       c = Math.cos(PI * b),
@@ -107,13 +110,22 @@ export const DANCE = {
         fB: [f.x + 0.1, f.y, f.z],
         fist: 1,
       }),
-      mill = r.over(still, {
-        chest: [0, 0.3 * s, 0],
-        hL: [a.x + 0.3, a.y + 0.36 * c, 0.36 * s],
-        hR: [-a.x - 0.3, a.y - 0.36 * c, -0.36 * s],
-        eB: [1, -0.2, -0.4],
-      });
-    return { pecs: b < 2, p: poseLerp(still, mill, ease((b - 1.8) * 3)) };
+      left = P.arm(
+        r,
+        r.over(still, {
+          hip: [-0.06, h.y - 0.04 - 0.05 * off(b), 0],
+          hipR: [0, 0, 0.06],
+          chest: [-0.14, 0.12, 0.08],
+          head: [0, 0.4, 0.06],
+          hR: [-a.x - 0.12, h.y + 0.1, 0.08], // the hips have gone that way
+        }),
+        "L",
+        [1, 0, 0],
+        [-0.5, 1, 0.2],
+      ),
+      // the right one is the last, and comes down before the dance begins anew
+      flex = poseLerp(P.mirrored(left), left, 0.5 + 0.5 * swing(Math.min(b, 3)));
+    return { pecs: b < 2, p: poseLerp(still, flex, ease((b - 1.6) * 2.5) * ease((4 - b) * 2.5)) };
   },
   /** Барыня: one hand on the hip, the other over her head, a stamp and once round. */
   babka(r, b) {
