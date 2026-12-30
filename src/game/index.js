@@ -28,6 +28,9 @@ const PEOPLE = [
   "kolobok",
 ];
 
+/** Ms for which «Осмотреться» lasts: the plates are buttons, and one has to find the right one. */
+const LOOK = 6000;
+
 /** What part of the wait it is to unpack the yard and the people; the rest is shaders. */
 const UNPACK = 0.2;
 
@@ -112,12 +115,9 @@ export async function startGame(app) {
   $("look").addEventListener("click", () => {
     clearTimeout(looking);
     g.input.reveal = !g.input.reveal;
-    looking = setTimeout(
-      () => {
-        g.input.reveal = false;
-      },
-      g.input.touch ? 6000 : 2600, // with a finger the plates are buttons
-    );
+    looking = setTimeout(() => {
+      g.input.reveal = false;
+    }, LOOK);
   });
   menu(g);
   addEventListener("pagehide", () => {

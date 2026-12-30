@@ -147,13 +147,55 @@
     width: 66vh;
   }
 }
-/* Upright screens look at the old man and his turnip. */
+/* An upright phone: a saved game has two buttons, and in one line each they leave his face alone. */
+@media (max-aspect-ratio: 1/1) and (max-width: 640px) {
+  #title .plate.big {
+    font-size: min(28px, 7vw);
+    border-width: 15px;
+    border-image-width: 15px;
+    padding: 5px 34px;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 760px) {
+  #title h1 {
+    width: 62vw;
+  }
+  #title > .plate:not([hidden]) ~ .plate:not([hidden]) ~ .hint {
+    display: none; /* who comes back knows how to walk */
+  }
+}
+/* Upright screens see the turnip, the old man and whoever fits in behind him, between the languages and the logo. */
 @media (max-aspect-ratio: 1/1) {
   .poster {
-    background-position:
-      center,
-      16% 30%;
+    /* a tall screen has some air over his head as well */
+    --sky: calc(
+      max(16px, env(safe-area-inset-top)) + 52px + clamp(0px, (100dvh - 700px) * 0.25, 36px)
+    );
+    /* down to the turnip there are 640 of its 1536 px, and languages, logo, button and hint take 430 */
+    --wide: clamp(104vw, (100dvh - 430px) * 2.4, 192vw);
+    background:
+      linear-gradient(
+        #0000 calc(var(--sky) + var(--wide) * 0.36),
+        #000c calc(var(--sky) + var(--wide) * 0.47),
+        #000 calc(var(--sky) + var(--wide) * 0.55)
+      ),
+      url(img/poster.webp) 0 var(--sky) / var(--wide) auto no-repeat;
     transform-origin: 50% 0;
+  }
+  /* Above the picture its own first rows once more, drawn out into rays of light that end in the branches. */
+  .poster::before {
+    content: "";
+    position: absolute;
+    inset: -30px -30px auto;
+    height: calc(var(--sky) + 72px);
+    background:
+      linear-gradient(#0d0806 30px, #0d080600 calc(var(--sky) + 30px)),
+      url(img/poster.webp) 30px 0 / var(--wide) 16000px repeat-x;
+    mask: linear-gradient(
+      #000 calc(var(--sky) + 36px),
+      #0000
+    ); /* past the edge of the picture, which would show as a line */
+    filter: blur(6px);
   }
 }
 

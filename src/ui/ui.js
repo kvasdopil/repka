@@ -35,12 +35,15 @@ export const ITEMS = {
   chalk: ["Магнезия", 4],
 };
 
-/** The free place for a plate nearest to where it would like to hang: up or down first, then a step aside. */
-function space(taken, x, y, w, h) {
+/** Px that a small plate may be from where it belongs. */
+const NEAR = 44;
+
+/** The free place for a plate nearest to where it would like to hang, `far` away at most: up or down first, then a step aside. */
+function space(taken, x, y, w, h, far = Infinity) {
   for (const side of [0, 1, -1, 2, -2]) {
     const px = x + side * (w * 0.6 + 8);
-    if (px < 4 || px + w > innerWidth - 4) continue;
-    for (let k = 0; k < innerHeight; k += 6)
+    if (px < 4 || px + w > innerWidth - 4 || Math.abs(px - x) > far) continue;
+    for (let k = 0; k < Math.min(far, innerHeight); k += 6)
       for (const py of k ? [y - k, y + k] : [y]) {
         if (py < 4 || py + h > innerHeight - 4) continue;
         if (
@@ -183,25 +186,30 @@ export class UI {
       removeEventListener("keydown", key);
     };
   }
-  /** Name plates hanging over things in the yard. With `all` they can be tapped and make room for each other. */
-  labels(list, all) {
+  /**
+   * Name plates hanging over things in the yard. While somebody looks round, `body` is where Ded is in the picture: then they can be
+   * tapped, make room for him and for each other, and show their rank (Input.rank).
+   */
+  labels(list, body) {
     const box = $("labels");
     while (box.childElementCount < list.length) {
       const d = el("div", "label");
       d.dataset.label = box.childElementCount;
       box.append(d);
     }
-    box.classList.toggle("all", !!all);
+    box.classList.toggle("all", !!body);
     // what hangs there already, the frame of the screen included
-    const put = all
-      ? [$("goalbox"), $("test"), $("team"), ...$("inv").children, ...$("tools").children].map(
-          (e) => e.getBoundingClientRect(),
-        )
+    const put = body
+      ? [$("goalbox"), $("test"), $("team"), ...$("inv").children, ...$("tools").children]
+          .map((e) => e.getBoundingClientRect())
+          .concat(body)
       : [];
     [...box.children].forEach((d, i) => {
       const q = list[i];
       d.hidden = !q;
       if (!q) return;
+      d.classList.toggle("goal", q.rank === 0);
+      d.classList.toggle("small", q.rank === 2);
       const name = tr(q.text),
         text = q.off < 0 ? "‹ " + name : q.off > 0 ? name + " ›" : name;
       if (d.textContent !== text) d.textContent = text;
@@ -210,12 +218,29 @@ export class UI {
         fit = (v, size, room) => Math.min(Math.max(v, 6), room - size - 6),
         x = fit(q.x - w / 2, w, innerWidth),
         y = fit(q.y - h * 1.15, h, innerHeight);
-      const r = all ? space(put, x, y, w, h) : new DOMRect(x, y, w, h);
+      // a small one that has to go far from its thing would only say where it is not
+      const r = body
+        ? space(put, x, y, w, h, q.rank === 2 ? NEAR : Infinity)
+        : new DOMRect(x, y, w, h);
       d.hidden = !r;
       if (!r) return;
       put.push(r);
       d.style.transform = `translate(${Math.round(r.x)}px,${Math.round(r.y)}px)`;
     });
+  }
+
+  /** The number of the plate at this point or, for a finger, of the nearest one within `slack` px: the small ones are smaller than it. */
+  plate(x, y, slack) {
+    const far = (d) => {
+      const r = d.getBoundingClientRect();
+      return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+    };
+    const [best] = [...$("labels").children]
+      .filter((d) => !d.hidden)
+      .map((d) => [far(d), d.dataset.label])
+      .filter(([d]) => d <= slack)
+      .sort((a, b) => a[0] - b[0]);
+    return best?.[1];
   }
 
   /** A tap anywhere or a key turns the page, unless it is the last of a hail of them from an exercise. */

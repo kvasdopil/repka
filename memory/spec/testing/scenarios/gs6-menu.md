@@ -20,6 +20,7 @@ Related documents:
 5. `#mute` once and reload; `#mute` again and reload.
 6. Space held down for two seconds while somebody is talking, and Space hammered eight times a second through the end of the arm wrestling.
 7. On a phone, «Осмотреться» with four things in the bag and the longest goal, at 320×568 too.
+8. «Осмотреться» for every `quest`, before and after its thing is asked for and once it is in the bag; once with an empty `repka-eggs` and once with all ten.
 
 ## Assertions
 
@@ -29,4 +30,5 @@ Related documents:
 - `GAME.sound.volume` is 0 and then not 0. `#restart` has taken its question back.
 - The sound stays off after the first reload, and the button says so; it is on after the second.
 - Held, Space turns one page. Hammered, it does not turn one within 0.7 s of the last set.
+- In step 8 exactly one plate is `.goal`, it is on the screen, and it is what the goal line names. An egg is «?» or has its name.
 - Pictures: every button is inside the screen on one line, and the yard is still there behind the menu after the turn. On a phone the buttons, the bag, the medals and the plates do not cover each other.

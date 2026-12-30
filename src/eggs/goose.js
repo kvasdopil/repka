@@ -8,6 +8,7 @@ export function goose(g) {
   w.idle = P.lats(a.rig);
   g.input.add({
     id: "gus",
+    egg: "goose",
     label: "Гусь",
     kind: "talk",
     at: () => a.group.position,

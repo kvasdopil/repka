@@ -8,6 +8,7 @@ export function iron(g) {
   let tries = 0;
   input.add({
     id: "sword",
+    egg: "sword",
     label: "Гиря в камне",
     kind: "use",
     at: () => P.stone.position,
@@ -49,6 +50,7 @@ export function iron(g) {
   });
   input.add({
     id: "ryaba",
+    egg: "ryaba",
     label: "Золотая гиря",
     kind: "look",
     at: () => P.goldBell.position,
@@ -66,6 +68,7 @@ export function iron(g) {
   });
   input.add({
     id: "sign",
+    egg: "ilya",
     label: "Табличка",
     kind: "look",
     at: () => P.sign.position,

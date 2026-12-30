@@ -11,6 +11,7 @@ export function nature(g) {
     moon = () => g.day.hour > EVENING + 0.6; // it hangs where the sun has set
   input.add({
     id: "sun",
+    egg: "sun",
     label: () => (moon() ? "Луна" : "Солнце"),
     kind: "look",
     back: 0.5,
@@ -31,6 +32,7 @@ export function nature(g) {
   });
   input.add({
     id: "gora",
+    egg: "gora",
     label: "Гора",
     kind: "look",
     back: 0.35,
@@ -57,6 +59,7 @@ export function nature(g) {
   let n = 0;
   input.add({
     id: "well",
+    egg: "pike",
     label: "Колодец",
     kind: "look",
     at: () => g.W.props.well.position,

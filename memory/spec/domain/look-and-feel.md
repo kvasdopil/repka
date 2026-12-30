@@ -62,6 +62,7 @@ Related documents:
 - A line never touches the medal of whoever says it: there is about a letter and a half of dark wood between them, and on a phone held upright the line starts below the medal.
 - A gauge is full when what it measures is full, not earlier. The loading bar has two halves that grow side by side, what has come and what is made ready: it moves from the first seconds on and ends when the game is ready.
 - The pointer is a fist or a hand that says what a click will do.
+- The title shows the face of Ded and the turnip on every screen, clear of the buttons and the logo. An upright phone sees the poster from its left edge, with as many of the others behind him as fit in; above it the light goes on up to the edge of the screen. Its buttons take one line each in every language, or the logo would be pushed up over his face; a screen lower than 760 px does without the hint about walking when there is a game to go back to.
 - Everything fits a phone at 390 px wide. A shot of something tall has a framing of its own there: moving back alone leaves half of the picture to the sand.
 
 ## Sound

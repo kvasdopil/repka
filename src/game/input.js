@@ -94,6 +94,10 @@ export class Input {
     Array.from(this.taps).forEach((f) => f()); // a copy: a tap may end one game and start the next
   }
 
+  /**
+   * A hotspot. Besides where it is and what it does it may say what it means to whoever looks round: `egg` is the one it hides,
+   * `awaited` tells that the tale still needs this person, `secret` keeps it out altogether.
+   */
   add(h) {
     this.hots.push({ h: 1.2, r: 0.6, when: () => true, ...h });
     return h;
@@ -156,14 +160,17 @@ export class Input {
   press(e) {
     if (this.taps.size) return this.fire();
     const g = this.g,
-      plate = this.shown?.[e.target.dataset?.label];
-    if (plate && this.reveal && g.mode === "play") {
+      name =
+        this.reveal && g.mode === "play" && g.ui.plate(e.clientX, e.clientY, this.touch ? 12 : 0),
+      plate = this.shown?.[name];
+    if (plate) {
       this.reveal = false;
       this.tell(plate);
       void g.use(plate);
       return;
     }
     if (e.target !== this.el) return;
+    if (!this.space) this.reveal = false; // he has seen enough
     if (g.mode === "scene") return g.ui.nudge();
     const { x, y } = this.mouse,
       h = this.pick(x, y);
@@ -214,6 +221,20 @@ export class Input {
     return typeof h.label === "function" ? h.label() : h.label;
   }
 
+  /** What matters most comes first and gets the best place: the goal, people who are still to be called, everything else. */
+  rank(h) {
+    return h.id === this.g.aim?.() ? 0 : h.awaited?.() ? 1 : 2;
+  }
+
+  /** Where Ded stands in the picture, from his soles to his hair. */
+  body() {
+    const p = this.g.ded.group.position,
+      a = this.screen(p),
+      b = this.screen(p.clone().setY(p.y + 1.95 * this.g.ded.scale)),
+      h = a.y - b.y;
+    return new DOMRect(b.x - h * 0.2, b.y, h * 0.4, h);
+  }
+
   update() {
     if (this.lead) this.follow();
     const g = this.g,
@@ -236,12 +257,16 @@ export class Input {
       .map((q) => {
         const p = (typeof q.at === "function" ? q.at() : q.at).clone(),
           s = this.screen(p.setY(p.y + q.h)),
-          off = s.x < 0 ? -1 : s.x > innerWidth ? 1 : 0;
-        return { q, off, text: this.label(q), x: s.x, y: s.y, z: s.z };
+          off = s.x < 0 ? -1 : s.x > innerWidth ? 1 : 0,
+          rank = all ? this.rank(q) : 1,
+          // that there is something here, but not what: finding out is the game
+          text = all && q.egg && !g.found.has(q.egg) ? "?" : this.label(q);
+        return { q, off, rank, text, x: s.x, y: s.y, z: s.z };
       })
-      // what is out of the frame hangs at its edge, but only what matters: people and things to take
-      .filter((q) => q.z < 1 && (!q.off || (all && q.q.kind !== "look")));
+      // what is out of the frame hangs at its edge, but only what matters
+      .filter((q) => q.z < 1 && (!q.off || (all && q.rank < 2)))
+      .sort((a, b) => a.rank - b.rank);
     this.shown = list.map((q) => q.q);
-    g.ui.labels(list, all);
+    g.ui.labels(list, all && this.body());
   }
 }

@@ -31,6 +31,7 @@ export function disco(g) {
   };
   g.input.add({
     id: "tape",
+    egg: "disco",
     label: "Магнитофон",
     kind: "use",
     at: () => g.W.props.boombox.position,

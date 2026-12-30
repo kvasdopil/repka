@@ -30,6 +30,7 @@ export function person(g, name, act) {
     h: a.rig.quad ? 1.5 : 1.75 * a.scale,
     r: 0.55 * a.scale,
     when: () => a.group.visible,
+    awaited: () => !g.ui.team.includes(name),
     go: () => before(g, a),
     act: async () => {
       g.meet(g.ded, a);

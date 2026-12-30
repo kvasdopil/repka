@@ -7,6 +7,7 @@ import { forget, playing, restore, returning, saved } from "../game/save.js";
 import { put } from "../lang/index.js";
 import { count, ready } from "../stats/index.js";
 import { $ } from "../ui/ui.js";
+import { aim } from "./aim.js";
 import { babka } from "./babka.js";
 import { finale } from "./finale.js";
 import { intro } from "./intro.js";
@@ -69,7 +70,7 @@ export async function story(g) {
   yard(g);
   eggs(g);
   g.ui.join("ded");
-  Object.assign(g, { exercises, scenes: { ...QUEST, finale, intro } });
+  Object.assign(g, { exercises, scenes: { ...QUEST, finale, intro }, aim: () => aim(g) });
   g.nav.bake();
   g.cam.jump();
   globalThis.READY = true;

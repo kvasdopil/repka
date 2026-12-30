@@ -65,6 +65,7 @@ export function kolobok(g) {
   });
   g.input.add({
     id: "kolobok",
+    egg: "kolobok",
     label: "Колобок",
     kind: "talk",
     at: () => spot,

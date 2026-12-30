@@ -194,6 +194,31 @@
     pointer;
 }
 
+/* What the goal line is about: red-hot, and larger than the rest. */
+.label.goal {
+  font-size: 26px;
+  color: #fff0c9;
+  filter: brightness(1.15) drop-shadow(0 0 10px #ff6a1f) drop-shadow(0 0 16px #ff3c00);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .label.goal {
+    animation: heat 0.7s ease-in-out infinite alternate;
+  }
+}
+@keyframes heat {
+  to {
+    filter: brightness(1.35) drop-shadow(0 0 14px #ff8a24) drop-shadow(0 0 24px #ff3c00);
+  }
+}
+/* What can wait. */
+.label.small {
+  font-size: 15px;
+  padding: 1px 7px 0;
+  border-width: 6px;
+  border-image-width: 6px;
+  filter: brightness(0.82);
+}
+
 #toasts {
   position: fixed;
   z-index: 12;
@@ -297,6 +322,13 @@
   }
   .all .label {
     padding: 7px 8px 6px;
+  }
+  .label.goal {
+    font-size: 19px;
+  }
+  .all .label.small {
+    font-size: 13px;
+    padding: 1px 5px 0;
   }
 }
 @media (max-width: 640px) {
