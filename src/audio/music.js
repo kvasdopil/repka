@@ -205,9 +205,11 @@ export class Music {
     }
   }
 
-  playClip(name, volume, rate = 1, loop = false, from = this.c.currentTime) {
+  playClip(name, volume, rate = 1, loop = false, from = undefined) {
+    // after a reload the tale goes on before the first touch, and until then there is neither a clock nor a clip
     const buffer = this.clips?.get(name);
     if (!buffer || (!loop && !this.volume)) return;
+    from ??= this.c.currentTime;
     const source = this.c.createBufferSource(),
       channel = this.c.createGain();
     source.buffer = buffer;
