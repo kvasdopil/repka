@@ -27,6 +27,7 @@ Related documents:
 | `tools/thing.sh [kreslo] [disk] [girya] [chugun] [kost] [syr] [izba] [magnitofon] [pen] [kolodec] [budka]` | slims generated things from `models/source/<name>.glb` into `models/` and `art/src`                          |
 | `blender -b --factory-startup -P tools/shlem.py`, then `node tools/pack-models.mjs shlem`                  | builds the goose's helmet into `models/` and `art/src`                                                       |
 | `python3 tools/motion.py <posing.bvh> <walk.bvh>`                                                          | turns two motion capture recordings into `models/ded-moves.bin.gz`, or into a third path given (needs numpy) |
+| `node tools/stretch.mjs [name...] [--from=<commit>]`                                                       | measures the skin that poses pull out of shape, before and after a fit ([when](generated-bodies.md#look))    |
 | `node tools/shot.mjs`                                                                                      | drives the built game in headless Chrome (macOS path)                                                        |
 
 ## What `dist/` holds
