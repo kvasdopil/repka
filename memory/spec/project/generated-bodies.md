@@ -176,6 +176,8 @@ There are eleven: the hut `izba`, the stump `pen`, the well `kolodec`, Zhuchka's
 - The kennel has a flat roof because Zhuchka stands on it in the push-ups: her paws take 1.1 by 1.4 metres, and over a ridge they hung in the air. Its door looks over Ded's head to the lens there, and in the yard the grass before it is trodden down (`trod` in `src/world/grass.js`), or it would hide the door.
 - What is tarred black in the drawing is a black spot from across the yard. `color` above one lifts the well and the kennel; look at them from where the player starts.
 - What it stands in is sculpted to fit: the nest in the stone (`kamen` in `tools/sculpt/scenery.py`) has the size of the bell. Change one and look at the other.
+- The goose's helmet is not bought but built by numbers (`tools/shlem.py`), because it has to fit one head: the wall ends where his neck grows wider than it, and the strap lies on what moves with the head and not with the jaw. It is in the measure of his body at rest, and `hat` in `src/characters/looks.js` hangs it on the bone of the head. After a change of his body, look at it from below in `doubleBiceps`: that is where a gap shows first.
+- Contact occlusion comes in a small grain. Feathers and bark hide it, smooth lacquer shows it as a grid, so the helmet takes little of it (`src/characters/hat.js`).
 
 ## Look
 

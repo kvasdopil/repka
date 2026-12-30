@@ -1,4 +1,5 @@
-// node tools/shot.mjs <hash|-> <outdir> [WxH] [touch] [en] [webgl] <<< '[{"js":"...","wait":500,"shot":"a.png"}]' : drives the built page in headless Chrome on the real GPU.
+// node tools/shot.mjs <hash|-> <outdir> [WxH] [touch] [en|uk|ask] [webgl] <<< '[{"js":"...","wait":500,"shot":"a.png"}]' : drives the built page in headless Chrome on the real GPU.
+// With `ask` the link names no language, as on a first visit.
 // With `webgl` the page draws as in a browser without WebGPU.
 // With `touch` the page sees a phone, and a step may lay fingers on it: {"fingers":"[[x,y],...]"}, an expression; an empty list lifts them all.
 import { spawn } from "node:child_process";
@@ -8,7 +9,7 @@ import path from "node:path";
 
 const [hash, out, size = "1280x720", ...flags] = process.argv.slice(2),
   touch = flags.includes("touch"),
-  lang = flags.includes("en") ? "en" : "ru",
+  lang = ["en", "uk"].find((l) => flags.includes(l)) ?? "ru",
   steps = JSON.parse(fs.readFileSync(0, "utf8")),
   [W, H] = size.split("x").map(Number);
 fs.mkdirSync(out, { recursive: true });
@@ -16,8 +17,7 @@ const prof = fs.mkdtempSync(path.join(os.tmpdir(), "repka-"));
 const page =
   "file://" +
   path.resolve(import.meta.dirname, "../dist/index.html") +
-  "?lang=" +
-  lang +
+  (flags.includes("ask") ? "?" : "?lang=" + lang) +
   (flags.includes("webgl") ? "&webgl" : "") +
   (hash === "-" ? "" : "#" + hash);
 const ch = spawn(

@@ -23,7 +23,7 @@ Related documents:
 ## Assertions
 
 - Step 1: the game comes up by itself, and nothing was said.
-- Step 2: after about 15 seconds the loading bar gives way to «Вес сорвался» and one button, in both languages, inside the screen both ways up. After the press only `models/ded.js` is asked for, and the game comes up.
+- Step 2: after about 15 seconds the loading bar gives way to «Вес сорвался» and one button, in every language, inside the screen both ways up. After the press only `models/ded.js` is asked for, and the game comes up.
 - Step 3: the game comes up without a press.
 - Step 4: the game comes up at once and without sound.
 - Step 5: the yard is quiet at first, and the music comes in by itself.

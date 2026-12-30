@@ -1,6 +1,6 @@
 # Driving the game
 
-Status: Active (2026-12-29)
+Status: Active (2026-12-30)
 
 How to play the built game without hands. Works in any browser console; `tools/shot.mjs` does it headless.
 
@@ -25,7 +25,7 @@ Related documents:
 
 `node tools/shot.mjs - <outdir> 1280x720 < steps.json`, where a step is `{ "js", "until", "wait", "shot" }`: run, wait for a condition (26 s at most), pause, take a picture. One run lasts 55 s at most, so long flows are split and started from seeds.
 
-After the size come flags. The page is Russian unless `en` is among them. With `webgl` it draws as in a browser without WebGPU. With `touch` it sees a phone, and a step may carry `fingers`: an expression that returns the points where fingers are now, `[[x, y, id], ...]`. An empty list lifts them all.
+After the size come flags. The page is Russian unless `en` or `uk` is among them; with `ask` the link names no language, as on a first visit. With `webgl` it draws as in a browser without WebGPU. With `touch` it sees a phone, and a step may carry `fingers`: an expression that returns the points where fingers are now, `[[x, y, id], ...]`. An empty list lifts them all.
 
 `index.html?time=night` holds one hour whatever the tale says; `morning`, `noon`, `evening` and `dusk` work as well.
 

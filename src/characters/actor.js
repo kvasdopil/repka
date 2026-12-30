@@ -11,6 +11,7 @@ import { addEyes, sinkEyes } from "./eyes.js";
 import { addCoat, combed } from "./coat.js";
 import { Follow } from "./follow.js";
 import { addHair, BEARD_SWAY } from "./hair.js";
+import { addHat } from "./hat.js";
 import { Heft } from "./heft.js";
 import { turnipLeaves } from "./leaves.js";
 import { LOOKS } from "./looks.js";
@@ -22,9 +23,10 @@ const V3 = THREE.Vector3;
 
 export class Actor {
   static async load(name) {
-    const { moves } = LOOKS[name],
+    const { moves, hat } = LOOKS[name],
       actor = new Actor(name, await loadModel(name));
     if (moves) actor.moves = await loadMoves(moves);
+    if (hat) await addHat(actor, hat);
     return actor;
   }
 

@@ -7,6 +7,7 @@ import { writeScripts } from "./write-scripts.mjs";
 
 const UI = {
   logo: 1100,
+  "logo-uk": 1100,
   "logo-en": 1100,
   panel: 1200,
   gauge: 1100,
@@ -89,6 +90,9 @@ const THINGS = {
   "budka-color": [1024, 73],
   "budka-normal": [1024, 70],
   "budka-surface": [512, 70],
+  "shlem-color": [1024, 70],
+  "shlem-normal": [1024, 87],
+  "shlem-surface": [512, 70],
   "izba-color": [2048, 70],
   "izba-normal": [2048, 70],
   "izba-surface": [1024, 70],

@@ -21,7 +21,7 @@ Related documents:
 | `src/exercises`            | five exercises, one file each, the mini-games they share, and the stage they stand on            |
 | `src/story`                | lines and the order of the tale: a file per person, entrances, a file per beat of the finale     |
 | `src/eggs`                 | ten easter eggs                                                                                  |
-| `src/lang`                 | the switch of languages and the English of every line                                            |
+| `src/lang`                 | the switch of languages, the English and Ukrainian of every line                                 |
 | `src/audio`                | Web Audio playback, mix and synthesis                                                            |
 | `src/ui`, `src/styles`     | forged interface                                                                                 |
 | `src/stats`                | what is counted and what broke; its `page.js` runs before the game                               |
