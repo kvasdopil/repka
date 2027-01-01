@@ -2,6 +2,7 @@
 import { forget, underLoad } from "../game/save.js";
 import { lang, num, tr } from "../lang/index.js";
 import { count } from "../stats/index.js";
+import { holdEscape } from "../ui/fullscreen.js";
 import { $, el } from "../ui/ui.js";
 
 const LOGO = { ru: "img/logo.webp", uk: "img/logo-uk.webp", en: "img/logo-en.webp" };
@@ -53,6 +54,7 @@ export function credits(g) {
   g.ui.hud(false);
   box.hidden = false;
   g.finished = true;
+  holdEscape(false);
   forget();
   count("end");
 }

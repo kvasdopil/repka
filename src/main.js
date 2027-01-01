@@ -4,6 +4,7 @@ import { startGame } from "./game/index.js";
 import { studio } from "./studio/view.js";
 import { tr } from "./lang/index.js";
 import { count } from "./stats/index.js";
+import { fullscreen } from "./ui/fullscreen.js";
 
 let app;
 async function main() {
@@ -17,6 +18,7 @@ async function main() {
   globalThis.READY = true;
 }
 
+fullscreen(); // at once: the loading can be watched on the whole screen too
 main().catch((e) => {
   console.error(e); // the statistics hear it as well
   if (app?.gone) return comeBack(app);

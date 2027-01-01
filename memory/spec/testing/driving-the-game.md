@@ -1,6 +1,6 @@
 # Driving the game
 
-Status: Active (2026-12-30)
+Status: Active (2027-01-01)
 
 How to play the built game without hands. Works in any browser console; `tools/shot.mjs` does it headless.
 
@@ -33,5 +33,6 @@ After the size come flags. The page is Russian unless `en` or `uk` is among them
 
 - `auto` set while a line is already waiting does nothing for that line: call `GAME.ui.advance()` once.
 - macOS remembers shaders between runs, so a second start is always fast. To time a first one, change the shaders.
+- Headless Chrome refuses the whole screen (“not granted”) to a page that is not in front, and any key sent to it puts it behind. Send `Emulation.setFocusEmulationEnabled` once and `Page.bringToFront` before every click. The size of the window stays as it was; change it by hand.
 - Three runs at once are fine for checking logic. Measure frame times alone.
 - The autopilot balances perfectly, so it says nothing about difficulty. For that, press the arrow keys from a delayed, imprecise reading of the needle.

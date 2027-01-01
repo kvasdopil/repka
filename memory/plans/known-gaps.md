@@ -1,6 +1,6 @@
 # Known gaps
 
-Status: Active (2026-12-29)
+Status: Active (2027-01-01)
 
 What is not checked or not decided. Delete a line once it is closed, and put what turned out to be true into the spec.
 
@@ -16,6 +16,7 @@ Related documents:
 - **Memory of a real phone.** It was measured in Safari's engine on a Mac; the simulator draws with the card of the Mac as well.
 - **iOS before 16.4** cannot start the game, because `DecompressionStream` is missing there.
 - **Browsers other than Chrome.** WebGPU in Safari and Firefox was not tried, nor on a card that is not Apple's.
+- **The whole screen on a real display.** It was played through in headless Chrome, with and without the lock on Escape. Safari, Firefox, an iPad and an Android phone were not tried.
 - **English by a native lifter.** The jokes and the slang were written and reread by a machine only.
 - **Sound on phone speakers.** The browser mix was reviewed from a recording. The balance between the bass and effects on real phone speakers still needs a listen.
 - **Ded's soles on a sharp turn.** The sole he stands on stays put for as far as an ankle goes; when he turns further than that in one go, it slips along for a few frames.

@@ -22,7 +22,11 @@
   background: none;
 }
 #menu img {
-  width: min(440px, 74vw);
+  width: min(
+    440px,
+    74vw,
+    (100dvh - 440px) * 2
+  ); /* in a low window it shrinks: the buttons below need 440 */
   height: auto;
   filter: drop-shadow(0 10px 26px #000);
 }
@@ -76,7 +80,8 @@ body:has(#menu[open]) :is(#hud, #labels, #dialog, #mini, #weight, #shouts, #toas
   }
   #menu .plate {
     font-size: 21px;
-    min-height: 48px;
+    min-height: 44px;
+    padding-block: 0; /* all of them have to fit into 360 px */
   }
   #menu .plate.big {
     font-size: 26px;

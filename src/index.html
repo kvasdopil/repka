@@ -49,9 +49,23 @@
           height="550"
         />
       </h1>
-      <div class="tongues">
+      <div class="corner">
         <button class="plate" type="button" data-switch="0"></button>
         <button class="plate" type="button" data-switch="1"></button>
+        <button
+          id="full"
+          class="plate"
+          type="button"
+          data-t-aria-label
+          aria-label="Во весь экран"
+          aria-pressed="false"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M13 3h8v8M21 3l-7 7M11 21H3v-8M3 21l7-7" />
+            <path d="M14 2v8h8M14 10l7-7M10 22v-8H2M10 14l-7 7" />
+          </svg>
+        </button>
       </div>
       <div id="tongue" role="group" aria-label="Мова, язык, language">
         <button class="plate big" type="button" lang="uk">Українська</button>
@@ -104,6 +118,7 @@
       <div>
         <button id="resume-yard" class="plate big" type="button" data-t>Продолжить подход</button>
         <button id="mute" class="plate" type="button" data-t>Звук: вкл</button>
+        <button id="full-yard" class="plate" type="button" data-t hidden>Весь экран: выкл</button>
         <div class="tongues">
           <button class="plate" type="button" data-switch="0"></button>
           <button class="plate" type="button" data-switch="1"></button>

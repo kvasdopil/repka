@@ -6,6 +6,7 @@ import { rewind } from "../game/rewind.js";
 import { forget, playing, restore, returning, saved } from "../game/save.js";
 import { put } from "../lang/index.js";
 import { count, ready } from "../stats/index.js";
+import { holdEscape } from "../ui/fullscreen.js";
 import { $ } from "../ui/ui.js";
 import { aim } from "./aim.js";
 import { babka } from "./babka.js";
@@ -50,6 +51,7 @@ function title(g) {
 /** The poster burns away. */
 function curtain() {
   $("title").classList.add("gone");
+  holdEscape(true);
   setTimeout(() => {
     $("title").hidden = true;
   }, 950);

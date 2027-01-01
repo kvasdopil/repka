@@ -1,6 +1,6 @@
 # GS6 - Menu
 
-Status: Active (2026-12-30)
+Status: Active (2027-01-01)
 
 Related documents:
 
@@ -26,6 +26,7 @@ Related documents:
 11. Hide the page in the yard, in a conversation and in a set.
 12. The last three errands and the finale from their seeds, with the menu opened and closed once a second.
 13. «Осмотреться» for every `quest`, before and after its thing is asked for and once it is in the bag; once with an empty `repka-eggs` and once with all ten.
+14. `#full` on the title while it loads, Escape, `#full` again, then on into the yard: Escape twice, the menu, `#full-yard` twice, the language, Escape held for two seconds. The same with `navigator.keyboard` deleted, as in Safari and Firefox. Escape on the end card.
 
 ## Assertions
 
@@ -38,4 +39,5 @@ Related documents:
 - The sound stays off after the first reload, and the button says so; it is on after the second.
 - Held, Space turns one page. Hammered, it does not turn one within 0.7 s of the last set.
 - In step 13 exactly one plate is `.goal`, it is on the screen, and it is what the goal line names. An egg is «?» or has its name.
+- In step 14 `document.fullscreenElement` is the page after every press that fills, and nothing after every one that leaves; `aria-pressed` of `#full` and the words on `#full-yard` agree with it. In the yard Escape opens and shuts the menu and the screen stays full; held, it leaves. Without `navigator.keyboard` the first Escape leaves and opens nothing, the second one opens the menu. An open menu stays open, and on top, through all of it.
 - Pictures: every button is inside the screen on one line, and the yard is still there behind the menu after the turn. `#pause` covers no caption, from 320 px on. On a phone the buttons, the bag, the medals and the plates do not cover each other.
