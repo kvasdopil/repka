@@ -20,13 +20,15 @@ function leafMaterial() {
   if (material) return material;
   const map = texture("leaf", { repeat: false }),
     at = T.uv(),
-    blade = T.smoothstep(0.18, 0.4, at.y); // the stalks are nearly white in the pictures
+    blade = T.smoothstep(0.18, 0.4, at.y), // the stalks are nearly white in the pictures
+    shape = T.texture(map, at.add(T.vec2(0.5, 0))).r;
   return (material = new LitMaterial({
     colorNode: T.vec4(
       T.texture(map, at).rgb.mul(T.mix(T.vec3(0.55, 0.62, 0.5), T.vec3(1), blade)),
-      T.texture(map, at.add(T.vec2(0.5, 0))).r,
+      shape,
     ),
-    alphaTest: 0.45,
+    // not `alphaTest`: one thing with it among all that cast shadows, and three checks every one of them anew in every frame
+    maskNode: shape.greaterThan(0.45),
     roughness: 0.46,
     side: THREE.DoubleSide,
     clearcoat: 0.25,

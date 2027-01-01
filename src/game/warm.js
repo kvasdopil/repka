@@ -19,6 +19,7 @@ export async function prepare(app, all, aperture, jobs, tick) {
     });
   for (const o of culled) o.frustumCulled = false;
   app.cinema.look.aperture = aperture;
+  app.sun.shadow.autoUpdate = true; // in the middle of the game this may be a frame without, and the shaders of shadows would be missed
   await app.cinema.prepare(jobs, tick);
   for (const o of culled) o.frustumCulled = true;
 }

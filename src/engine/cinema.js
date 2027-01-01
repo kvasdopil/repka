@@ -155,7 +155,6 @@ export class Cinema {
     this.ao.resolutionScale = 0.5;
     this.ao.scale.value = 1.7;
     this.rays = godrays(half, camera, sun);
-    this.rays.raymarchSteps.value = 24;
     this.rays.maxDensity.value = 1;
     this.rays.distanceAttenuation.value = 0;
     return T.Fn(() => {

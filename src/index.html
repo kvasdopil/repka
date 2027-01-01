@@ -158,12 +158,23 @@
     </script>
     <!-- REPKA_FILES -->
     <script>
-      // a phone does not have the memory for the full pictures, nor does a machine that has lost its graphics card once
-      let lost = false;
-      try {
-        lost = sessionStorage.getItem("repka-lost") > 0;
-      } catch {} // storage may be refused
-      const art = lost || matchMedia("(pointer: coarse)").matches ? "art-small" : "art";
+      // How much the graphics card is spared from the start: 2 where this tab has lost it once already; 1 on a phone, which does not
+      // have the memory for the full pictures, on a weak computer, and on one that was too slow lately; 0 everywhere else.
+      const kept = (storage, key) => {
+        try {
+          return Number(globalThis[storage].getItem(key)) || 0;
+        } catch {
+          return 0; // storage may be refused
+        }
+      };
+      const LATELY = 14 * 864e5, // ms, two weeks
+        weak =
+          matchMedia("(pointer: coarse)").matches ||
+          navigator.hardwareConcurrency <= 4 ||
+          navigator.deviceMemory <= 4 || // GB; only Chrome tells
+          Date.now() - kept("localStorage", "repka-slow") < LATELY;
+      globalThis.REPKA_EASE = kept("sessionStorage", "repka-lost") ? 2 : weak ? 1 : 0; // src/game/comeback.js
+      const art = globalThis.REPKA_EASE ? "art-small" : "art";
 
       // Many small files and not a few large ones: the bar has something to go by, and a connection that breaks takes less with it.
       // A browser does not ask for a script twice, so this does. It is written here because a file of its own could be lost as well.

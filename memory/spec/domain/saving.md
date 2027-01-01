@@ -17,6 +17,7 @@ Related documents:
 - `localStorage["repka-mute"]`: the sound was switched off. It is kept apart from the save, so starting over does not turn it on.
 - `sessionStorage["repka-live"]`: this tab was already playing.
 - `sessionStorage["repka-lost"]`: how many times this tab has lost the graphics card.
+- `localStorage["repka-slow"]`: when this machine was last too slow for the blur. For two weeks the page begins with the lighter picture of a phone ([ADR 0017](../../adr/0017-a-lost-card-is-a-reload.md)), then it tries the full one again.
 
 ## Rules
 

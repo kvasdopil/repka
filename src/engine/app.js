@@ -2,18 +2,29 @@ import * as THREE from "three/webgpu";
 import * as T from "three/tsl";
 import { Cinema } from "./cinema.js";
 import { Lamps } from "./lamps.js";
+import { LAST, Pace } from "./pace.js";
 import { G } from "../materials/globals.js";
 
 /** The sun of the present hour (world/daytime.js); an ordinary evening to begin with. */
 export const DAYLIGHT = [7.6, 5.7, 3.7];
 
+/** True when there is no graphics card at work and the processor draws: a frame of the full picture would take it ten seconds. */
+function cardless({ backend }) {
+  if (backend.isWebGPUBackend) return !!backend.device.adapterInfo?.isFallbackAdapter;
+  const { gl } = backend,
+    told = gl.getExtension("WEBGL_debug_renderer_info");
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(
+    gl.getParameter(told ? told.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+  );
+}
+
 /** Renderer, sun and frame loop, shared by the game and the studio. */
 export class App {
   /**
-   * The graphics card answers later, so an app is opened and not made. `ease` spares its memory: 1 keeps the look,
-   * 2 gives up pixels too.
+   * The graphics card answers later, so an app is opened and not made. `ease` spares it from the start: 1 keeps the look,
+   * 2 gives up pixels too. `webgl` spares its memory.
    */
-  static async open(canvas, ease = 0) {
+  static async open(canvas, ease = 0, webgl = false) {
     const renderer = new THREE.WebGPURenderer({
       canvas,
       antialias: false,
@@ -21,7 +32,7 @@ export class App {
       powerPreference: "high-performance",
       stencil: false,
       // a browser without WebGPU falls back to WebGL 2 by itself; WebGL draws the same picture in less memory
-      forceWebGL: ease > 0 || /[?&]webgl\b/.test(location.search),
+      forceWebGL: webgl || /[?&]webgl\b/.test(location.search),
     });
     await renderer.init();
     return new App(renderer, ease);
@@ -68,17 +79,16 @@ export class App {
     this.buildEnv();
     this.t = 0;
     this.update = () => {};
-    this.quality = this.best = ease > 1 ? 0.6 : 1;
-    if (ease > 1) this.tier = 3; // the steps of `lighten` that are taken already
-    this.slow = 0;
+    this.cardless = cardless(renderer);
+    this.pace = new Pace(this.cardless ? LAST : [0, 1, 3][ease], (look) => this.wear(look));
+    this.shots = 0;
     this.timeScale = 1;
     this.paused = false; // the last picture stays, nothing moves
-    this.ft = 16;
     addEventListener("resize", () => {
       this.resize();
       if (this.paused) this.draw(); // a canvas of a new size is empty until something is drawn
     });
-    this.resize();
+    this.wear(this.pace.look);
   }
 
   setSun(rgb) {
@@ -135,6 +145,8 @@ export class App {
       c = s.shadow.camera,
       k = (r * 2) / s.shadow.mapSize.x;
     const f = new THREE.Vector3(Math.round(p.x / k) * k, 0, Math.round(p.z / k) * k);
+    // after a cut the old map lies somewhere else, and nobody would have a shadow
+    if (c.right !== r || f.distanceTo(s.target.position) > 0.5) this.shots = 0;
     s.target.position.copy(f);
     s.position.copy(f).addScaledVector(this.sunDir, 80);
     if (c.right !== r) {
@@ -174,44 +186,29 @@ export class App {
     this.update(dt, this.t);
     this.camera.updateMatrixWorld();
     this.fill.position.set(-2.5, 1.5, 0).applyMatrix4(this.camera.matrixWorld);
+    // everything that casts a shadow is drawn once more for it, which is nearly half of the processor's work
+    this.sun.shadow.autoUpdate = this.shots++ % this.shade === 0;
     this.draw();
     this.cpu = (this.cpu ?? 0) * 0.95 + (performance.now() - t0) * 0.05;
   }
 
-  /**
-   * One step down for slower machines: fewer pixels first, then less grass, no blur and no shadows of hair.
-   * When a step does not help, the display itself is slow (a 30 Hz cap, battery saving), so the picture comes back.
-   */
-  lighten() {
-    const n = (this.tier = (this.tier ?? 0) + 1),
-      was = this.ftWas;
-    this.slow = 0;
-    this.ftWas = this.ft;
-    if (n > 5) return;
-    if (was && this.ft > was * 0.9) {
-      this.tier = 9;
-      this.quality = this.best;
-      this.resize();
-      return;
-    }
-    this.quality = [1, 0.8, 0.68, 0.6, 0.52, 0.45][n];
-    if (n === 3) this.onLighten?.(); // the shadow map keeps its size: three goes on using the old one and the picture turns black
-    this.resize();
+  /** The picture gets lighter (pace.js); `onLook` takes its share of it from the yard and the people. */
+  wear(look) {
+    this.quality = look.pixels;
+    this.shade = look.shade;
+    this.cinema.rays.raymarchSteps.value = look.rays;
+    this.onLook?.(look);
+    this.resize(); // the shadow map keeps its size: three goes on using the old one and the picture turns black
   }
 
   start() {
     let last = performance.now();
     const loop = (now) => {
       requestAnimationFrame(loop);
-      if (globalThis.MANUAL || this.paused) return;
-      const dt = (now - last) / 1000;
+      if (globalThis.MANUAL || this.paused) return this.pace.rest();
+      const ms = now - last;
       last = now;
-      this.frame(dt);
-      if (!document.hidden && dt < 0.2) {
-        this.ft += (dt * 1000 - this.ft) * 0.03;
-        this.slow = this.ft > 24 ? this.slow + dt : 0;
-        if (this.slow > 2.5) this.lighten();
-      }
+      if (this.pace.next(ms)) this.frame(ms / 1000);
     };
     requestAnimationFrame(loop);
   }

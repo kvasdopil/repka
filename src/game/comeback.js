@@ -10,8 +10,12 @@ const KEY = "repka-lost", // how many times in this tab; index.html reads it as 
 
 const times = () => Number(attempt(() => sessionStorage.getItem(KEY))) || 0;
 
-/** How much the card is spared: 0 not at all, 1 on a phone, 2 where it was lost once already. */
-export const ease = times() ? 2 : matchMedia("(pointer: coarse)").matches ? 1 : 0;
+/** How much the card is spared from the start, from 0 to 2. The page decides it (index.html), because the pictures depend on it. */
+export const ease = globalThis.REPKA_EASE;
+/** Where memory is short. On a slow processor both are equally fast. */
+export const webgl = times() > 0 || matchMedia("(pointer: coarse)").matches;
+/** This machine had to give up the blur: for two weeks the page loads the light picture at once, and then tries again. */
+export const remember = () => attempt(() => localStorage.setItem("repka-slow", Date.now()));
 
 /** On the poster, which comes back over the black picture when there is one. */
 function excuse() {

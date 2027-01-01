@@ -10,16 +10,16 @@ Related documents:
 
 ## Handles
 
-| Handle              | Does                                                                                       |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| `GAME.ui.auto = 60` | pages through the lines (60 ms each) and plays the mini-games; `0` gives the controls back |
-| `APP.speed = 6`     | game time runs six times faster; 6 is safe in exercises, 12 in dialogue                    |
-| `APP.tier = 9`      | keeps full picture quality on a slow run                                                   |
-| `GAME.use(hotspot)` | walks up and does it; find one with `GAME.input.hots.find((h) => h.id === "turnip")`       |
-| `GAME.day.jump()`   | goes to the hour of the present `quest` at once; do it after setting `quest` by hand       |
-| `GAME.mode`         | `title`, `play`, `scene` or `pick`                                                         |
-| `GAME.finished`     | true on the credits, where `mode` stays `scene`                                            |
-| `READY`             | true when loading is over                                                                  |
+| Handle                  | Does                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `GAME.ui.auto = 60`     | pages through the lines (60 ms each) and plays the mini-games; `0` gives the controls back                         |
+| `APP.speed = 6`         | game time runs six times faster; 6 is safe in exercises, 12 in dialogue                                            |
+| `APP.pace.fixed = true` | keeps the picture as it is on a slow run; `APP.pace.step = 4; APP.wear(APP.pace.look)` shows a lighter one, 0 to 5 |
+| `GAME.use(hotspot)`     | walks up and does it; find one with `GAME.input.hots.find((h) => h.id === "turnip")`                               |
+| `GAME.day.jump()`       | goes to the hour of the present `quest` at once; do it after setting `quest` by hand                               |
+| `GAME.mode`             | `title`, `play`, `scene` or `pick`                                                                                 |
+| `GAME.finished`         | true on the credits, where `mode` stays `scene`                                                                    |
+| `READY`                 | true when loading is over                                                                                          |
 
 ## Headless
 

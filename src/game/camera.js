@@ -31,6 +31,7 @@ export class CameraRig {
     this.lean = 0;
     this.age = 0; // seconds since the shot began
     this.aperture = 0.25;
+    this.blur = true; // a slow machine does without, in every shot
     this.offset = 0;
     this.roll = 0;
     this.wide = 1;
@@ -180,7 +181,11 @@ export class CameraRig {
     // the focus is there already: a line of one word is over before a lens would find it
     const L = this.app.cinema.look;
     L.focus = this.pos.distanceTo(this.at);
-    L.aperture = this.shot?.aperture ?? this.aperture;
+    L.aperture = this.opening;
+  }
+
+  get opening() {
+    return this.blur ? (this.shot?.aperture ?? this.aperture) : 0;
   }
 
   solve(dt = 0) {
@@ -235,6 +240,6 @@ export class CameraRig {
     this.app.fill.intensity = damp(this.app.fill.intensity, 1.15 + (this.shot?.key ?? 0), 8, dt);
     const L = this.app.cinema.look;
     L.focus = damp(L.focus, dist, 6, dt);
-    L.aperture = damp(L.aperture, this.shot?.aperture ?? this.aperture, 4, dt);
+    L.aperture = this.blur ? damp(L.aperture, this.opening, 4, dt) : 0;
   }
 }

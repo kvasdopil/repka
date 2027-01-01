@@ -78,5 +78,5 @@ Related documents:
 ## Comfort
 
 - With `prefers-reduced-motion`, shaking and flashes are weaker and the camera hardly moves (`src/engine/calm.js`). New effects go through the same switch. Style sheets cut every animation short there, so anything that ends invisible needs a rule of its own.
-- Slow machines get fewer pixels first, then cheaper shadows, grass and hair (`App.lighten`).
+- A machine that is too slow gets a lighter picture step by step (`src/engine/pace.js`, [ADR 0017](../../adr/0017-a-lost-card-is-a-reload.md)): first a shadow map for every second frame, less grass and fur, then fewer pixels, then no blur and no shadows of hair. Where fewer pixels do not help, they come back. A display that shows only 30 frames changes nothing.
 - No sound comes from a hidden tab, and the mix never clips.

@@ -2,6 +2,7 @@
 import { nape } from "../characters/nape.js";
 import { onPicture, texturesReady } from "../engine/textures.js";
 import { materials } from "../kit/mats.js";
+import { put } from "../lang/index.js";
 import { count } from "../stats/index.js";
 import { story } from "../story/index.js";
 import { $ } from "../ui/ui.js";
@@ -9,6 +10,7 @@ import { SPOT } from "../world/terrain.js";
 import { Daytime, HOURS } from "../world/daytime.js";
 import { buildWorld } from "../world/index.js";
 import { Game } from "./game.js";
+import { remember } from "./comeback.js";
 import { menu } from "./menu.js";
 import { Nav } from "./nav.js";
 import { save } from "./save.js";
@@ -90,20 +92,25 @@ export async function startGame(app) {
           Math.hypot(x - me.group.position.x, z - me.group.position.z) < 0.55 + me.scale * 0.55,
       );
   }
-  const thin = () => {
-    g.W.grass.geometry.instanceCount = Math.floor(g.W.grass.geometry.instanceCount * 0.55);
-    for (const name of PEOPLE) g.cast[name].thinCoat();
-  };
-  app.onLighten = () => {
-    if (!app.ease) thin();
-    g.cam.aperture = 0;
-    app.scene.traverse((o) => {
-      if (o.geometry?.attributes.st) o.castShadow = false;
-    });
+  const blades = g.W.grass.geometry.instanceCount;
+  app.onLook = ({ grass, fur, blur, locks }) => {
+    g.W.grass.geometry.instanceCount = Math.floor(blades * grass);
+    if (!fur) for (const name of PEOPLE) g.cast[name].thinCoat();
+    g.cam.blur = blur;
+    if (!locks)
+      app.scene.traverse((o) => {
+        if (o.geometry?.attributes.st) o.castShadow = false;
+      });
+    if (!blur && app.ease < 2) remember();
   };
   g.cam.target = g.ded;
-  if (app.ease) thin();
-  if (app.ease > 1) app.onLighten();
+  app.onLook(app.pace.look);
+  // not even the lightest picture moves then, and it is nearly always a switch in the browser
+  if (app.cardless)
+    put(
+      $("title").querySelector(".hint"),
+      "Видеокарта прогуляла тренировку: браузер рисует без неё. Включи в его настройках аппаратное ускорение.",
+    );
   // the bodies come first and the pictures after them: a shader does not ask what is painted on a picture, so both go on together
   await warm(g, PEOPLE, (k) => g.ui.progress(UNPACK + k * (1 - UNPACK)));
   await texturesReady();
