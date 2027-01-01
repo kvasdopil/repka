@@ -41,7 +41,7 @@ GoatCounter adds the browser, the system, the width of the screen, the country a
 
 ## Rules
 
-- Only https://kvasdopil.github.io counts. A copy on a disk, a dev machine, a fork and a browser driven by a script send nothing.
+- Only https://repka.guskov.dev counts; the old https://kvasdopil.github.io/repka/ leads there. The page still goes by the name `/repka/`, as it did at the old address. A copy on a disk, a dev machine, a fork and a browser driven by a script send nothing.
 - No cookies and no identifier of ours. The one thing stored is `sessionStorage["repka-loading"]`, a mark that stands while the game loads and tells `crashed`. The same name from the same person within eight hours counts once; GoatCounter sees to that.
 - The game never waits for the counter and works the same without it.
 - Counting starts in `src/stats/page.js`, a script of its own that the page loads first, built for older browsers than the game. If it is blocked, the game plays without it.

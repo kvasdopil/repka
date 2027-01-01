@@ -47,4 +47,4 @@ Related documents:
 
 ## CI
 
-`.github/workflows/pages.yml` runs lint, format check and build on every push to `main` and on every pull request. A push to `main` then deploys `dist/` to https://kvasdopil.github.io/repka/. CI does not play the game; [the scenarios](../testing/scenarios/index.md) are run by hand.
+`.github/workflows/pages.yml` runs lint, format check and build on every push to `main` and on every pull request. A push to `main` then deploys `dist/` to https://repka.guskov.dev/. CI does not play the game; [the scenarios](../testing/scenarios/index.md) are run by hand.

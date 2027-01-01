@@ -4,7 +4,7 @@
 
 A point-and-click folk tale in which the whole family is bulking. After a video called “The Brutal Version of the Turnip”.
 
-**Play: https://kvasdopil.github.io/repka/?lang=en**
+**Play: https://repka.guskov.dev/?lang=en**
 
 English, Ukrainian and Russian: the game asks on the first visit, and the switch is on the title and in the menu in the yard.
 

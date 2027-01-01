@@ -2,7 +2,8 @@
 // Runs before everything else, so that a game that never starts can still say why; tools/build.mjs writes it down for old browsers too.
 
 const SITE = "guskov", // the account's name, as in https://NAME.goatcounter.com; while it is empty nothing is sent
-  HOME = "kvasdopil.github.io", // a copy on a disk, a dev machine or a fork is not a visit
+  HOME = "repka.guskov.dev", // a copy on a disk, a dev machine or a fork is not a visit
+  PAGE = "/repka/", // its path at the old address, kept so that the history does not break in two
   LOADING = "repka-loading",
   GAP = 500, // ms; they drop whatever comes faster than four a second
   RUSH = 2 * GAP, // so three may go at once: a page that is about to die has no time to queue
@@ -109,7 +110,7 @@ function ready() {
 }
 
 if (!location.hash.startsWith("#view-")) {
-  send({ p: location.pathname, r: document.referrer, q: location.search });
+  send({ p: PAGE, r: document.referrer, q: location.search });
   if (died) count("crashed", navigator.userAgent);
   // the style sheets lay the game out for a thumb by the same sign
   count(matchMedia("(pointer: coarse)").matches ? "platform-phone" : "platform-computer");
